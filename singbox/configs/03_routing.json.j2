@@ -320,6 +320,9 @@
         {
           "outbound": "blackhole", "ip_is_private": true
         }
+        {% for rule in (routing_rules_singbox | default([])) %}
+        ,{{ rule | tojson }}
+        {% endfor %}
         {# watashi v12.3.42dev: where the traffic of a hand built sing-box inbound
            (advanced mode) goes when no rule above took it, the same last step
            the xray rows get in xray/configs/03_routing.json.j2. Every block rule

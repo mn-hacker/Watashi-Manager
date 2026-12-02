@@ -227,6 +227,13 @@
         {// Block BitTorrent protocol
           "type": "field", "outboundTag": "blackhole", "protocol": ["bittorrent"]
         },
+        {# watashi v12.3.68dev: the Routing page's rules, and every rule the
+           Nodes page writes for "what goes behind the node" (target is the
+           node's own custom-out-* tag). They run above the per-inbound exit
+           below, so a site picked there is handed to the node first. #}
+        {% for rule in (routing_rules_xray | default([])) %}
+        {{ rule | tojson }},
+        {% endfor %}
         {# watashi v12.3.41dev: where the traffic of a hand built inbound (advanced
            mode) goes when no rule above took it. Every block rule and site list
            above applies to those inbounds exactly as to the panel's own; only this
