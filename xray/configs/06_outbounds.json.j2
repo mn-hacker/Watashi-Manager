@@ -56,6 +56,13 @@
       "tag": "forbidden_sites",
       "protocol": "{% if hconfigs['block_iran_sites'] %}blackhole{% else %}freedom{%endif%}"
     },
+    {# watashi v12.3.58dev: the hand built outbounds (advanced mode) and the
+       WireGuard nodes of the Nodes page. The panel ships the finished xray
+       dicts (custom_outbounds_xray), the same maker the probe uses, so the
+       template never rebuilds a row by hand. #}
+    {% for co in (custom_outbounds_xray | default([])) %}
+    {{ co | tojson }},
+    {% endfor %}
     // {
     //   "tag": "forbidden_sites", "protocol": "blackhole",
     //   "settings": {

@@ -33,10 +33,24 @@
     { //do not change the following line since it will be replaced.
       "tag": "forbidden_sites",
       "type": "{% if hconfigs['block_iran_sites'] %}block{% else %}direct{%endif%}"
-    }
+    },
+    {# watashi v12.3.58dev: the hand built outbounds (advanced mode) and the
+       WireGuard nodes of the Nodes page. The panel ships the finished sing-box
+       dicts (custom_outbounds_singbox), the same maker the probe uses. #}
+    {% for co in (custom_outbounds_singbox | default([])) %}
+    {{ co | tojson }}{{ "," if not loop.last }}
+    {% endfor %}
     // watashi v12.2.99: the dns outbound type was deprecated in sing-box
     // 1.11.0 and removed in 1.13.0. no rule ever pointed at DNS-Internal,
     // so it is simply gone; dns hijacking is a rule action if we ever want
     // it (see the note in 03_routing.json.j2).
+  ],
+  {# watashi v12.3.66dev: sing-box 1.13 dropped the wireguard outbound, so the
+     WireGuard nodes and hand built wireguard rows are top level endpoints; the
+     routing rules point at the same tag. #}
+  "endpoints": [
+    {% for ep in (custom_endpoints_singbox | default([])) %}
+    {{ ep | tojson }}{{ "," if not loop.last }}
+    {% endfor %}
   ]
 }

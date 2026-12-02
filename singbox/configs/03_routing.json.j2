@@ -326,12 +326,26 @@
            and site list above applies to them exactly as to the panel's own. A
            ShadowTLS row routes from its inner inbound, so both tags are named.
            WARP is left out while it is off. #}
-        {% for ci in (custom_inbounds | default([])) if ci.get('core') == 'singbox' and ci['active'] and ci['outbound'] in ('direct', 'warp') %}
-        {% if ci['outbound'] == 'direct' or hconfigs['warp_mode'] != 'disable' %}
+        {% for ci in (custom_inbounds | default([])) if ci.get('core') == 'singbox' and ci['active'] and (ci['outbound'] in ('direct', 'warp') or str(ci['outbound']).startswith('custom-out-')) %}
+        {% set ws_exit = 'freedom' if ci['outbound'] == 'direct' else ('WARP' if ci['outbound'] == 'warp' else ci['outbound']) %}
+        {% if ci['outbound'] != 'warp' or hconfigs['warp_mode'] != 'disable' %}
+        {% set ws_sites = ci.get('sites') or [] %}
+        {% if ws_sites %}
         ,{
           "inbound": ["{{ ci['tag'] }}", "{{ ci['tag'] }}-in"],
-          "outbound": {% if ci['outbound'] == 'warp' %}"WARP"{% else %}"freedom"{% endif %}
+          "domain": {{ ws_sites | tojson }},
+          "outbound": "{{ ws_exit }}"
         }
+        ,{
+          "inbound": ["{{ ci['tag'] }}", "{{ ci['tag'] }}-in"],
+          "outbound": "freedom"
+        }
+        {% else %}
+        ,{
+          "inbound": ["{{ ci['tag'] }}", "{{ ci['tag'] }}-in"],
+          "outbound": "{{ ws_exit }}"
+        }
+        {% endif %}
         {% endif %}
         {% endfor %}
         // {// Block BitTorrent protocol

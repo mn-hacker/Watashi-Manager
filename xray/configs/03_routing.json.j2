@@ -232,12 +232,28 @@
            above applies to those inbounds exactly as to the panel's own; only this
            last step can be chosen per inbound. WARP is left out while it is off. #}
         {# watashi v12.3.42dev: the xray rows only, sing-box routes its own #}
-        {% for ci in (custom_inbounds | default([])) if ci['active'] and ci['outbound'] in ('direct', 'warp') and ci.get('core', 'xray') == 'xray' %}
-        {% if ci['outbound'] == 'direct' or hconfigs['warp_mode'] != 'disable' %}
+        {% for ci in (custom_inbounds | default([])) if ci['active'] and ci.get('core', 'xray') == 'xray' and (ci['outbound'] in ('direct', 'warp') or str(ci['outbound']).startswith('custom-out-')) %}
+        {% set ws_exit = 'freedom' if ci['outbound'] == 'direct' else ('WARP' if ci['outbound'] == 'warp' else ci['outbound']) %}
+        {% set ws_sites = ci.get('sites') or [] %}
+        {% if ci['outbound'] != 'warp' or hconfigs['warp_mode'] != 'disable' %}
+        {% if ws_sites %}
+        {# watashi v12.3.66dev: a node config that only sends its picked sites
+           through the node; every other site goes straight out of this server #}
         {
           "type": "field", "inboundTag": ["{{ ci['tag'] }}"],
-          "outboundTag": {% if ci['outbound'] == 'warp' %}"WARP"{% else %}"freedom"{% endif %}
+          "domain": {{ ws_sites | tojson }},
+          "outboundTag": "{{ ws_exit }}"
         },
+        {
+          "type": "field", "inboundTag": ["{{ ci['tag'] }}"],
+          "outboundTag": "freedom"
+        },
+        {% else %}
+        {
+          "type": "field", "inboundTag": ["{{ ci['tag'] }}"],
+          "outboundTag": "{{ ws_exit }}"
+        },
+        {% endif %}
         {% endif %}
         {% endfor %}
         {

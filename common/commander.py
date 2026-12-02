@@ -640,13 +640,16 @@ def ws_free_port() -> int:
 
 @cli.command('test-connect')
 @click.option('--core', '-c', type=str, help='xray or singbox', required=True)
-def test_connect(core: str):
+@click.option('--download', '-d', is_flag=True, help='also measure the download rate through the tunnel')
+def test_connect(core: str, download: bool = False):
     """watashi v12.3.57dev: a live probe of one hand built outbound. The core
     runs for a few seconds with the candidate as its only real outbound plus a
     local socks listener pointed at it; the probe asks the outbound's own exit
     (ipify) through that socks, so the answer is the exit IP the core really
     used and the country it sits in — not a guess from the server address.
-    The exit is 0 with a JSON report on stdout when the tunnel worked."""
+    With --download it also pulls a body from the cloudflare speed endpoint
+    through the same socks and reports the rate as mbps. The exit is 0 with a
+    JSON report on stdout when the tunnel worked."""
     import json
     import tempfile
     import subprocess
@@ -690,7 +693,7 @@ def test_connect(core: str):
             raise SystemExit(1)
         proc = subprocess.Popen([binary, 'run', '-c', os.path.join(tmp, '01_probe.json')],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    report = {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'log': ''}
+    report = {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'mbps': None, 'log': ''}
     try:
         import time
         time.sleep(1.2)  # the core's warm up
@@ -715,6 +718,23 @@ def test_connect(core: str):
                         report['country'] = str(geo.get('countryCode') or '')
                     except Exception:
                         pass
+                # the rate: a real body pulled through the same tunnel, only
+                # when the caller asked for it (the WireGuard card's speed test)
+                if download and report['ok']:
+                    try:
+                        got = 0
+                        started_dl = time.time()
+                        with opener.open('https://speed.cloudflare.com/__down?bytes=10000000',
+                                         timeout=20) as answer:
+                            while True:
+                                piece = answer.read(65536)
+                                if not piece:
+                                    break
+                                got += len(piece)
+                        seconds = max(time.time() - started_dl, 0.001)
+                        report['mbps'] = round(got * 8 / seconds / 1000000, 1)
+                    except Exception:
+                        report['mbps'] = None
                 break
             except Exception:
                 time.sleep(0.6)
