@@ -359,7 +359,9 @@ def is_core_name_valid(name: str) -> bool:
 
 
 def is_core_version_valid(version: str) -> bool:
-    return bool(re.match(r'^[0-9][0-9A-Za-z.+_-]{0,39}$', version or ''))
+    # watashi v12.3.82dev: an apt version carries an epoch and a build tail
+    # (1:1.0.20241112-0~24.04), so : and ~ have to pass as well
+    return bool(re.match(r'^[0-9][0-9A-Za-z.+_~:-]{0,59}$', version or ''))
 
 
 @cli.command('core')

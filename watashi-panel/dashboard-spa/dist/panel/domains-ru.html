@@ -1,0 +1,1265 @@
+<div class="page-head animated-item delay-1"><div class="page-actions">
+<button type="button" class="btn btn-primary" id="dmAllBtn" onclick="wsDomCheckAll()"><i class="fa-solid fa-flask-vial"></i> Отметить все</button>
+
+<button type="button" class="btn btn-green" onclick="wsDomOpen(0)"><i class="fa-solid fa-plus"></i> Добавить домен</button>
+
+</div></div>
+
+
+
+
+
+
+
+<style>
+    .dm-wrap { display: flex; flex-direction: column; gap: 22px; }
+
+    .dm-banner { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 15px 20px; display: flex; align-items: center; gap: 15px; color: var(--text-main); font-size: 13px; line-height: 1.9; }
+    .dm-banner i.dm-banner-icon { color: var(--primary-blue, #3b82f6); font-size: 20px; flex-shrink: 0; }
+
+    .dm-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .dm-chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--text-muted); box-shadow: var(--card-shadow, none); }
+    .dm-chip .dm-chip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dm-chip .dm-chip-count { font-weight: 700; color: var(--text-main); }
+
+    .dm-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; position: relative; z-index: 40; }
+    .dm-search { position: relative; flex: 1; min-width: 220px; }
+    .dm-search input { width: 100%; padding-inline-start: 38px; }
+    .dm-search i { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+    .dm-filter { width: 220px; position: relative; z-index: 45; }
+    .dm-filter .dropdown-menu { z-index: 50; }
+    .dm-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+    .dm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; z-index: 1; }
+
+    .dm-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 0; position: relative; overflow: visible; box-shadow: var(--card-shadow, none); transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease, border-color 0.5s ease, background-color 0.5s ease; }
+    .dm-card:hover { transform: translateY(-6px); border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .dm-card.dm-gone { display: none; }
+
+    .dm-card-top { height: 4px; width: 100%; border-radius: 12px 12px 0 0; }
+    .dm-card-top.mode-direct { background: linear-gradient(90deg, #10b981, #059669); }
+    .dm-card-top.mode-cdn { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+    .dm-card-top.mode-autocdn { background: linear-gradient(90deg, rgb(var(--ws-a-600)), rgb(var(--ws-a-700))); }
+    .dm-card-top.mode-relay { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .dm-card-top.mode-fake { background: linear-gradient(90deg, #6b7280, #4b5563); }
+    .dm-card-top.mode-oldxtls { background: linear-gradient(90deg, #eab308, #ca8a04); }
+    .dm-card-top.mode-reality { background: linear-gradient(90deg, rgb(var(--ws-b-500)), rgb(var(--ws-b-600))); }
+    .dm-card-top.mode-sub { background: linear-gradient(90deg, #60a5fa, #38bdf8); }
+
+    .dm-card-body { padding: 20px; }
+    .dm-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+    .dm-name-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+    .dm-name { font-size: 15px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; word-break: break-all; }
+    .dm-alias { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .dm-alias i { font-size: 10px; }
+    /* watashi v12.2.130at: the handle that carries the place of the card. It
+       shows the number and turns into a grip under the pointer, so it adds one
+       small square to the head of the card and nothing else moves. */
+    .dm-rank { position: relative; flex: none; width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-input, rgba(255,255,255,0.04)); color: var(--text-muted); display: flex; align-items: center; justify-content: center; padding: 0; font-family: inherit; transition: color .25s ease, border-color .25s ease, background-color .25s ease, transform .25s ease; }
+    button.dm-rank { cursor: grab; }
+    button.dm-rank:active { cursor: grabbing; }
+    button.dm-rank:hover { color: #fff; border-color: var(--primary-purple, rgb(var(--ws-a-600))); background: var(--primary-purple, rgb(var(--ws-a-600))); transform: translateY(-1px); }
+    .dm-rank-num { font-size: 13px; font-weight: 700; line-height: 1; transition: opacity .2s ease; }
+    .dm-rank-grip { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; opacity: 0; transition: opacity .2s ease; }
+    button.dm-rank:hover .dm-rank-num { opacity: 0; }
+    button.dm-rank:hover .dm-rank-grip { opacity: 1; }
+    .dm-rank.dm-rank-locked { opacity: .45; }
+    .dm-rank.dm-rank-locked:hover { transform: none; }
+    .dm-rank-in { width: 100%; height: 100%; border: 0; background: transparent; color: inherit; text-align: center; font-size: 13px; font-weight: 700; font-family: inherit; padding: 0; -moz-appearance: textfield; }
+    .dm-rank-in:focus { outline: none; }
+    .dm-rank-in::-webkit-outer-spin-button, .dm-rank-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .dm-card.dm-lift { opacity: .45; }
+    .dm-card.dm-aim { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 2px rgb(var(--ws-a-600) / 0.35); }
+    .dm-card.dm-aim:hover { transform: none; }
+    /* watashi v12.2.130au: the mark left on a card that was just moved.
+       This used to be a keyframe animation, and a rule like that replaces the
+       intro animation of the theme, which is the only reason the card is
+       visible at all - .animated-item starts at opacity 0 and the intro ends
+       on "forwards". So the moment the mark finished, the card went back to
+       being invisible and only a reload brought it back. A plain shadow, faded
+       out by the transition the card already carries, marks it just as well
+       and leaves every animation alone. */
+    .dm-card.dm-settled { box-shadow: 0 0 0 2px rgb(var(--ws-a-600) / 0.45); }
+    /* And a card that has been moved is pinned visible, because a browser
+       starts the intro animation over when an element is inserted again and
+       the delay written on the card would blink it away. */
+    .dm-card.dm-placed { opacity: 1; animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+        button.dm-rank:hover { transform: none; }
+    }
+
+    .dm-copy { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; transition: all 0.2s; padding: 4px; border-radius: 6px; flex-shrink: 0; position: relative; }
+    .dm-copy:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.08); }
+    .dm-copy .dm-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(-5px) scale(0.85); background: var(--primary-green, #10b981); color: #fff; font-size: 10px; padding: 5px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-weight: 600; z-index: 30; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28); }
+    .dm-copy .dm-tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top-color: var(--primary-green, #10b981); }
+    .dm-copy.dm-done .dm-tip { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    .dm-copy.dm-done { color: var(--primary-green, #10b981); background: rgba(16, 185, 129, 0.1); }
+
+    .dm-badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+    .dm-badge.direct { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .dm-badge.cdn { background: rgba(59, 130, 246, 0.12); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.25); }
+    .dm-badge.autocdn { background: rgb(var(--ws-a-600) / 0.12); color: rgb(var(--ws-a-600)); border: 1px solid rgb(var(--ws-a-600) / 0.25); }
+    .dm-badge.relay { background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .dm-badge.fake { background: rgba(107, 114, 128, 0.12); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.25); }
+    .dm-badge.oldxtls { background: rgba(234, 179, 8, 0.12); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.25); }
+    .dm-badge.reality { background: rgb(var(--ws-b-500) / 0.12); color: rgb(var(--ws-b-500)); border: 1px solid rgb(var(--ws-b-500) / 0.25); }
+    .dm-badge.sub { background: rgba(96, 165, 250, 0.12); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.25); }
+
+    .dm-facts { display: flex; flex-direction: column; gap: 12px; }
+    .dm-fact { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); border-radius: 8px; border: 1px solid var(--border-color); }
+    .dm-fact-key { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .dm-fact-key i { font-size: 13px; width: 16px; text-align: center; }
+    .dm-fact-val { font-size: 12px; font-weight: 600; min-width: 0; word-break: break-all; text-align: end; }
+
+    .dm-ip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+    .dm-ip.match { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .dm-ip.mismatch { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+    .dm-ip.auto { background: rgb(var(--ws-a-600) / 0.1); color: rgb(var(--ws-a-600)); border: 1px solid rgb(var(--ws-a-600) / 0.2); }
+    .dm-ip.cloud { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
+    .dm-ip.neutral { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .dm-ip.quiet { background: rgba(127, 127, 127, 0.1); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .dm-ip i { font-size: 10px; }
+
+    /* The address and its +N button stay shoulder to shoulder on one line;
+       a long address is cut short rather than pushing the button down. */
+    .dm-ipwrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; max-width: 100%; word-break: normal; }
+    .dm-ipwrap .dm-ip { min-width: 0; }
+    .dm-ipwrap .dm-ltr { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+    .dm-more { border: none; background: rgb(var(--ws-a-600) / 0.12); color: var(--primary-purple, rgb(var(--ws-a-600))); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; flex-shrink: 0; transition: all 0.25s ease; }
+    .dm-more:hover { background: rgb(var(--ws-a-600) / 0.22); }
+
+    .dm-cert { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .dm-cert i { font-size: 11px; }
+    .dm-cert.ok { color: #10b981; }
+    .dm-cert.warn { color: #f59e0b; }
+    .dm-cert.bad { color: #ef4444; }
+    
+    .dm-cert-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .dm-cert-row .dm-cert { margin-top: 0; }
+    .dm-ssl { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 10.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px; transition: all 0.25s ease; }
+    .dm-ssl:hover { color: #10b981; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.06); }
+    .dm-ssl i { font-size: 10px; }
+    .dm-ssl.busy { color: #f59e0b; border-color: rgba(245, 158, 11, 0.35); }
+    .dm-ssl.busy i { animation: dmSpin 0.9s linear infinite; }
+    .dm-ssl-log { margin: 14px 0 0; padding: 10px 12px; max-height: 210px; overflow: auto; direction: ltr; text-align: left; font-size: 11px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; border-radius: 8px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); border: 1px solid var(--border-color); color: var(--text-muted); }
+    .dm-ssl-log:empty { display: none; }
+
+    .dm-ips { display: flex; flex-direction: column; gap: 8px; }
+    .dm-ipline { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); border: 1px solid var(--border-color); font-size: 13px; font-weight: 600; color: var(--text-main); }
+
+    .dm-mode-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-body); color: var(--text-main); font-size: 13px; font-family: inherit; cursor: pointer; transition: all 0.25s ease; }
+    .dm-mode-btn:hover { border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .dm-mode-btn > i { font-size: 11px; color: var(--text-muted); }
+    .dm-mode-btn-in { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+    .dm-mode-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .dm-mode-find { position: relative; margin-bottom: 18px; }
+    .dm-mode-find input { width: 100%; padding-inline-start: 38px; }
+    .dm-mode-find > i { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+    .dm-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .dm-mode-card { display: flex; flex-direction: column; gap: 6px; text-align: start; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); cursor: pointer; font-family: inherit; transition: all 0.25s ease; }
+    .dm-mode-card:hover { border-color: var(--primary-purple, rgb(var(--ws-a-600))); transform: translateY(-2px); }
+    .dm-mode-card.on { border-color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.1); }
+    .dm-mode-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .dm-mode-desc { font-size: 11px; color: var(--text-muted); line-height: 1.85; }
+    .dm-mode-card.dm-hide, .dm-mode-sect.dm-hide { display: none; }
+    @media (max-width: 900px) { .dm-mode-grid { grid-template-columns: 1fr; } }
+
+    .dm-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .dm-state.ok { color: #10b981; }
+    .dm-state.warn { color: #f59e0b; }
+    .dm-state.bad { color: #ef4444; }
+    .dm-state i { font-size: 12px; }
+    .dm-state.busy i { animation: dmSpin 0.9s linear infinite; }
+    .dm-line.wait { color: var(--text-muted); }
+    .dm-line.wait i { animation: dmSpin 0.9s linear infinite; }
+    @keyframes dmSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .dm-acts { display: flex; gap: 8px; margin-top: 18px; }
+    .dm-act { flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-detail, rgba(127, 127, 127, 0.07)); color: var(--text-muted); cursor: pointer; transition: all 0.25s ease; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; }
+    .dm-act:hover { transform: translateY(-2px); }
+    .dm-act.edit:hover { color: var(--primary-blue, #3b82f6); border-color: rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.05); }
+    .dm-act.del:hover { color: var(--primary-red, #ef4444); border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); }
+    .dm-act.test:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); border-color: rgb(var(--ws-a-600) / 0.3); background: rgb(var(--ws-a-600) / 0.05); }
+
+    .dm-empty { text-align: center; padding: 50px 20px; color: var(--text-muted); background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: 12px; }
+    .dm-empty i { font-size: 28px; opacity: 0.5; }
+    .dm-empty div { margin-top: 12px; font-size: 13px; line-height: 1.9; }
+
+    .dm-ltr { direction: ltr; unicode-bidi: isolate; }
+    .dm-num { unicode-bidi: isolate; }
+
+    .dm-card.dm-dead { opacity: 0.62; }
+    .dm-card.dm-dead:hover { opacity: 1; }
+    .dm-card.dm-dead .dm-card-top { filter: grayscale(1); }
+    .dm-power { display: inline-flex; align-items: center; gap: 8px; }
+    .dm-power-word { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .dm-power.on .dm-power-word { color: #10b981; }
+    .dm-power .toggle-switch { transform: scale(0.8); transform-origin: center; }
+    .dm-chip.dm-quiet { opacity: 0.75; }
+
+    .dm-menu-find { position: sticky; top: 0; z-index: 4; padding: 10px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); }
+    .dm-menu-find input { width: 100%; font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); font-family: inherit; }
+    .dm-menu-find input:focus { outline: none; border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .dropdown-option.dm-hide, .dm-group-label.dm-hide { display: none; }
+    .dm-kept { font-size: 11px; color: var(--text-muted); margin-inline-start: auto; font-weight: 500; }
+
+    .dm-form-section { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }
+    .dm-form-section::after { content: ''; height: 1px; flex: 1; background: var(--border-color); }
+    .dm-form-section:not(:first-child) { margin-top: 26px; }
+    .dm-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.9; background: rgb(var(--ws-a-600) / 0.06); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; }
+    .dm-note i { color: var(--primary-purple, rgb(var(--ws-a-600))); margin-top: 3px; flex-shrink: 0; }
+    .dm-hintline { font-size: 12px; color: var(--text-muted); line-height: 1.8; min-height: 18px; }
+    .dm-field { display: flex; flex-direction: column; gap: 8px; }
+    .dm-field.dm-off { display: none; }
+    /* the dialog keeps its footer under the content instead of padding the body with empty space */
+    #dmFormModal .modal-body { flex: 0 1 auto; }
+    .dm-opt-desc { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; margin-top: 3px; white-space: normal; }
+    .dropdown-option.selected .dm-opt-desc { color: var(--primary-purple, rgb(var(--ws-a-600))); opacity: 0.8; }
+    .dm-group-label { padding: 9px 15px 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); background: rgb(var(--ws-a-600) / 0.04); border-bottom: 1px solid var(--border-color); }
+    .dm-menu-tall { max-height: 320px; overflow: hidden auto; }
+
+    .dm-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dm-pick { position: relative; }
+    .dm-pick input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .dm-pick span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all 0.25s ease; direction: ltr; unicode-bidi: isolate; }
+    .dm-pick span::before { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 9px; opacity: 0; transition: opacity 0.2s ease; }
+    .dm-pick input:checked + span { border-color: var(--primary-purple, rgb(var(--ws-a-600))); color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.1); }
+    .dm-pick input:checked + span::before { opacity: 1; }
+    .dm-pick input:focus-visible + span { box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / 0.15); }
+    /* watashi v12.3.57dev: the config picker of the domain window — a copy of
+       the users-page protocols box: framed box, the N/M counter on top with a
+       save status, uppercase tags, on = purple fill, off = struck through.
+       (Not the .dm-chip of the mode cards above.) */
+    .dm-proto-box { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-body); padding: 8px 9px; }
+    .dm-proto-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .dm-proto-count { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); direction: ltr; unicode-bidi: isolate; }
+    .dm-proto-status { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); opacity: 0; transition: opacity 0.2s; }
+    .dm-proto-status.on { opacity: 1; }
+    .dm-proto-status.saved { color: var(--primary-green); opacity: 1; }
+    .dm-proto-status.failed { color: var(--primary-red); opacity: 1; }
+    .dm-proto-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 96px; overflow-y: auto; scrollbar-width: thin; }
+    .dm-proto-tag { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; font-family: inherit; text-transform: uppercase; cursor: pointer; border: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.05); color: var(--text-muted); transition: all 0.15s; direction: ltr; unicode-bidi: isolate; }
+    .dm-proto-tag:hover { border-color: var(--primary-purple); color: var(--text-main); }
+    .dm-proto-tag.on { background: rgb(var(--ws-a-500) / 0.16); border-color: rgb(var(--ws-a-500) / 0.5); color: var(--text-main); }
+    .dm-proto-tag.off { text-decoration: line-through; opacity: 0.55; }
+    .dm-proto-tag.dm-proto-all { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.45); color: #3b82f6; }
+    .dm-proto-tag.dm-proto-all.off { background: rgba(255, 255, 255, 0.05); border-color: var(--border-color); color: var(--text-muted); text-decoration: none; opacity: 1; }
+    .dm-proto-empty { font-size: 11px; color: var(--text-muted); }
+    .dm-all-count { color: var(--text-muted); font-size: 11px; font-weight: 400; margin-inline-start: 6px; direction: ltr; unicode-bidi: isolate; }
+
+    .dm-confirm { text-align: center; padding: 30px 24px; }
+    .dm-confirm-icon { width: 64px; height: 64px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+    .dm-confirm-icon i { font-size: 28px; color: var(--primary-red, #ef4444); }
+    .dm-confirm-title { font-size: 18px; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+    .dm-confirm-text { font-size: 13px; color: var(--text-muted); line-height: 1.9; }
+    .dm-confirm-text strong { color: var(--text-main); }
+
+    .dm-lines { display: flex; flex-direction: column; gap: 10px; }
+    .dm-line { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.9; padding: 10px 12px; border-radius: 8px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); border: 1px solid var(--border-color); }
+    .dm-line i { margin-top: 4px; flex-shrink: 0; }
+    .dm-line.ok i { color: #10b981; }
+    .dm-line.warn i { color: #f59e0b; }
+    .dm-line.bad i { color: #ef4444; }
+    .dm-verdict { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+
+    @media (max-width: 1200px) {
+        .dm-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .dm-grid { grid-template-columns: 1fr; }
+        .dm-summary { gap: 8px; }
+        .dm-chip { padding: 6px 10px; font-size: 11px; }
+        .dm-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+        .dm-filter { width: 100%; }
+    }
+</style>
+
+<div class="dm-wrap">
+    <div class="dm-banner animated-item" style="animation-delay: 0.05s;">
+        <i class="fa-solid fa-circle-info dm-banner-icon"></i>
+        <span>Пользователи приходят на этот сервер через эти домены. Безопаснее одновременно держать один прямой домен и один домен за CDN.
+            The order of these cards is the order the configs are written in the subscription.</span>
+    </div>
+
+    <div class="dm-summary animated-item" style="animation-delay: 0.1s;">
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #3b82f6;"></span>
+            Все домены <span class="dm-chip-count dm-num">6</span>
+        </div>
+        
+        
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #10b981;"></span>
+            Прямой режим <span class="dm-chip-count dm-num">2</span>
+        </div>
+        
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #60a5fa;"></span>
+            Только ссылка подписки <span class="dm-chip-count dm-num">1</span>
+        </div>
+        
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #3b82f6;"></span>
+            CDN <span class="dm-chip-count dm-num">1</span>
+        </div>
+        
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #f59e0b;"></span>
+            Ретрансляция <span class="dm-chip-count dm-num">1</span>
+        </div>
+        
+        <div class="dm-chip">
+            <span class="dm-chip-dot" style="background: #06b6d4;"></span>
+            Reality TCP <span class="dm-chip-count dm-num">1</span>
+        </div>
+        
+        
+        <div class="dm-chip dm-quiet">
+            <span class="dm-chip-dot" style="background: #6b7280;"></span>
+            Выключен <span class="dm-chip-count dm-num">1</span>
+        </div>
+        
+        <div class="dm-chip" id="dmHealthChip">
+            <span class="dm-chip-dot" style="background: #6b7280;" id="dmHealthDot"></span>
+            <span id="dmHealthSay">Ещё не проверено</span>
+        </div>
+    </div>
+
+    <div class="dm-toolbar animated-item" style="animation-delay: 0.15s;">
+        <div class="dm-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" class="form-input" id="dmSearch" oninput="wsDomFilter()" placeholder="Поиск по домену или псевдониму" autocomplete="off">
+        </div>
+        <div class="dropdown-container form-dropdown dm-filter" id="dmFamilyPick">
+            <input type="hidden" id="dmFamily" value="">
+            <div class="dropdown-trigger">
+                <span>Все режимы</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <div class="dropdown-menu">
+                <div class="dropdown-option selected" data-value="">Все режимы</div>
+                
+                <div class="dropdown-option" data-value="cdn">За CDN</div>
+                
+                <div class="dropdown-option" data-value="direct">Напрямую на этот сервер</div>
+                
+                <div class="dropdown-option" data-value="helper">Ретрансляция и подмена</div>
+                
+                <div class="dropdown-option" data-value="reality">Reality</div>
+                
+                <div class="dropdown-option" data-value="sub">Ссылка подписки</div>
+                
+            </div>
+        </div>
+        <div class="dm-count" id="dmCount"></div>
+    </div>
+
+    <div class="dm-grid" id="dmGrid">
+        
+        <div class="dm-card animated-item" id="dmCard1" data-id="1" data-family="direct" data-find="de1.myserver.ir основной сервер" style="animation-delay: 0.2s;">
+            <div class="dm-card-top mode-direct"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="1" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">1</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">de1.myserver.ir</span>
+                            <button type="button" class="dm-copy" data-copy="de1.myserver.ir" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Основной сервер
+                        </div>
+                    </div>
+                    <span class="dm-badge direct">Прямой режим</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox1">
+                            
+                            <span class="dm-ip quiet" id="dmIp1"><i class="fa-regular fa-circle-question"></i> Ещё не проверено</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay1"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-list"></i> <bdi class="dm-num">2</bdi></span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-circle-check"></i> Все</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power on" id="dmPower1">
+                                <span class="dm-power-word" id="dmPowerWord1">Вкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox1" checked onchange="wsDomPower(1, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(1)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(1, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(1)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert1"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                    <button type="button" class="dm-ssl" id="dmSsl1" onclick="wsDomSsl(1)" title="Запросить новый SSL-сертификат для этого домена сейчас"><i class="fa-solid fa-rotate"></i> <span>Получить SSL</span></button>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="dm-card animated-item" id="dmCard2" data-id="2" data-family="cdn" data-find="cdn1.myserver.ir слой cloudflare" style="animation-delay: 0.25s;">
+            <div class="dm-card-top mode-cdn"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="2" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">2</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">cdn1.myserver.ir</span>
+                            <button type="button" class="dm-copy" data-copy="cdn1.myserver.ir" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Слой Cloudflare
+                        </div>
+                    </div>
+                    <span class="dm-badge cdn">CDN</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox2">
+                            
+                            
+                            <span class="dm-ip cloud" id="dmIp2"><i class="fa-solid fa-cloud"></i> <span class="dm-ltr">104.21.32.18</span></span>
+                            <button type="button" class="dm-more" onclick="wsDomIps(2)" title="Показать все IP-адреса">+<span class="dm-num">2</span></button>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay2"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-minus"></i> Только сам домен</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-circle-check"></i> Все</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power on" id="dmPower2">
+                                <span class="dm-power-word" id="dmPowerWord2">Вкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox2" checked onchange="wsDomPower(2, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(2)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(2, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(2)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert2"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                    <button type="button" class="dm-ssl" id="dmSsl2" onclick="wsDomSsl(2)" title="Запросить новый SSL-сертификат для этого домена сейчас"><i class="fa-solid fa-rotate"></i> <span>Получить SSL</span></button>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="dm-card animated-item" id="dmCard3" data-id="3" data-family="sub" data-find="sub.myserver.ir ссылка подписки" style="animation-delay: 0.30000000000000004s;">
+            <div class="dm-card-top mode-sub"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="3" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">3</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">sub.myserver.ir</span>
+                            <button type="button" class="dm-copy" data-copy="sub.myserver.ir" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Ссылка подписки
+                        </div>
+                    </div>
+                    <span class="dm-badge sub">Только ссылка подписки</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox3">
+                            
+                            <span class="dm-ip quiet" id="dmIp3"><i class="fa-regular fa-circle-question"></i> Ещё не проверено</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay3"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip sub" style="background: rgba(96, 165, 250, 0.1); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.2);"><i class="fa-solid fa-link"></i> Только ссылка подписки</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-minus"></i> —</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power on" id="dmPower3">
+                                <span class="dm-power-word" id="dmPowerWord3">Вкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox3" checked onchange="wsDomPower(3, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(3)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(3, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(3)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert3"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="dm-card animated-item" id="dmCard4" data-id="4" data-family="helper" data-find="relay.de2.myserver.ir ретранслятор в германии" style="animation-delay: 0.35000000000000003s;">
+            <div class="dm-card-top mode-relay"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="4" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">4</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">relay.de2.myserver.ir</span>
+                            <button type="button" class="dm-copy" data-copy="relay.de2.myserver.ir" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Ретранслятор в Германии
+                        </div>
+                    </div>
+                    <span class="dm-badge relay">Ретрансляция</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox4">
+                            
+                            <span class="dm-ip quiet" id="dmIp4"><i class="fa-regular fa-circle-question"></i> Ещё не проверено</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay4"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-minus"></i> Только сам домен</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip cloud"><i class="fa-solid fa-plug"></i> <bdi class="dm-num">1 / 5</bdi></span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power on" id="dmPower4">
+                                <span class="dm-power-word" id="dmPowerWord4">Вкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox4" checked onchange="wsDomPower(4, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(4)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(4, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(4)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert4"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                    <button type="button" class="dm-ssl" id="dmSsl4" onclick="wsDomSsl(4)" title="Запросить новый SSL-сертификат для этого домена сейчас"><i class="fa-solid fa-rotate"></i> <span>Получить SSL</span></button>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="dm-card animated-item" id="dmCard5" data-id="5" data-family="reality" data-find="cover.example.com прикрытие reality" style="animation-delay: 0.4s;">
+            <div class="dm-card-top mode-reality"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="5" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">5</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">cover.example.com</span>
+                            <button type="button" class="dm-copy" data-copy="cover.example.com" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Прикрытие Reality
+                        </div>
+                    </div>
+                    <span class="dm-badge reality">Reality TCP</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox5">
+                            
+                            <span class="dm-ip quiet" id="dmIp5"><i class="fa-regular fa-circle-question"></i> Ещё не проверено</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay5"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-minus"></i> Только сам домен</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-circle-check"></i> Все</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power on" id="dmPower5">
+                                <span class="dm-power-word" id="dmPowerWord5">Вкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox5" checked onchange="wsDomPower(5, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(5)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(5, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(5)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert5"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="dm-card animated-item dm-dead" id="dmCard6" data-id="6" data-family="direct" data-find="panel.myserver.ir адрес панели" style="animation-delay: 0.45s;">
+            <div class="dm-card-top mode-direct"></div>
+            <div class="dm-card-body">
+                <div class="dm-card-head">
+                    
+                    <button type="button" class="dm-rank" draggable="true" data-id="6" title="Drag to move this domain, or click to type its place" aria-label="Place in the list">
+                        <span class="dm-rank-num dm-num">6</span>
+                        <span class="dm-rank-grip"><i class="fa-solid fa-grip-vertical"></i></span>
+                    </button>
+                    
+                    <div class="dm-name-group">
+                        <div class="dm-name">
+                            <span class="dm-ltr">panel.myserver.ir</span>
+                            <button type="button" class="dm-copy" data-copy="panel.myserver.ir" onclick="wsDomCopy(this)" title="Копировать">
+                                <i class="fa-regular fa-copy"></i>
+                                <span class="dm-tip">Скопировано</span>
+                            </button>
+                        </div>
+                        <div class="dm-alias">
+                            <i class="fa-solid fa-tag"></i>
+                            Адрес панели
+                        </div>
+                    </div>
+                    <span class="dm-badge direct">Прямой режим</span>
+                </div>
+
+                <div class="dm-facts">
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-server"></i> IP-адрес</span>
+                        <span class="dm-fact-val dm-ipwrap" id="dmIpBox6">
+                            
+                            <span class="dm-ip quiet" id="dmIp6"><i class="fa-regular fa-circle-question"></i> Ещё не проверено</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-tower-broadcast"></i> Состояние</span>
+                        <span class="dm-fact-val">
+                            <span class="dm-state" id="dmSay6"><i class="fa-regular fa-circle"></i> Ещё не проверено</span>
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-eye"></i> Показывается в ссылках</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-minus"></i> Только сам домен</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-plug"></i> Configs</span>
+                        <span class="dm-fact-val">
+                            
+                            
+                            
+                            <span class="dm-ip quiet"><i class="fa-solid fa-circle-check"></i> Все</span>
+                            
+                        </span>
+                    </div>
+                    <div class="dm-fact">
+                        <span class="dm-fact-key"><i class="fa-solid fa-power-off"></i> Активный</span>
+                        <span class="dm-fact-val">
+                            
+                            <span class="dm-power" id="dmPower6">
+                                <span class="dm-power-word" id="dmPowerWord6">Выкл</span>
+                                <label class="toggle-switch" title="Использовать этот домен в ссылках и конфигурациях">
+                                    <input type="checkbox" id="dmPowerBox6" onchange="wsDomPower(6, this.checked)">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </span>
+                            
+                        </span>
+                    </div>
+                </div>
+
+                <div class="dm-acts">
+                    
+                    <button type="button" class="dm-act edit" onclick="wsDomOpen(6)"><i class="fa-solid fa-pen"></i> Изменить</button>
+                    
+                    <button type="button" class="dm-act test" onclick="wsDomCheck(6, true, true)"><i class="fa-solid fa-flask-vial"></i> Проверить</button>
+                    
+                    <button type="button" class="dm-act del" onclick="wsDomDelete(6)"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+                    
+                </div>
+
+                
+                
+                <div class="dm-cert-row">
+                    <div class="dm-cert" id="dmCert6"><i class="fa-solid fa-certificate"></i> <span>Сертификат: Ещё не проверено</span></div>
+                    
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="dm-empty" id="dmEmpty" style="display: none;">
+        <i class="fa-solid fa-globe"></i>
+        <div id="dmEmptyText">На этом сервере ещё не задан домен.</div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="dmFormModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-globe" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> <span id="dmFormTitle">Добавить домен</span></div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmFormModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="dmForm" method="POST" action="" style="display: contents;">
+            <input type="hidden" name="url" value="domain/">
+            <input type="hidden" name="csrf_token" value="">
+            <div class="modal-body" style="overflow-x: hidden;">
+                <div class="dm-form-section"><i class="fa-solid fa-circle-nodes"></i> Сведения о домене</div>
+                <div class="form-grid">
+                    <div class="form-group full-width dm-field">
+                        <label class="form-label" for="dmDomain"><i class="fa-solid fa-globe"></i> Домен</label>
+                        <input type="text" class="form-input dm-ltr" id="dmDomain" name="domain" dir="ltr" autocomplete="off" spellcheck="false" placeholder="panel.example.com">
+                    </div>
+                    <div class="form-group dm-field">
+                        <label class="form-label"><i class="fa-solid fa-layer-group"></i> Режим домена</label>
+                        <input type="hidden" name="mode" id="dmMode" value="direct">
+                        <button type="button" class="dm-mode-btn" onclick="wsDomModeOpen()">
+                            <span class="dm-mode-btn-in"><span class="dm-mode-dot" id="dmModeDot" style="background: #10b981;"></span><span id="dmModeName">Прямой режим</span></span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="form-group dm-field">
+                        <label class="form-label" for="dmAlias"><i class="fa-solid fa-tag"></i> Псевдоним</label>
+                        <input type="text" class="form-input" id="dmAlias" name="alias" autocomplete="off" placeholder="Короткое имя, которое видят клиентские приложения">
+                    </div>
+                    <div class="form-group full-width dm-field">
+                        <label class="form-label"><i class="fa-solid fa-power-off"></i> Активный</label>
+                        <div class="toggle-wrapper">
+                            <span class="toggle-label">Использовать этот домен в ссылках и конфигурациях</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dmEnable" name="enable" value="y" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <div class="dm-note"><i class="fa-solid fa-circle-info"></i> <span id="dmModeHint" class="dm-hintline"></span></div>
+                    </div>
+                </div>
+
+                <div class="dm-form-section"><i class="fa-solid fa-network-wired"></i> Настройки подключения</div>
+                <div class="form-grid">
+                    
+                    <div class="form-group full-width dm-field dm-off" id="dmCdnField" data-modes="cdn auto_cdn_ip worker relay fake">
+                        <label class="form-label" for="dmCdnIp"><i class="fa-solid fa-cloud"></i> 🔂 Принудительная настройка для использования следующих IP-адресов</label>
+                        <input type="text" class="form-input dm-ltr" id="dmCdnIp" name="cdn_ip" dir="ltr" autocomplete="off" spellcheck="false" placeholder="104.16.0.1, cdn.example.com">
+                        <span class="dm-hintline">Разделяйте IP-адреса запятой.</span>
+                        <div class="dm-note dm-forced-note"><i class="fa-solid fa-circle-info"></i> <span class="dm-hintline">В этой части вы можете использовать набор определенных доменов или IP-адресов для вашего сервера, которые будут переопределяться в пользовательских ссылках.\n\nЕсли вы используете <a href='https://ircf.space/export.php'>этот шаблон </a>, соответствующий IP-адрес будет выбран в соответствии с оператором пользователя, и если вы укажете диапазон IP-адресов, IP-адрес будет выбран случайным образом из этого диапазона.\nИспользуйте <a target='_blank' href='https://watashi.cyou'>эту ссылку</a>, чтобы установить личные IP-адреса</span></div>
+                    </div>
+                    <div class="form-group full-width dm-field dm-off" id="dmResolveField" data-modes="direct cdn auto_cdn_ip relay worker sub_link_only">
+                        <label class="form-label"><i class="fa-solid fa-arrows-rotate"></i> Определение IP</label>
+                        <div class="toggle-wrapper">
+                            <span class="toggle-label">Читать IP из DNS при каждом запросе</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dmResolve" name="resolve_ip" value="y">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group full-width dm-field dm-off" id="dmNamesField" data-modes="reality special_reality_tcp special_reality_xhttp special_reality_grpc old_xtls_direct">
+                        <label class="form-label" for="dmNames"><i class="fa-solid fa-shield-halved"></i> Имена серверов Reality (SNI)</label>
+                        <input type="text" class="form-input dm-ltr" id="dmNames" name="servernames" dir="ltr" autocomplete="off" spellcheck="false" placeholder="www.example.com, cdn.example.com">
+                        <span class="dm-hintline">Разделяйте имена запятой. Каждое имя должно отвечать TLS на порту 443.</span>
+                    </div>
+                    <div class="form-group full-width dm-field dm-off" id="dmSubNote" data-modes="sub_link_only">
+                        <div class="dm-note"><i class="fa-solid fa-link"></i> Этот домен только выдаёт ссылку подписки и не несёт пользовательский трафик.</div>
+                    </div>
+                    <input type="hidden" name="ws_allowed_names" id="dmAllowedNames" value="">
+                </div>
+
+                <div class="dm-form-section"><i class="fa-solid fa-share-nodes"></i> Настройки подписки</div>
+                <div class="form-grid">
+                    
+                    <div class="form-group full-width dm-field" id="dmAllowedField" data-modes="direct cdn auto_cdn_ip relay worker reality special_reality_tcp special_reality_xhttp special_reality_grpc old_xtls_direct">
+                        <label class="form-label"><i class="fa-solid fa-plug"></i> Configs this domain delivers</label>
+                        <div class="dm-proto-box" id="dmAllowedBox" onclick="event.stopPropagation()">
+                            <div class="dm-proto-head">
+                                <span class="dm-proto-count" id="dmAllowedCount"></span>
+                                <span class="dm-proto-status" id="dmAllowedStatus"></span>
+                            </div>
+                            <div class="dm-proto-list" id="dmAllowed">
+                                
+                                <button type="button" class="dm-proto-tag dm-proto-all" data-proto-all title="Turn every config on or off">Все</button>
+                                <button type="button" class="dm-proto-tag" data-name="vless-tcp" title="vless-tcp" onclick="wsDomAllowedToggle(this)">vless-tcp</button><button type="button" class="dm-proto-tag" data-name="vless-ws" title="vless-ws" onclick="wsDomAllowedToggle(this)">vless-ws</button><button type="button" class="dm-proto-tag" data-name="vmess-ws" title="vmess-ws" onclick="wsDomAllowedToggle(this)">vmess-ws</button><button type="button" class="dm-proto-tag" data-name="trojan-tcp" title="trojan-tcp" onclick="wsDomAllowedToggle(this)">trojan-tcp</button><button type="button" class="dm-proto-tag" data-name="shadowsocks" title="shadowsocks" onclick="wsDomAllowedToggle(this)">shadowsocks</button>
+                                
+                            </div>
+                        </div>
+                        <span class="dm-hintline" id="dmAllowedHint">Switch a config off to stop this domain from delivering it. The config keeps running on the server.</span>
+                    </div>
+                    <div class="form-group full-width dm-field">
+                        <label class="form-label"><i class="fa-solid fa-eye"></i> Домены, указанные в подписке этого домена</label>
+                        <div class="dm-picks" id="dmShown">
+                            <label class="dm-pick"><input type="checkbox" name="show_domains" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="checkbox" name="show_domains" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="checkbox" name="show_domains" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="checkbox" name="show_domains" value="5"><span>cover.example.com</span></label><label class="dm-pick"><input type="checkbox" name="show_domains" value="6"><span>panel.myserver.ir</span></label>
+                        </div>
+                        <span class="dm-hintline" id="dmShownHint">Если ничего не выбрать, в собственной ссылке подписки будет указан только этот домен.</span>
+                    </div>
+                    <div class="form-group full-width dm-field">
+                        <label class="form-label"><i class="fa-solid fa-download"></i> Домен для скачивания файлов конфигурации</label>
+                        <div class="dm-picks dm-pick-single" id="dmDownloadPick">
+                            <input type="hidden" name="download_domain" id="dmDownload" value="__None">
+                            <label class="dm-pick"><input type="radio" name="dm_download" value="__None" checked><span>Этот домен сам</span></label>
+                            <label class="dm-pick"><input type="radio" name="dm_download" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="5"><span>cover.example.com</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="6"><span>panel.myserver.ir</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="wsDomHide('dmFormModal')">Отмена</button>
+                <button type="submit" class="btn btn-green"><i class="fa-solid fa-check"></i> Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="dmModeModal">
+    <div class="modal-box" style="max-width: 780px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-layer-group" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> Выберите режим домена</div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmModeModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="dm-mode-find">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" class="form-input" id="dmModeSearch" autocomplete="off" placeholder="Поиск по режиму">
+            </div>
+            <div id="dmModeGrid">
+                
+                
+                <div class="dm-mode-sect">
+                    <div class="dm-form-section"><i class="fa-solid fa-folder-open"></i> За CDN</div>
+                    <div class="dm-mode-grid">
+                        
+                        <button type="button" class="dm-mode-card" data-value="cdn" data-label="CDN" data-family="cdn" data-hint="Домен проксируется через CDN (например Cloudflare), поэтому его DNS-запись содержит IP CDN." data-dot="#3b82f6" data-old="0" data-find="cdn cdn домен проксируется через cdn (например cloudflare), поэтому его dns-запись содержит ip cdn." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #3b82f6;"></span>CDN</span>
+                            <span class="dm-mode-desc">Домен проксируется через CDN (например Cloudflare), поэтому его DNS-запись содержит IP CDN.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="auto_cdn_ip" data-label="CDN с авто-поиском чистого IP" data-family="cdn" data-hint="То же, что CDN, но панель сама постоянно ищет чистый IP CDN." data-dot="#7c3aed" data-old="0" data-find="cdn с авто-поиском чистого ip auto_cdn_ip то же, что cdn, но панель сама постоянно ищет чистый ip cdn." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #7c3aed;"></span>CDN с авто-поиском чистого IP</span>
+                            <span class="dm-mode-desc">То же, что CDN, но панель сама постоянно ищет чистый IP CDN.</span>
+                        </button>
+                        
+                    </div>
+                </div>
+                
+                <div class="dm-mode-sect">
+                    <div class="dm-form-section"><i class="fa-solid fa-folder-open"></i> Напрямую на этот сервер</div>
+                    <div class="dm-mode-grid">
+                        
+                        <button type="button" class="dm-mode-card on" data-value="direct" data-label="Прямой режим" data-family="direct" data-hint="DNS-запись этого домена должна указывать на IP этого сервера. Используйте, когда IP сервера не заблокирован." data-dot="#10b981" data-old="0" data-find="прямой режим direct dns-запись этого домена должна указывать на ip этого сервера. используйте, когда ip сервера не заблокирован." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #10b981;"></span>Прямой режим</span>
+                            <span class="dm-mode-desc">DNS-запись этого домена должна указывать на IP этого сервера. Используйте, когда IP сервера не заблокирован.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="old_xtls_direct" data-label="XTLS Direct (старый)" data-family="direct" data-hint="Старая схема XTLS, оставленная только для старых клиентских приложений." data-dot="#eab308" data-old="1" data-find="xtls direct (старый) old_xtls_direct старая схема xtls, оставленная только для старых клиентских приложений." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #eab308;"></span>XTLS Direct (старый) <span class="dm-kept">старый</span></span>
+                            <span class="dm-mode-desc">Старая схема XTLS, оставленная только для старых клиентских приложений.</span>
+                        </button>
+                        
+                    </div>
+                </div>
+                
+                <div class="dm-mode-sect">
+                    <div class="dm-form-section"><i class="fa-solid fa-folder-open"></i> Ретрансляция и подмена</div>
+                    <div class="dm-mode-grid">
+                        
+                        <button type="button" class="dm-mode-card" data-value="relay" data-label="Ретрансляция" data-family="helper" data-hint="Домен принадлежит ретранслятору, который пересылает трафик на этот сервер." data-dot="#f59e0b" data-old="0" data-find="ретрансляция relay домен принадлежит ретранслятору, который пересылает трафик на этот сервер." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #f59e0b;"></span>Ретрансляция</span>
+                            <span class="dm-mode-desc">Домен принадлежит ретранслятору, который пересылает трафик на этот сервер.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="worker" data-label="Cloudflare Worker" data-family="helper" data-hint="Трафик этого домена приходит через Cloudflare Worker." data-dot="#f59e0b" data-old="0" data-find="cloudflare worker worker трафик этого домена приходит через cloudflare worker." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #f59e0b;"></span>Cloudflare Worker</span>
+                            <span class="dm-mode-desc">Трафик этого домена приходит через Cloudflare Worker.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="fake" data-label="Подставное имя" data-family="helper" data-hint="Имя, существующее только в конфигурациях. DNS-запись не требуется." data-dot="#6b7280" data-old="0" data-find="подставное имя fake имя, существующее только в конфигурациях. dns-запись не требуется." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #6b7280;"></span>Подставное имя</span>
+                            <span class="dm-mode-desc">Имя, существующее только в конфигурациях. DNS-запись не требуется.</span>
+                        </button>
+                        
+                    </div>
+                </div>
+                
+                <div class="dm-mode-sect">
+                    <div class="dm-form-section"><i class="fa-solid fa-folder-open"></i> Reality</div>
+                    <div class="dm-mode-grid">
+                        
+                        <button type="button" class="dm-mode-card" data-value="reality" data-label="Reality (старый)" data-family="reality" data-hint="Старая схема Reality. Для новых доменов лучше выбрать Reality TCP, XHTTP или gRPC." data-dot="#eab308" data-old="1" data-find="reality (старый) reality старая схема reality. для новых доменов лучше выбрать reality tcp, xhttp или grpc." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #eab308;"></span>Reality (старый) <span class="dm-kept">старый</span></span>
+                            <span class="dm-mode-desc">Старая схема Reality. Для новых доменов лучше выбрать Reality TCP, XHTTP или gRPC.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="special_reality_tcp" data-label="Reality TCP" data-family="reality" data-hint="Reality поверх TCP. Домен здесь — внешний сайт, используемый как прикрытие." data-dot="#06b6d4" data-old="0" data-find="reality tcp special_reality_tcp reality поверх tcp. домен здесь — внешний сайт, используемый как прикрытие." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #06b6d4;"></span>Reality TCP</span>
+                            <span class="dm-mode-desc">Reality поверх TCP. Домен здесь — внешний сайт, используемый как прикрытие.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="special_reality_xhttp" data-label="Reality XHTTP" data-family="reality" data-hint="Reality поверх XHTTP. Домен здесь — внешний сайт, используемый как прикрытие." data-dot="#06b6d4" data-old="0" data-find="reality xhttp special_reality_xhttp reality поверх xhttp. домен здесь — внешний сайт, используемый как прикрытие." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #06b6d4;"></span>Reality XHTTP</span>
+                            <span class="dm-mode-desc">Reality поверх XHTTP. Домен здесь — внешний сайт, используемый как прикрытие.</span>
+                        </button>
+                        
+                        <button type="button" class="dm-mode-card" data-value="special_reality_grpc" data-label="Reality gRPC" data-family="reality" data-hint="Reality поверх gRPC. Домен здесь — внешний сайт, используемый как прикрытие." data-dot="#06b6d4" data-old="0" data-find="reality grpc special_reality_grpc reality поверх grpc. домен здесь — внешний сайт, используемый как прикрытие." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #06b6d4;"></span>Reality gRPC</span>
+                            <span class="dm-mode-desc">Reality поверх gRPC. Домен здесь — внешний сайт, используемый как прикрытие.</span>
+                        </button>
+                        
+                    </div>
+                </div>
+                
+                <div class="dm-mode-sect">
+                    <div class="dm-form-section"><i class="fa-solid fa-folder-open"></i> Ссылка подписки</div>
+                    <div class="dm-mode-grid">
+                        
+                        <button type="button" class="dm-mode-card" data-value="sub_link_only" data-label="Только ссылка подписки" data-family="sub" data-hint="Этот домен только выдаёт ссылку подписки и не несёт пользовательский трафик." data-dot="#60a5fa" data-old="0" data-find="только ссылка подписки sub_link_only этот домен только выдаёт ссылку подписки и не несёт пользовательский трафик." onclick="wsDomModePick(this)">
+                            <span class="dm-mode-name"><span class="dm-mode-dot" style="background: #60a5fa;"></span>Только ссылка подписки</span>
+                            <span class="dm-mode-desc">Этот домен только выдаёт ссылку подписки и не несёт пользовательский трафик.</span>
+                        </button>
+                        
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="wsDomHide('dmModeModal')">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="dmIpsModal">
+    <div class="modal-box" style="max-width: 460px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-server" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> IP-адреса домена</div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmIpsModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="dm-hintline dm-ltr" id="dmIpsTitle" style="margin-bottom: 14px;"></div>
+            <div class="dm-ips" id="dmIpsList"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="wsDomHide('dmIpsModal')">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="dmHealthModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-stethoscope" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> <span id="dmHealthTitle">Состояние домена</span></div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmHealthModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="dm-verdict" id="dmHealthVerdict"></div>
+            <div class="dm-lines" id="dmHealthLines"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="wsDomHide('dmHealthModal')">Закрыть</button>
+            <button type="button" class="btn btn-outline" id="dmHealthAgain"><i class="fa-solid fa-arrows-rotate"></i> Проверить снова</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="dmSslModal">
+    <div class="modal-box" style="max-width: 560px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-certificate" style="color: #10b981;"></i> Новый SSL-сертификат</div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmSslModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="dm-hintline dm-ltr" id="dmSslName" style="margin-bottom: 12px; font-weight: 700; color: var(--text-main);"></div>
+            <div class="dm-verdict" id="dmSslVerdict" style="display: none;"></div>
+            <div class="dm-lines" id="dmSslLines"></div>
+            <pre class="dm-ssl-log" id="dmSslLog"></pre>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="wsDomHide('dmSslModal')">Закрыть</button>
+            <button type="button" class="btn btn-outline" id="dmSslGo"><i class="fa-solid fa-rotate"></i> <span>Получить новый сертификат</span></button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="dmDeleteModal">
+    <div class="modal-box" style="max-width: 520px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-triangle-exclamation" style="color: var(--primary-red, #ef4444);"></i> Удалить домен?</div>
+            <button type="button" class="modal-close" onclick="wsDomHide('dmDeleteModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="dm-confirm">
+                <div class="dm-confirm-icon"><i class="fa-regular fa-trash-can"></i></div>
+                <div class="dm-confirm-title"><span class="dm-ltr" id="dmDeleteName"></span></div>
+                <div class="dm-confirm-text">После удаления все ссылки с этим доменом перестанут работать.</div>
+            </div>
+            <div class="dm-lines" id="dmDeleteLines"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="wsDomHide('dmDeleteModal')">Отмена</button>
+            <button type="button" class="btn btn-danger" id="dmDeleteGo"><i class="fa-regular fa-trash-can"></i> Удалить</button>
+        </div>
+    </div>
+</div>
+
+<form id="dmDeleteForm" method="POST" action="domain/delete/" style="display: none;">
+    <input type="hidden" name="id" id="dmDeleteId" value="">
+    <input type="hidden" name="url" value="domain/">
+    <input type="hidden" name="csrf_token" value="">
+</form>
+
+
+
+<style>
+.page-head { display: flex; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+.page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.page-actions .btn { padding: 10px 18px; font-weight: 600; }
+.dm-summary .dm-chip { color: var(--text-main); }
+.dm-summary .dm-chip.dm-quiet { opacity: 1; color: var(--text-muted); }
+.dm-badge.dm-badge { color: var(--text-main); }
+.dm-badge.dm-badge.reality { background: rgb(var(--ws-b-500) / 0.18); border-color: rgb(var(--ws-b-500) / 0.5); }
+@media (max-width: 768px) { .page-head { margin-bottom: 18px; } }
+</style>

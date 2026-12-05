@@ -1,0 +1,168 @@
+// watashi v12.2.130aq: the page only reads, so the script only copies,
+	// folds and filters. Nothing here calls the panel.
+	(function () {
+		var TXT = {
+			copied: "\u06a9\u067e\u06cc \u0634\u062f",
+			failed: "\u06a9\u067e\u06cc \u0627\u0646\u062c\u0627\u0645 \u0646\u0634\u062f\u060c \u0644\u0637\u0641\u0627\u064b \u062f\u0633\u062a\u06cc \u06a9\u067e\u06cc \u06a9\u0646\u06cc\u062f"
+		};
+		var MASK = '••••••••-••••-••••-••••-••••••••••••';
+
+		function copyText(text) {
+			if (!text) { return Promise.reject(); }
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				return navigator.clipboard.writeText(text);
+			}
+			return new Promise(function (done, fail) {
+				try {
+					var pad = document.createElement('textarea');
+					pad.value = text;
+					pad.setAttribute('readonly', 'readonly');
+					pad.style.position = 'fixed';
+					pad.style.opacity = '0';
+					document.body.appendChild(pad);
+					pad.select();
+					var won = document.execCommand('copy');
+					document.body.removeChild(pad);
+					won ? done() : fail();
+				} catch (e) { fail(); }
+			});
+		}
+
+		function say(msg, bad) {
+			if (window.wsToast) { window.wsToast(msg, bad ? 'error' : 'success'); }
+		}
+
+		function textOf(id) {
+			var box = document.getElementById(id);
+			if (!box) { return ''; }
+			if (id === 'ab-key') { return box.getAttribute('data-real') || ''; }
+			return box.textContent || '';
+		}
+
+		function sift() {
+			var box = document.getElementById('ab-q');
+			var want = box ? box.value.trim().toLowerCase() : '';
+			var pill = document.querySelector('.ab-pill.on');
+			var group = pill ? (pill.getAttribute('data-group') || '') : '';
+			var only = document.getElementById('ab-only');
+			var mine = !!(only && only.checked);
+			var alive = 0;
+			document.querySelectorAll('.ab-group').forEach(function (card) {
+				var here = 0;
+				card.querySelectorAll('.ab-row').forEach(function (row) {
+					var hay = row.getAttribute('data-find') || '';
+					var ok = (!want || hay.indexOf(want) >= 0)
+						&& (!group || row.getAttribute('data-group') === group)
+						&& (!mine || row.getAttribute('data-mine') === '1');
+					row.classList.toggle('ab-hide', !ok);
+					if (ok) { here += 1; }
+				});
+				card.classList.toggle('ab-hide', here === 0);
+				alive += here;
+			});
+			var none = document.getElementById('ab-none');
+			if (none) { none.style.display = alive === 0 ? 'block' : 'none'; }
+		}
+
+		document.addEventListener('click', function (e) {
+			var hit = function (sel) { return e.target.closest ? e.target.closest(sel) : null; };
+
+			var eye = hit('#ab-eye');
+			if (eye) {
+				var key = document.getElementById('ab-key');
+				if (!key) { return; }
+				var open = key.textContent !== MASK;
+				key.textContent = open ? MASK : (key.getAttribute('data-real') || '');
+				eye.innerHTML = open
+					? '<i class="fa-solid fa-eye"></i>'
+					: '<i class="fa-solid fa-eye-slash"></i>';
+				return;
+			}
+
+			var cp = hit('[data-copy]');
+			if (cp) {
+				copyText(textOf(cp.getAttribute('data-copy'))).then(function () {
+					cp.classList.add('ok');
+					setTimeout(function () { cp.classList.remove('ok'); }, 1300);
+					say(TXT.copied, false);
+				}, function () { say(TXT.failed, true); });
+				return;
+			}
+
+			var pill = hit('.ab-pill');
+			if (pill) {
+				document.querySelectorAll('.ab-pill').forEach(function (one) { one.classList.remove('on'); });
+				pill.classList.add('on');
+				sift();
+				return;
+			}
+
+			var head = hit('.ab-row-h');
+			if (head && head.parentElement) { head.parentElement.classList.toggle('open'); }
+		});
+
+		var q = document.getElementById('ab-q');
+		if (q) { q.addEventListener('input', sift); }
+		var only = document.getElementById('ab-only');
+		if (only) { only.addEventListener('change', sift); }
+		var top = document.getElementById('ab-key-copy');
+		if (top) {
+			top.addEventListener('click', function () {
+				copyText(textOf('ab-key')).then(function () { say(TXT.copied, false); },
+					function () { say(TXT.failed, true); });
+			});
+		}
+	})();
+
+/* spa only: the fragment is one static file for every panel, so the address
+   and the key it was drawn with are placeholders. The panel answers the real
+   ones; until it does, the page shows them as unfinished. */
+(function () {
+	var ROOT = 'https://YOUR-PANEL-HOST/proxy-path';
+	var PLACE = '{YOUR-API-KEY}';
+	function paint(f) {
+		var root = String(f.root || '').replace(/\/+$/, '');
+		var key = String(f.key || '');
+		var base = document.getElementById('ab-base');
+		var ubase = document.getElementById('ab-ubase');
+		var keyel = document.getElementById('ab-key');
+		var mode = document.getElementById('ab-mode');
+		if (base && f.admin_base) base.textContent = f.admin_base;
+		if (ubase && f.user_base) ubase.textContent = f.user_base;
+		if (keyel && key) keyel.setAttribute('data-real', key);
+		if (mode && f.mode_word) mode.textContent = f.mode_word;
+		document.querySelectorAll('[data-ws-href]').forEach(function (a) {
+			if (typeof wsPanelApi === 'function') {
+				a.setAttribute('href', wsPanelApi(a.getAttribute('data-ws-href')));
+			}
+		});
+		document.querySelectorAll('.ab-pre').forEach(function (pre) {
+			var text = pre.textContent;
+			if (root) text = text.split(ROOT).join(root);
+			if (key) text = text.split(PLACE).join(key);
+			if (text !== pre.textContent) pre.textContent = text;
+		});
+		if (f.mine && f.total) {
+			var mine = {};
+			f.mine.forEach(function (one) { mine[one] = 1; });
+			document.querySelectorAll('.ab-row[data-key]').forEach(function (row) {
+				row.setAttribute('data-mine', mine[row.getAttribute('data-key')] ? '1' : '0');
+			});
+			var count = document.getElementById('ab-mine-n');
+			if (count) count.textContent = '(' + f.mine.length + '/' + f.total + ')';
+		}
+	}
+	function ask() {
+		if (typeof wsApi !== 'function') return;
+		fetch(wsApi('api-guide/facts/'), { credentials: 'same-origin',
+			headers: { 'Accept': 'application/json' } })
+			.then(function (res) { return res.ok ? res.json() : null; })
+			.then(function (f) { if (f) paint(f); })
+			.catch(function () {});
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', ask);
+	} else {
+		ask();
+	}
+})();

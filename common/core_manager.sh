@@ -53,6 +53,79 @@ cm_arch() {
     esac
 }
 
+# watashi v12.3.82dev: a core that arrives as a system package. amneziawg is
+# the first of them: a kernel module plus its tools from a PPA, with no file in
+# this tree to stage and no release page to read. the package names sit in
+# column 6, where a binary core keeps its install path, and every helper below
+# takes the apt road when the kind column says so.
+cm_kind() {
+    cm_field "$(cm_row "$1")" 3
+}
+
+cm_is_pkg() {
+    [ "$(cm_kind "$1")" = "apt" ]
+}
+
+# column 6 holds one or more package names; amneziawg needs both halves
+cm_pkgs() {
+    cm_field "$(cm_row "$1")" 6 | tr ',' ' '
+}
+
+# the version dpkg has on the disk. quiet: the page reads this on every load.
+cm_pkg_version() {
+    local pkg out
+    pkg=$(cm_pkgs "$1" | awk '{print $1}')
+    if [ -z "$pkg" ]; then return 1; fi
+    out=$(dpkg-query -W -f='${Status} ${Version}' "$pkg" 2>/dev/null)
+    case "$out" in
+    "install ok installed "*)
+        out=${out#install ok installed }
+        out=${out%% *}
+        if [ -z "$out" ]; then return 1; fi
+        echo "$out"
+        ;;
+    *) return 1 ;;
+    esac
+}
+
+# what apt would install today. a PPA publishes no releases/latest, so this is
+# what "to the latest stable" means for a package.
+cm_pkg_candidate() {
+    local pkg v
+    pkg=$(cm_pkgs "$1" | awk '{print $1}')
+    if [ -z "$pkg" ]; then return 1; fi
+    v=$(apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2; exit}')
+    case "$v" in
+    '' | "(none)") return 1 ;;
+    esac
+    echo "$v"
+}
+
+# watashi v12.3.82dev: apt answers from the lists in /var/lib/apt, and a stale
+# list makes "check" say there is nothing new. only root can refresh them, so
+# a plain read leaves them alone.
+cm_pkg_refresh() {
+    local max=${CM_APT_LISTS_MAX:-3600} fresh
+    if [ "$(id -u)" != "0" ]; then return 0; fi
+    fresh=$(find /var/lib/apt/lists -maxdepth 1 -name '*_Packages*' -newermt "-$max seconds" 2>/dev/null | head -1)
+    if [ -n "$fresh" ]; then return 0; fi
+    cm_log "refreshing the apt lists"
+    if ! apt-get update -qq; then
+        cm_log "the apt lists could not be refreshed, reading what is there"
+    fi
+}
+
+# a kernel module has no unit to ask: the kernel says whether it is loaded
+cm_pkg_state() {
+    local mod
+    mod=$(cm_unit "$1")
+    if [ -n "$mod" ] && [ -d "/sys/module/${mod//-/_}" ]; then
+        echo active
+        return 0
+    fi
+    if cm_pkg_version "$1" >/dev/null 2>&1; then echo stopped; else echo none; fi
+}
+
 # one registry line; comments and blank lines are ignored
 cm_row() {
     grep -v '^[[:space:]]*#' "$CM_REGISTRY" 2>/dev/null | awk -F'|' -v n="$1" '$1==n {print; exit}'
@@ -104,11 +177,21 @@ cm_near() {
 
 # is there a binary at all, even one that will not name its version
 cm_present() {
+    if cm_is_pkg "$1"; then
+        if cm_pkg_version "$1" >/dev/null 2>&1; then echo true; else echo false; fi
+        return 0
+    fi
     if cm_near "$(cm_target "$1")" >/dev/null 2>&1; then echo true; else echo false; fi
 }
 
 cm_installed() {
     local v
+    # watashi v12.3.82dev: dpkg is the only truth about a package core. a
+    # record this manager wrote cannot know about an upgrade done by hand.
+    if cm_is_pkg "$1"; then
+        cm_pkg_version "$1" 2>/dev/null
+        return 0
+    fi
     v=$(cm_recorded "$1")
     if [ -n "$v" ]; then
         echo "$v"
@@ -119,6 +202,10 @@ cm_installed() {
 
 # where the version came from, so the page can be honest about it
 cm_source() {
+    if cm_is_pkg "$1"; then
+        if [ -n "$(cm_pkg_version "$1" 2>/dev/null)" ]; then echo disk; else echo none; fi
+        return 0
+    fi
     if [ -n "$(cm_recorded "$1")" ]; then
         echo record
     elif [ -n "$(cm_disk_version "$1" 2>/dev/null)" ]; then
@@ -149,6 +236,9 @@ cm_unit() {
 }
 
 cm_target() {
+    # watashi v12.3.82dev: a package core has no file in this tree, and column
+    # 6 holds its package names instead of a path
+    if cm_is_pkg "$1"; then return 0; fi
     echo "$WS_ROOT/$(cm_field "$(cm_row "$1")" 6)"
 }
 
@@ -159,6 +249,11 @@ cm_target() {
 # what this manager installs when nobody names a version, and a test build is
 # only ever installed by a hand typing it.
 cm_stable() {
+    # watashi v12.3.82dev: a package core's stable line is whatever apt offers
+    if cm_is_pkg "$1"; then
+        cm_pkg_candidate "$1"
+        return $?
+    fi
     cm_field "$(cm_row "$1")" 11
 }
 
@@ -172,6 +267,12 @@ cm_channel() {
 # what upgrade installs when it is not told a version
 cm_default_version() {
     local v=""
+    if cm_is_pkg "$1"; then
+        v=$(cm_pkg_candidate "$1")
+        if [ -z "$v" ]; then v=$(cm_pkg_version "$1" 2>/dev/null); fi
+        echo "$v"
+        return 0
+    fi
     if [ "$(cm_channel "$1")" = "stable" ]; then v=$(cm_stable "$1"); fi
     if [ -z "$v" ]; then v=$(cm_tested "$1"); fi
     echo "$v"
@@ -210,6 +311,13 @@ cm_newer() {
 # is what is running past the stable line this panel trusts
 cm_is_pre() {
     local inst stable
+    # watashi v12.3.82dev: a package version carries an epoch and a build tail
+    # (1:1.0.20241112-0~24.04) that sort -V and this file do not read the same
+    # way, so a package core is never called a test build.
+    if cm_is_pkg "$1"; then
+        echo false
+        return 0
+    fi
     inst=$(cm_installed "$1")
     stable=$(cm_stable "$1")
     if [ -z "$inst" ] || [ -z "$stable" ] || [ "$inst" = "$stable" ]; then
@@ -223,6 +331,13 @@ cm_is_pre() {
 # with a pre-release, which is exactly why this is the default door.
 cm_latest() {
     local repo tag
+    # watashi v12.3.82dev: a package core's newest release is the one apt can
+    # see, and the refresh here is what makes the check button tell the truth.
+    if cm_is_pkg "$1"; then
+        cm_pkg_refresh
+        cm_pkg_candidate "$1"
+        return $?
+    fi
     repo=$(cm_field "$(cm_row "$1")" 2)
     if [ -z "$repo" ]; then return 1; fi
     tag=$(curl -fsSL --connect-timeout 10 "$CM_GH_API/repos/$repo/releases/latest" 2>/dev/null | grep -m1 '"tag_name"' | cut -d'"' -f4)
@@ -528,11 +643,81 @@ cm_activate() {
     return 0
 }
 
+# watashi v12.3.82dev: install or move a package core to a version. every
+# package in column 6 moves together, so amneziawg's module and its tools never
+# drift apart. dpkg keeps the admin's config (--force-confold), and a pinned
+# version is allowed to go down, which is what a roll back is.
+cm_pkg_install() {
+    local name=$1 version=$2 prev opts spec pkg now last
+    prev=$(cm_pkg_version "$name" 2>/dev/null)
+    case "$version" in
+    '' | tested | latest) version="" ;;
+    esac
+    if [ -n "$version" ] && [ "$version" = "$prev" ]; then
+        cm_log "$name is already on $version"
+        return 0
+    fi
+    cm_pkg_refresh
+    spec=""
+    for pkg in $(cm_pkgs "$name"); do
+        if [ -n "$version" ]; then
+            spec="$spec $pkg=$version"
+        else
+            spec="$spec $pkg"
+        fi
+    done
+    opts=""
+    if [ -n "$prev" ]; then
+        if [ -n "$version" ]; then opts="--allow-downgrades"; else opts="--only-upgrade"; fi
+    fi
+    cm_log "apt-get install${opts:+ $opts}$spec"
+    # shellcheck disable=SC2086
+    if ! DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confold $opts $spec; then
+        cm_err "apt could not install$spec"
+        return 1
+    fi
+    now=$(cm_pkg_version "$name" 2>/dev/null)
+    if [ -z "$now" ]; then
+        cm_err "$name is still not installed after apt finished"
+        return 1
+    fi
+    # watashi v12.3.82dev: the history keeps one line per version, so a second
+    # roll back does not bounce between two duplicates of the same number
+    last=$(awk -F'|' 'END{print $1}' "$CM_STORE/$name/history" 2>/dev/null)
+    if [ -n "$prev" ] && [ "$prev" != "$now" ] && [ "$last" != "$prev" ]; then cm_record "$name" "$prev"; fi
+    last=$(awk -F'|' 'END{print $1}' "$CM_STORE/$name/history" 2>/dev/null)
+    if [ "$last" != "$now" ]; then cm_record "$name" "$now"; fi
+    cm_log "$name is now on $now"
+    # the new build is on the disk, but the kernel keeps the module it already
+    # loaded. reloading it here would cut every amnezia tunnel that is up, so
+    # this says so and leaves the moment to the admin.
+    if [ -n "$prev" ] && [ "$prev" != "$now" ] && [ -d "/sys/module/$(cm_unit "$name" | tr '-' '_')" ]; then
+        cm_log "the loaded kernel module is still the old build: reboot, or bring its interfaces down and up, to run $now"
+    fi
+    return 0
+}
+
 cm_install() {
     local name=$1 version=$2 archive bin rc
     if [ -z "$(cm_row "$name")" ]; then
         cm_err "$name is not a known core"
         return 1
+    fi
+    # watashi v12.3.82dev: a package core is moved by apt, and an empty version
+    # means "whatever apt offers", which apt already knows how to do
+    if cm_is_pkg "$name"; then
+        case "$version" in
+        latest)
+            version=$(cm_latest "$name")
+            if [ -z "$version" ]; then
+                cm_err "could not ask $name for its latest version"
+                return 1
+            fi
+            ;;
+        tested) version="" ;;
+        esac
+        cm_pkg_install "$name" "$version"
+        return $?
     fi
     if [ -z "$version" ] || [ "$version" = "tested" ]; then
         version=$(cm_default_version "$name")  # watashi v12.2.82: stable unless the registry says otherwise
@@ -576,12 +761,20 @@ cm_install() {
 cm_rollback() {
     local name=$1 cur prev binname
     cur=$(cm_installed "$name")
-    binname=$(basename "$(cm_target "$name")")
     prev=$(awk -F'|' '{print $1}' "$CM_STORE/$name/history" 2>/dev/null | grep -v "^$cur\$" | tail -1)
     if [ -z "$prev" ]; then
         cm_err "no previous version of $name is kept"
         return 1
     fi
+    # watashi v12.3.82dev: a package core goes back through apt, which can
+    # still install a version it signed earlier, and says so plainly when the
+    # vendor's archive no longer holds it.
+    if cm_is_pkg "$name"; then
+        cm_log "rolling $name back from ${cur:-unknown} to $prev"
+        cm_pkg_install "$name" "$prev"
+        return $?
+    fi
+    binname=$(basename "$(cm_target "$name")")
     if [ ! -f "$CM_STORE/$name/$prev/bin/$binname" ]; then
         cm_err "the kept copy of $name $prev is missing"
         return 1
@@ -613,7 +806,7 @@ cm_status() {
         inst=$(cm_installed "$name")
         tested=$(cm_tested "$name")
         unit=$(cm_unit "$name")
-        state=$(cm_unit_state "$unit")  # watashi v12.2.95
+        if cm_is_pkg "$name"; then state=$(cm_pkg_state "$name"); else state=$(cm_unit_state "$unit"); fi  # watashi v12.3.82dev
         if [ "$state" = none ]; then state="-"; fi
         printf '%-20s %-14s %-14s %-9s %s\n' "$name" "${inst:-unknown}" "$(cm_default_version "$name")" "$state" "$(cm_target "$name")"  # watashi v12.2.82
     done
@@ -648,7 +841,7 @@ cm_json() {
         want=$(cm_default_version "$name")
         # watashi v12.2.95: active keeps the exact meaning it always had, so
         # an older page still works, and state carries the finer answer.
-        state=$(cm_unit_state "$unit")
+        if cm_is_pkg "$name"; then state=$(cm_pkg_state "$name"); else state=$(cm_unit_state "$unit"); fi  # watashi v12.3.82dev
         if [ -z "$unit" ]; then
             active=null
         elif [ "$state" = active ]; then
@@ -666,9 +859,20 @@ cm_json() {
 }
 
 cm_verify() {
-    local list=$1 name bin rc=0
+    local list=$1 name bin rc=0 v
     if [ -z "$list" ]; then list=$(cm_cores); fi
     for name in $list; do
+        # watashi v12.3.82dev: a package core has no binary of ours to probe,
+        # so dpkg is asked whether the packages are still installed
+        if cm_is_pkg "$name"; then
+            if v=$(cm_pkg_version "$name" 2>/dev/null); then
+                echo "ok       $name  $v"
+            else
+                echo "missing  $name  $(cm_pkgs "$name")"
+                rc=1
+            fi
+            continue
+        fi
         bin=$(cm_target "$name")
         if [ ! -f "$bin" ]; then
             echo "missing  $name  $bin"

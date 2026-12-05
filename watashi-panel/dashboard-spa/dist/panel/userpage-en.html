@@ -1,0 +1,348 @@
+<style>
+    .ud-bar { display: flex; justify-content: flex-start; margin: 0 0 18px; }
+    .ud-bar .ud-acts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+</style>
+
+<div class="ud-bar animated-item delay-1">
+<div class="ud-acts">
+	<span class="ud-state" id="udState" aria-live="polite"><i class="fa-solid fa-circle-check"></i> <span>Saved</span></span>
+	<a class="ud-btn ud-ghost" href="panel/user-demo.html" target="_blank" rel="noopener" title="Open the page of one of your users"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span class="btn-text">Open a user page</span></a>
+	<button type="button" class="ud-btn ud-main" id="udSave" disabled><i class="fa-solid fa-floppy-disk"></i> <span class="btn-text">Save</span></button>
+</div>
+</div>
+<style>
+	.ud-acts { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+	.ud-state { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--text-muted, #8b92a5); }
+	.ud-state.is-dirty { color: #f59e0b; }
+	.ud-state.is-bad { color: #ef4444; }
+	.ud-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.95rem; border-radius: 0.7rem; font: inherit; font-size: 0.82rem; font-weight: 600;
+		cursor: pointer; text-decoration: none; border: 1px solid var(--border-color, #2d3748); transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease; }
+	.ud-main { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-purple, rgb(var(--ws-a-600))), rgb(var(--ws-g))); }
+	.ud-main:disabled { opacity: 0.45; cursor: default; }
+	.ud-ghost { color: var(--text-main, #e5e7eb); background: var(--bg-card, #151a2a); }
+	.ud-ghost:hover { border-color: rgb(var(--ws-a-600) / 0.55); }
+
+	.ud-wrap { display: flex; flex-direction: column; gap: clamp(1rem, 2.2vw, 1.5rem); max-width: 86rem; margin-inline: auto; }
+	.ud-hero { display: flex; align-items: center; gap: 1rem; padding: clamp(1rem, 2.4vw, 1.5rem); border-radius: 1.1rem; border: 1px solid var(--border-color, #2d3748);
+		background: linear-gradient(135deg, rgb(var(--ws-a-600) / 0.16), rgb(var(--ws-b-400) / 0.08)), var(--bg-card, #151a2a); }
+	.ud-hero-i { flex: none; width: 3rem; height: 3rem; border-radius: 0.9rem; display: grid; place-items: center; font-size: 1.25rem; color: #fff;
+		background: linear-gradient(135deg, var(--primary-purple, rgb(var(--ws-a-600))), rgb(var(--ws-g))); box-shadow: 0 0.6rem 1.4rem rgb(var(--ws-a-600) / 0.28); }
+	.ud-hero h2 { margin: 0 0 0.25rem; font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--text-main, #e5e7eb); }
+	.ud-hero p { margin: 0; font-size: 0.84rem; line-height: 1.9; color: var(--text-muted, #8b92a5); }
+
+	.ud-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem); gap: clamp(1rem, 2.2vw, 1.5rem); align-items: start; }
+	.ud-form { display: flex; flex-direction: column; gap: clamp(1rem, 2.2vw, 1.5rem); min-width: 0; }
+	.ud-side { position: sticky; inset-block-start: 1rem; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+	@media (max-width: 1100px) {
+		.ud-grid { grid-template-columns: minmax(0, 1fr); }
+		.ud-side { position: static; order: -1; }
+	}
+
+	.ud-card { border-radius: 1.1rem; border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); padding: clamp(0.9rem, 2vw, 1.3rem); }
+	.ud-card-h { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem 1rem; margin-block-end: 0.95rem; }
+	.ud-card-h h3 { margin: 0; font-size: 0.98rem; color: var(--text-main, #e5e7eb); display: flex; align-items: center; gap: 0.6rem; }
+	.ud-card-h h3 i { color: var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ud-card-h small { font-size: 0.76rem; color: var(--text-muted, #8b92a5); line-height: 1.8; }
+	.ud-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.9rem 1.1rem; }
+
+	.ud-field { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+	.ud-lb { font-size: 0.8rem; font-weight: 600; color: var(--text-main, #e5e7eb); }
+	.ud-in { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border-radius: 0.7rem; border: 1px solid var(--border-color, #2d3748);
+		background: var(--bg-body, #0b0f19); color: var(--text-main, #e5e7eb); font: inherit; font-size: 0.86rem; line-height: 1.7; transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+	.ud-in::placeholder { color: var(--text-muted, #8b92a5); opacity: 0.75; }
+	.ud-in:focus { outline: none; border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / 0.18); }
+	textarea.ud-in { resize: vertical; min-height: 6.5rem; }
+	.ud-ltr { direction: ltr; text-align: left; }
+	.ud-hint { font-size: 0.72rem; line-height: 1.8; color: var(--text-muted, #8b92a5); }
+	.ud-from { display: inline-flex; align-items: center; gap: 0.3rem; margin-inline-start: 0.2rem; color: rgb(var(--ws-a-400)); white-space: nowrap; }
+	.ud-from i { font-size: 0.62rem; }
+	.ud-err { display: none; font-size: 0.72rem; color: #ef4444; }
+	.ud-field.ud-bad .ud-in { border-color: #ef4444; }
+	.ud-field.ud-bad .ud-err { display: block; }
+
+	.ud-seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+	.ud-seg button { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.8rem; border-radius: 0.65rem; border: 1px solid var(--border-color, #2d3748);
+		background: var(--bg-body, #0b0f19); color: var(--text-main, #e5e7eb); font: inherit; font-size: 0.8rem; cursor: pointer; transition: border-color 0.18s ease, background-color 0.18s ease; }
+	.ud-seg button:hover { border-color: rgb(var(--ws-a-600) / 0.55); }
+	.ud-seg button[aria-checked="true"] { border-color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.16); }
+
+	.ud-logo { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+	.ud-logo-box { flex: none; width: 3.4rem; height: 3.4rem; border-radius: 0.8rem; border: 1px dashed var(--border-color, #2d3748); display: grid; place-items: center;
+		background: var(--bg-body, #0b0f19); overflow: hidden; color: var(--text-muted, #8b92a5); }
+	.ud-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+	.ud-logo input[type="file"] { display: none; }
+
+	.ud-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr)); gap: 0.55rem; }
+	.ud-pal { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem; border: 1px solid var(--border-color, #2d3748);
+		background: var(--bg-body, #0b0f19); color: var(--text-main, #e5e7eb); font: inherit; font-size: 0.78rem; text-align: start; cursor: pointer; min-width: 0;
+		transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+	.ud-pal:hover { border-color: rgb(var(--ws-a-600) / 0.55); }
+	.ud-pal[aria-checked="true"] { border-color: var(--primary-purple, rgb(var(--ws-a-600))); box-shadow: 0 0 0 1px var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ud-pal-dots { flex: none; display: inline-flex; }
+	.ud-pal-dots b { width: 0.85rem; height: 0.85rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg-body, #0b0f19); }
+	.ud-pal-dots b + b { margin-inline-start: -0.3rem; }
+	.ud-pal-dots .ud-any { display: grid; place-items: center; width: 1.6rem; height: 0.85rem; font-size: 0.7rem; color: var(--text-muted, #8b92a5); box-shadow: none; }
+	.ud-pal span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+	.ud-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 0.55rem; }
+	.ud-part { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.6rem 0.75rem; border-radius: 0.75rem;
+		border: 1px solid var(--border-color, #2d3748); background: var(--bg-body, #0b0f19); cursor: pointer; }
+	.ud-part > span { display: flex; align-items: center; gap: 0.55rem; font-size: 0.8rem; color: var(--text-main, #e5e7eb); min-width: 0; }
+	.ud-part > span i { color: var(--text-muted, #8b92a5); width: 1rem; text-align: center; }
+	.ud-sw { position: relative; flex: none; width: 2.3rem; height: 1.3rem; }
+	.ud-sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+	.ud-sw i { position: absolute; inset: 0; border-radius: 999px; background: var(--switch-bg, #2d3748); transition: background-color 0.18s ease; pointer-events: none; }
+	.ud-sw i::after { content: ''; position: absolute; inset-block-start: 0.15rem; inset-inline-start: 0.15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform 0.18s ease; }
+	.ud-sw input:checked + i { background: var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ud-sw input:checked + i::after { transform: translateX(1rem); }
+	html[dir="rtl"] .ud-sw input:checked + i::after { transform: translateX(-1rem); }
+	.ud-sw input:focus-visible + i { outline: 2px solid var(--primary-purple, rgb(var(--ws-a-600))); outline-offset: 2px; }
+
+	/* the live picture of the page, drawn with the colours of the picked palette */
+	.ud-side-h { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.8rem; color: var(--text-muted, #8b92a5); }
+	.ud-side-h b { color: var(--text-main, #e5e7eb); font-size: 0.86rem; display: inline-flex; align-items: center; gap: 0.45rem; }
+	.ud-phone { --p1: #7c3aed; --p2: #a78bfa; --p3: #22d3ee; --pb: #0b0f19; --pc: #151a2a; --pt: #ffffff; --pm: #8b92a5; --pl: rgba(255, 255, 255, 0.08);
+		border-radius: 1.6rem; border: 6px solid #1f2433; background: var(--pb); color: var(--pt); overflow: hidden; box-shadow: 0 1.2rem 2.6rem rgba(0, 0, 0, 0.35);
+		max-height: min(48rem, calc(100vh - 6rem)); overflow-y: auto; scrollbar-width: thin; font-size: 12px; transition: background-color 0.3s ease, color 0.3s ease; }
+	.ud-phone[data-skin="light"] { --pb: #e6eaf0; --pc: #ffffff; --pt: #0f172a; --pm: #55606f; --pl: rgba(15, 23, 42, 0.14); border-color: #cbd5e1; }
+	@media (max-width: 1100px) { .ud-phone { max-height: 30rem; max-width: 26rem; width: 100%; margin-inline: auto; } }
+	.ud-phone .ph-glow { background: radial-gradient(120% 60% at 15% 0%, color-mix(in srgb, var(--p1) 22%, transparent), transparent 60%); }
+	.ud-phone .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 0.9rem; border-block-end: 1px solid var(--pl); }
+	.ud-phone .ph-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 13px; min-width: 0; direction: ltr; }
+	.ud-phone .ph-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+	.ud-phone .ph-brand .hl { color: var(--p1); }
+	.ud-phone .ph-logo { flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; }
+	.ud-phone .ph-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 0.35rem; }
+	.ud-phone .ph-logo svg { width: 100%; height: 100%; }
+	.ud-phone .ph-btns { display: flex; gap: 0.3rem; }
+	.ud-phone .ph-btns i { width: 1.45rem; height: 1.45rem; border-radius: 0.45rem; background: var(--pc); border: 1px solid var(--pl); }
+	.ud-phone .ph-body { padding: 0.8rem 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+	.ud-phone .ph-hello b { display: block; font-size: 14px; unicode-bidi: plaintext; }
+	.ud-phone .ph-hello b span { color: var(--p2); }
+	.ud-phone .ph-hello small { display: block; margin-block-start: 0.15rem; color: var(--pm); unicode-bidi: plaintext; }
+	.ud-phone .ph-card { border-radius: 0.8rem; background: var(--pc); border: 1px solid var(--pl); padding: 0.7rem 0.8rem; }
+	.ud-phone .ph-note { border-inline-start: 3px solid #f59e0b; }
+	.ud-phone .ph-note-h { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; margin-block-end: 0.3rem; }
+	.ud-phone .ph-note-h i { color: #f59e0b; }
+	.ud-phone .ph-note-b { color: var(--pm); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+	.ud-phone .ph-note a { display: inline-block; margin-block-start: 0.25rem; color: #3b82f6; text-decoration: none; direction: ltr; overflow-wrap: anywhere; }
+	.ud-phone .ph-stat { display: flex; align-items: center; gap: 0.8rem; }
+	.ud-phone .ph-ring { flex: none; width: 4.4rem; height: 4.4rem; position: relative; }
+	.ud-phone .ph-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+	.ud-phone .ph-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; }
+	.ud-phone .ph-boxes { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; min-width: 0; }
+	.ud-phone .ph-boxes span { border-radius: 0.55rem; background: color-mix(in srgb, var(--pt) 5%, transparent); padding: 0.4rem 0.5rem; color: var(--pm); font-size: 10.5px; }
+	.ud-phone .ph-boxes span b { display: block; color: var(--pt); font-size: 12px; }
+	.ud-phone .ph-wave { display: flex; align-items: flex-end; gap: 3px; height: 2.2rem; }
+	.ud-phone .ph-wave i { flex: 1 1 0; border-radius: 3px 3px 1px 1px; background: linear-gradient(to top, var(--p1), var(--p2)); opacity: 0.85; }
+	.ud-phone .ph-row { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0; border-block-end: 1px solid var(--pl); }
+	.ud-phone .ph-row:last-child { border-block-end: 0; }
+	.ud-phone .ph-row i { width: 1.6rem; height: 1.6rem; border-radius: 0.5rem; display: grid; place-items: center; font-size: 11px; color: #fff; background: linear-gradient(135deg, var(--p1), var(--p3)); }
+	.ud-phone .ph-row span { flex: 1 1 auto; color: var(--pt); }
+	.ud-phone .ph-row em { font-style: normal; color: var(--pm); font-size: 10.5px; }
+	.ud-phone .ph-pill { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 0.8rem; padding: 0.6rem 0.8rem; color: #fff;
+		background: linear-gradient(135deg, var(--p1), var(--p3)); font-weight: 600; }
+	.ud-phone .ph-sec { font-weight: 700; font-size: 12px; margin-block-end: 0.35rem; }
+	.ud-phone .ph-foot { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding-block: 0.4rem 0.2rem; color: var(--pm); text-align: center; }
+	.ud-phone .ph-foot-l { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+	.ud-phone .ph-foot-l span { padding: 0.35rem 0.7rem; border-radius: 0.6rem; background: var(--pc); border: 1px solid var(--pl); color: var(--pm); font-size: 11px; }
+	.ud-phone .ph-powered b { color: var(--pt); } .ud-phone .ph-powered > span { color: var(--p1); }
+	.ud-phone [hidden] { display: none !important; }
+	.ud-side-n { font-size: 0.72rem; line-height: 1.8; color: var(--text-muted, #8b92a5); }
+</style>
+
+<div class="ud-wrap">
+	<section class="ud-hero">
+		<span class="ud-hero-i"><i class="fa-solid fa-mobile-screen-button"></i></span>
+		<div>
+			<h2>The page of your users</h2>
+			
+			<p>This is the page your users open from their link. Whatever you leave empty is taken from Watashi, the admin above you, so you only change what you want.</p>
+			
+		</div>
+	</section>
+
+	<div class="ud-grid">
+		<div class="ud-form">
+			<section class="ud-card">
+				<div class="ud-card-h"><h3><i class="fa-solid fa-id-badge"></i> Name and logo</h3><small>What your users see on top of the page.</small></div>
+				<div class="ud-two">
+					<label class="ud-field" data-field="brand">
+		<span class="ud-lb">Name on the page</span>
+		<input class="ud-in" data-k="brand" type="text" maxlength="60" value="Watashi" placeholder="Watashi" spellcheck="false" autocomplete="off">
+		<span class="ud-hint">Also the title of the browser tab. The last word wears the accent colour. <span class="ud-from"><i class="fa-solid fa-arrow-turn-down"></i> Empty follows Watashi</span></span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+					<div class="ud-field" data-field="logo">
+						<span class="ud-lb">Logo</span>
+						<div class="ud-logo">
+							<span class="ud-logo-box" id="udLogoBox"><i class="fa-solid fa-image"></i></span>
+							<label class="ud-btn ud-ghost"><i class="fa-solid fa-upload"></i> Choose a picture<input type="file" id="udLogoFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"></label>
+							<button type="button" class="ud-btn ud-ghost" id="udLogoDrop"><i class="fa-solid fa-trash-can"></i> Remove</button>
+						</div>
+						<span class="ud-hint">A square picture looks best. It is made small in your browser before it is saved. </span>
+						<span class="ud-err" id="udLogoErr">This picture could not be used.</span>
+					</div>
+				</div>
+				<div class="ud-two" style="margin-block-start: 0.9rem;">
+					<div class="ud-field" data-field="app_title">
+		<span class="ud-lb">Name in the apps</span>
+		<div class="ud-seg" role="radiogroup" aria-label="Name in the apps">
+			<button type="button" role="radio" data-pick="app_title" data-value="" aria-checked="false">Follow the admin above</button>
+			<button type="button" role="radio" data-pick="app_title" data-value="domain" aria-checked="false">Address and user name</button>
+			<button type="button" role="radio" data-pick="app_title" data-value="brand" aria-checked="true">Name and user name</button>
+		</div>
+		<span class="ud-hint">The profile name a VPN app shows for this subscription. </span>
+	</div>
+				</div>
+			</section>
+
+			<section class="ud-card">
+				<div class="ud-card-h"><h3><i class="fa-solid fa-headset"></i> Support</h3><small>Where your users find you.</small></div>
+				<div class="ud-two">
+					<label class="ud-field" data-field="support">
+		<span class="ud-lb">Support link</span>
+		<input class="ud-in ud-ltr" data-k="support" type="text" maxlength="300" value="@watashi_support" placeholder="" spellcheck="false" autocomplete="off" dir="ltr">
+		<span class="ud-hint">A Telegram username (@name), a t.me link, a web address or an email address. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+					<label class="ud-field" data-field="bot">
+		<span class="ud-lb">Telegram bot</span>
+		<input class="ud-in ud-ltr" data-k="bot" type="text" maxlength="300" value="@watashi_bot" placeholder="" spellcheck="false" autocomplete="off" dir="ltr">
+		<span class="ud-hint">The bot your users talk to, as @name or a t.me link. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+					<label class="ud-field" data-field="note_title">
+		<span class="ud-lb">Notice title</span>
+		<input class="ud-in" data-k="note_title" type="text" maxlength="60" value="Notice" placeholder="Notice" spellcheck="false" autocomplete="off">
+		<span class="ud-hint">The heading of the notice box. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+				</div>
+				<div style="margin-block-start: 0.9rem;">
+					<label class="ud-field" data-field="note">
+		<span class="ud-lb">Support text</span>
+		<textarea class="ud-in" data-k="note" rows="4" maxlength="1500" placeholder="">Your plans and links are all here; message support for anything else.</textarea>
+		<span class="ud-hint">Shown in the notice box on top of the page. Plain text; line breaks are kept. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+				</div>
+			</section>
+
+			<section class="ud-card">
+				<div class="ud-card-h"><h3><i class="fa-solid fa-hand-sparkles"></i> Words</h3><small>The greeting and the last line of the page.</small></div>
+				<div class="ud-two">
+					<label class="ud-field" data-field="hello">
+		<span class="ud-lb">Greeting</span>
+		<input class="ud-in" data-k="hello" type="text" maxlength="60" value="Good morning" placeholder="Good morning" spellcheck="false" autocomplete="off">
+		<span class="ud-hint">Empty greets by the time of day. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+					<label class="ud-field" data-field="sub_hello">
+		<span class="ud-lb">Line under the greeting</span>
+		<input class="ud-in" data-k="sub_hello" type="text" maxlength="140" value="Welcome to your own dashboard" placeholder="Welcome to your own dashboard" spellcheck="false" autocomplete="off">
+		<span class="ud-hint"> </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+					<label class="ud-field" data-field="foot">
+		<span class="ud-lb">Footer line</span>
+		<input class="ud-in" data-k="foot" type="text" maxlength="200" value="Made with care for you" placeholder="" spellcheck="false" autocomplete="off">
+		<span class="ud-hint">A short line at the very bottom. </span>
+		<span class="ud-err">This one cannot be used.</span>
+	</label>
+				</div>
+			</section>
+
+			<section class="ud-card">
+				<div class="ud-card-h"><h3><i class="fa-solid fa-palette"></i> Look</h3><small>The colours, light or dark, and the language the page opens in.</small></div>
+				<div class="ud-field" data-field="palette">
+					<span class="ud-lb">Colour palette</span>
+					<div class="ud-pals" role="radiogroup" aria-label="Colour palette">
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="" aria-checked="false"><span class="ud-pal-dots"><b class="ud-any"><i class="fa-solid fa-arrow-turn-down"></i></b></span><span>Follow the admin above</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="violet" aria-checked="true"><span class="ud-pal-dots"><b style="background: #7c3aed;"></b><b style="background: #a78bfa;"></b><b style="background: #22d3ee;"></b></span><span>Watashi Violet</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="neon" aria-checked="false"><span class="ud-pal-dots"><b style="background: #c026d3;"></b><b style="background: #e879f9;"></b><b style="background: #22d3ee;"></b></span><span>Neon Nights</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="mint" aria-checked="false"><span class="ud-pal-dots"><b style="background: #0d9488;"></b><b style="background: #2dd4bf;"></b><b style="background: #a3e635;"></b></span><span>Neon Mint</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="aqua" aria-checked="false"><span class="ud-pal-dots"><b style="background: #0891b2;"></b><b style="background: #22d3ee;"></b><b style="background: #a78bfa;"></b></span><span>Aqua</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="rose" aria-checked="false"><span class="ud-pal-dots"><b style="background: #db2777;"></b><b style="background: #f472b6;"></b><b style="background: #a78bfa;"></b></span><span>Rose Quartz</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="sunset" aria-checked="false"><span class="ud-pal-dots"><b style="background: #ea580c;"></b><b style="background: #fb923c;"></b><b style="background: #f472b6;"></b></span><span>Sunset</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="gold" aria-checked="false"><span class="ud-pal-dots"><b style="background: #d97706;"></b><b style="background: #fbbf24;"></b><b style="background: #facc15;"></b></span><span>Royal Gold</span></button>
+						<button type="button" class="ud-pal" role="radio" data-pick="palette" data-value="graphite" aria-checked="false"><span class="ud-pal-dots"><b style="background: #52525b;"></b><b style="background: #a1a1aa;"></b><b style="background: #94a3b8;"></b></span><span>Graphite</span></button>
+					</div>
+					<span class="ud-hint">The accent colours of the page. The admin panel keeps its own palette. </span>
+				</div>
+				<div class="ud-two" style="margin-block-start: 0.9rem;">
+					<div class="ud-field" data-field="skin">
+		<span class="ud-lb">Light or dark</span>
+		<div class="ud-seg" role="radiogroup" aria-label="Light or dark">
+			<button type="button" role="radio" data-pick="skin" data-value="" aria-checked="false">Follow the admin above</button>
+			<button type="button" role="radio" data-pick="skin" data-value="dark" aria-checked="true"><i class="fa-solid fa-moon"></i> Dark</button>
+			<button type="button" role="radio" data-pick="skin" data-value="light" aria-checked="false"><i class="fa-solid fa-sun"></i> Light</button>
+		</div>
+		<span class="ud-hint">How the page opens; every user can still switch it. </span>
+	</div>
+					<div class="ud-field" data-field="lang">
+		<span class="ud-lb">Page language</span>
+		<div class="ud-seg" role="radiogroup" aria-label="Page language">
+			<button type="button" role="radio" data-pick="lang" data-value="" aria-checked="false">Follow the admin above</button>
+			<button type="button" role="radio" data-pick="lang" data-value="fa" aria-checked="false">فارسی</button>
+			<button type="button" role="radio" data-pick="lang" data-value="en" aria-checked="true">English</button>
+			<button type="button" role="radio" data-pick="lang" data-value="ru" aria-checked="false">Русский</button>
+			<button type="button" role="radio" data-pick="lang" data-value="zh" aria-checked="false">中文</button>
+		</div>
+		<span class="ud-hint">The language the page opens in, until a user picks another one. </span>
+	</div>
+				</div>
+			</section>
+
+			<section class="ud-card">
+				<div class="ud-card-h"><h3><i class="fa-solid fa-layer-group"></i> Parts of the page</h3><small>Switch off what your users do not need.</small></div>
+				<div class="ud-parts">
+					<label class="ud-part"><span><i class="fa-solid fa-bullhorn"></i> Notice box</span><span class="ud-sw"><input type="checkbox" data-part="notice" checked aria-label="Notice box"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-gauge-high"></i> Usage and days</span><span class="ud-sw"><input type="checkbox" data-part="stats" checked aria-label="Usage and days"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-wave-square"></i> The rhythm of the package</span><span class="ud-sw"><input type="checkbox" data-part="rhythm" checked aria-label="The rhythm of the package"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-link"></i> Subscription links</span><span class="ud-sw"><input type="checkbox" data-part="links" checked aria-label="Subscription links"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-scissors"></i> Short link</span><span class="ud-sw"><input type="checkbox" data-part="short" checked aria-label="Short link"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-book-open"></i> Setup guide</span><span class="ud-sw"><input type="checkbox" data-part="guide" checked aria-label="Setup guide"><i></i></span></label>
+					<label class="ud-part"><span><i class="fa-solid fa-copyright"></i> Powered by line</span><span class="ud-sw"><input type="checkbox" data-part="powered" checked aria-label="Powered by line"><i></i></span></label>
+				</div>
+			</section>
+		</div>
+
+		<aside class="ud-side" aria-label="Preview">
+			<div class="ud-side-h"><b><i class="fa-solid fa-eye"></i> Preview</b><span>Changes show here at once</span></div>
+			<div class="ud-phone" id="udPhone" data-skin="dark">
+				<div class="ph-glow">
+					<div class="ph-top">
+						<span class="ph-brand"><span class="ph-logo" id="pvLogo"></span><span><span id="pvBrandA"></span> <span class="hl" id="pvBrandB"></span></span></span>
+						<span class="ph-btns"><i></i><i></i><i></i></span>
+					</div>
+					<div class="ph-body">
+						<div class="ph-hello"><b><span id="pvHello"></span>, <span>Alice</span></b><small id="pvSub"></small></div>
+						<div class="ph-card ph-note" id="pvNote"><div class="ph-note-h"><i class="fa-solid fa-bullhorn"></i><span id="pvNoteT"></span></div><div class="ph-note-b" id="pvNoteB"></div><a id="pvNoteL"></a></div>
+						<div class="ph-card ph-stat" id="pvStats">
+							<span class="ph-ring"><svg viewBox="0 0 80 80"><defs><linearGradient id="pvGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" id="pvG1"></stop><stop offset="1" id="pvG2"></stop></linearGradient></defs><circle cx="40" cy="40" r="32" fill="none" stroke="var(--pl)" stroke-width="8"></circle><circle cx="40" cy="40" r="32" fill="none" stroke="url(#pvGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="117"></circle></svg><b>42%</b></span>
+							<span class="ph-boxes"><span>Used<b>21 GB</b></span><span>Left<b>29 GB</b></span><span>days<b>18</b></span><span>Unlimited<b>∞</b></span></span>
+						</div>
+						<div class="ph-card" id="pvRhythm"><div class="ph-sec">The rhythm of the package</div><div class="ph-wave"><i style="height: 40%;"></i><i style="height: 62%;"></i><i style="height: 35%;"></i><i style="height: 80%;"></i><i style="height: 55%;"></i><i style="height: 92%;"></i><i style="height: 48%;"></i><i style="height: 70%;"></i><i style="height: 30%;"></i><i style="height: 66%;"></i><i style="height: 84%;"></i><i style="height: 50%;"></i></div></div>
+						<div class="ph-card" id="pvLinks"><div class="ph-sec">Subscription links</div>
+							<div class="ph-row"><i class="fa-solid fa-shield-halved"></i><span>Clash / Meta</span><em>YAML</em></div>
+							<div class="ph-row"><i class="fa-solid fa-box"></i><span>Sing-Box</span><em>JSON</em></div>
+							<div class="ph-row"><i class="fa-solid fa-bolt"></i><span>V2Ray / Xray</span><em>Base64</em></div>
+						</div>
+						<div class="ph-pill" id="pvShort"><span><i class="fa-solid fa-scissors"></i> Short link</span><span>04:59</span></div>
+						<div class="ph-card" id="pvGuide"><div class="ph-sec">Setup guide</div>
+							<div class="ph-row"><i class="fa-brands fa-android"></i><span>Android</span></div>
+							<div class="ph-row"><i class="fa-brands fa-apple"></i><span>iPhone</span></div>
+						</div>
+						<div class="ph-foot">
+							<div id="pvFoot"></div>
+							<div class="ph-foot-l"><span id="pvBot"><i class="fa-brands fa-telegram"></i> Telegram bot</span><span id="pvSup"><i class="fa-solid fa-headset"></i> Support</span></div>
+							<div class="ph-powered" id="pvPowered">Powered by <b>Watashi</b> <span>Manager</span></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="ud-side-n">A sketch of the page with your words and colours. The real page also shows the links and the apps of each user.</div>
+		</aside>
+	</div>
+</div>

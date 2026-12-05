@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌نمایش صفحهٔ کاربر</title>
+<style>
+  :root{
+    --bg:#0b0f19; --card:rgba(21,26,42,.92); --line:rgba(255,255,255,.09);
+    --text:#eef1f8; --muted:#9aa4bd; --accent:#8b5cf6; --accent-2:#a855f7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100dvh;font-family:'Vazirmatn',system-ui,sans-serif;color:var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.30), transparent 60%),
+      radial-gradient(700px 420px at 10% 0%, rgba(59,130,246,.22), transparent 55%),
+      var(--bg);
+    padding:32px 18px 48px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .badge{
+    display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:16px
+  }
+  h1{font-size:19px;font-weight:700}
+  .sub{color:var(--muted);font-size:13px;line-height:1.9;margin:8px 0 22px}
+  .grid{display:grid;gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;
+    display:flex;align-items:center;gap:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+  }
+  .avatar{
+    width:46px;height:46px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:700;font-size:17px;color:#fff;background:linear-gradient(135deg,#6366f1,#a855f7)
+  }
+  .who{flex:1 1 auto;min-width:0}
+  .name{font-size:15px;font-weight:600}
+  .meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.8}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-inline-start:6px}
+  .ok{background:rgba(16,185,129,.16);color:#6ee7b7}
+  .warn{background:rgba(245,158,11,.16);color:#fcd34d}
+  .go{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+    padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap
+  }
+  .go:hover{filter:brightness(1.08)}
+  @media (max-width:520px){
+    .card{flex-wrap:wrap}
+    .go{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="badge">▣</span>
+    <h1>پیش‌نمایش صفحهٔ کاربر</h1>
+  </div>
+  <p class="sub">یکی از کاربرهای نمونه را باز کن تا صفحهٔ جدید با تب‌بار پایین (خانه، لینک‌ها، راهنما، پشتیبانی) را ببینی. زبان صفحه از همان لینک می‌آید: lang=fa یا lang=en.</p>
+
+  <div class="grid">
+    <div class="card">
+      <span class="avatar">ع</span>
+      <div class="who">
+        <div class="name">علی<span class="tag ok">فعال</span></div>
+        <div class="meta">همکار · بستهٔ ۳۰ روزه · ۲۰ روز مانده · مصرف ۱۸ از ۵۰ گیگابایت</div>
+      </div>
+      <a class="go" target="_blank" rel="noopener" href="userpage/ali.html">باز کردن صفحه ↗</a>
+    </div>
+
+    <div class="card">
+      <span class="avatar">م</span>
+      <div class="who">
+        <div class="name">مریم<span class="tag ok">فعال</span></div>
+        <div class="meta">بستهٔ ۹۰ روزه · ۵۰ روز مانده · مصرف ۴۰ از ۱۰۰ گیگابایت</div>
+      </div>
+      <a class="go" target="_blank" rel="noopener" href="userpage/maryam.html">باز کردن صفحه ↗</a>
+    </div>
+
+    <div class="card">
+      <span class="avatar">ر</span>
+      <div class="who">
+        <div class="name">رضا<span class="tag warn">منقضی</span></div>
+        <div class="meta">مهمان · بستهٔ ۷ روزه · ۲ روز گذشته · مصرف ۹ از ۱۰ گیگابایت</div>
+      </div>
+      <a class="go" target="_blank" rel="noopener" href="userpage/reza.html">باز کردن صفحه ↗</a>
+    </div>
+
+    <div class="card">
+      <span class="avatar">D</span>
+      <div class="who">
+        <div class="name">کاربر پیش‌فرض<span class="tag ok">فعال</span></div>
+        <div class="meta">کاربر اصلی همین نصب — برای مقایسه با حالت واقعی</div>
+      </div>
+      <a class="go" target="_blank" rel="noopener" href="userpage/default.html">باز کردن صفحه ↗</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

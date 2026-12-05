@@ -1,0 +1,192 @@
+<script>var WS_PROF_ON = "\u0631\u0648\u0634\u0646"; var WS_PROF_OFF = "\u062e\u0627\u0645\u0648\u0634";</script>
+<div class="overlay" id="overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+        <div class="alive-icon">
+            <svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <polygon class="gl-hex out" points="50,6 88,28 88,72 50,94 12,72 12,28"></polygon>
+                <polygon class="gl-hex mid" points="50,16 79,33 79,67 50,84 21,67 21,33"></polygon>
+                <polygon class="gl-core" points="50,24 72,37 72,63 50,76 28,63 28,37"></polygon>
+                <g class="gl-w">
+                    <path class="c" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path>
+                    <path class="m" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path>
+                    <path class="w" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path>
+                </g>
+                <rect class="gl-bar b1" x="30" y="42" width="40" height="3"></rect>
+                <rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect>
+            </svg>
+        </div>
+        <span class="logo-text" dir="ltr">Watashi <span class="highlight">Manager</span></span>
+    </div>
+    
+    <div class="nav-menu">
+        
+        <div class="nav-item-group open">
+            <div class="nav-item-header active" onclick="document.querySelectorAll('.nav-item-group').forEach(el => { if(el !== this.parentElement) el.classList.remove('open') }); this.parentElement.classList.toggle('open');">
+                <div class="nav-header-left">
+                    <i class="fa-solid fa-border-all"></i>
+                    <span class="nav-text">نمای کلی</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="nav-accordion">
+                <a href="#dashboard" class="nav-item active"><i class="fa-solid fa-gauge"></i> <span class="nav-text">داشبورد</span></a>
+                <a href="#monitoring" class="nav-item "><i class="fa-solid fa-binoculars"></i> <span class="nav-text">مانیتورینگ</span></a>
+                <a href="#usage" class="nav-item "><i class="fa-solid fa-chart-line"></i> <span class="nav-text">مصرف</span></a>
+            </div>
+        </div>
+        
+
+        
+        <div class="nav-item-group ">
+            <div class="nav-item-header " onclick="document.querySelectorAll('.nav-item-group').forEach(el => { if(el !== this.parentElement) el.classList.remove('open') }); this.parentElement.classList.toggle('open');">
+                <div class="nav-header-left">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="nav-text">دسترسی‌ها</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="nav-accordion">
+                <a href="#users" class="nav-item "><i class="fa-solid fa-user-group"></i> <span class="nav-text">کاربران</span></a>
+                <a href="#admins" class="nav-item "><i class="fa-solid fa-shield-halved"></i> <span class="nav-text">ادمین ها</span></a>
+                <a href="#account" class="nav-item "><i class="fa-regular fa-user"></i> <span class="nav-text">حساب من</span></a>
+            </div>
+        </div>
+        
+
+        
+        <div class="nav-item-group ">
+            <div class="nav-item-header " onclick="document.querySelectorAll('.nav-item-group').forEach(el => { if(el !== this.parentElement) el.classList.remove('open') }); this.parentElement.classList.toggle('open');">
+                <div class="nav-header-left">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span class="nav-text">شبکه</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="nav-accordion">
+                <a href="#domains" class="nav-item "><i class="fa-solid fa-globe"></i> <span class="nav-text">دامنه‌ها</span></a>
+                <a href="#proxies" class="nav-item "><i class="fa-solid fa-network-wired"></i> <span class="nav-text">پروکسی‌ها</span></a>
+                
+                
+                
+                <a href="#health" class="nav-item "><i class="fa-solid fa-heart-pulse"></i> <span class="nav-text">سلامت کانفیگ‌ها</span></a>
+                <a href="#tunnel" class="nav-item "><i class="fa-solid fa-route"></i> <span class="nav-text">تانل</span></a>
+                
+                <a href="#nodes" class="nav-item "><i class="fa-solid fa-circle-nodes"></i> <span class="nav-text">نودها</span></a>
+                
+                
+                
+                
+                
+                
+            </div>
+        </div>
+        
+
+        
+        <div class="nav-item-group ">
+            <div class="nav-item-header " onclick="document.querySelectorAll('.nav-item-group').forEach(el => { if(el !== this.parentElement) el.classList.remove('open') }); this.parentElement.classList.toggle('open');">
+                <div class="nav-header-left">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="nav-text">سیستم</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="nav-accordion">
+                <a href="#settings" class="nav-item "><i class="fa-solid fa-gear"></i> <span class="nav-text">تنظیمات</span></a>
+                <a href="#actions" class="nav-item "><i class="fa-solid fa-terminal"></i> <span class="nav-text">عملیات</span></a>
+                <a href="#backup" class="nav-item "><i class="fa-solid fa-floppy-disk"></i> <span class="nav-text">پشتیبان‌گیری</span></a>
+                
+                <a href="#cores" class="nav-item "><i class="fa-solid fa-microchip"></i> <span class="nav-text">هسته‌ها</span></a>
+                
+                <a href="#api" class="nav-item "><i class="fa-solid fa-plug"></i> <span class="nav-text">API</span></a>
+                
+                <a href="#personalize" class="nav-item "><i class="fa-solid fa-palette"></i> <span class="nav-text">شخصی‌سازی</span></a>
+                
+                <a href="#userpage" class="nav-item "><i class="fa-solid fa-mobile-screen-button"></i> <span class="nav-text">صفحهٔ کاربر</span></a>
+            </div>
+        </div>
+        
+    </div>
+    
+    <a href="#" class="upgrade-card">
+        <i class="fa-solid fa-bolt upgrade-icon"></i>
+        <div class="upgrade-content">
+            <h4>Upgrade Plan</h4>
+            <p>Get more power</p>
+        </div>
+    </a>
+
+  </aside>
+
+    
+<div class="sidebar-toggle" id="sidebarToggleBtn"><i class="fa-solid fa-chevron-right"></i></div>
+        <header class="header">
+            <div class="header-left">
+                <i class="fa-solid fa-bars menu-toggle" id="menuToggle"></i>
+                <div class="header-title">داشبورد</div>
+            </div>
+            <div class="header-right">
+                <div class="header-btn-group">
+                    
+                </div>
+                
+                
+                <button type="button" class="ws-mode-pill" id="wsModePill" onclick="wsModeAsk('advanced')" title="حالت ساده یا پیشرفته"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>ساده</span></button>
+                <a href="https://github.com/mn-hacker/Watashi-Manager" target="_blank" class="star-btn" style="text-decoration: none;">
+                    <i class="fa-brands fa-github"></i> Star <span id="gh-star-count">★ ...</span>
+                </a>
+                
+
+                
+                <div class="ws-bell-wrap" id="wsBellWrap">
+                    <button type="button" class="ws-bell-btn" id="wsBellBtn" aria-haspopup="true" aria-expanded="false" title="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="ws-bell-badge" id="wsBellBadge" hidden></span>
+                    </button>
+                    <div class="ws-bell-panel" id="wsBellPanel" hidden>
+                        <div class="ws-bell-head">
+                            <span class="ws-bell-head-title" id="wsBellTitle"></span>
+                            <div class="ws-bell-head-acts">
+                                <button type="button" class="ws-bell-link" id="wsBellMarkAll"></button>
+                                <button type="button" class="ws-bell-link ws-bell-clear" id="wsBellClear"></button>
+                            </div>
+                        </div>
+                        <div class="ws-bell-list" id="wsBellList"></div>
+                    </div>
+                </div>
+
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="checkbox">
+              <input type="checkbox" id="checkbox" />
+              <div class="slider round">
+                  <i class="fa-solid fa-moon moon-icon"></i>
+                  <i class="fa-solid fa-sun sun-icon"></i>
+              </div>
+          </label>
+                </div>
+                <div class="user-profile" id="wsProfile">
+                    <button type="button" class="ws-prof-btn" id="wsProfBtn" aria-haspopup="true" aria-expanded="false">
+                        <span class="ws-prof-name">Owner</span>
+                        <span class="avatar-img ws-prof-letter av-3" id="wsProfLetter">O</span>
+                    </button>
+                    <div class="ws-prof-menu" id="wsProfMenu">
+                        <div class="ws-prof-head">
+                            <div class="ws-prof-head-name">Owner</div>
+                            <div class="ws-prof-head-note">owner</div>
+                        </div>
+                        <a class="ws-prof-item" href="#account"><i class="fa-regular fa-id-card"></i> حساب من</a>
+                        <a class="ws-prof-item" href="#personalize"><i class="fa-solid fa-palette"></i> شخصی‌سازی</a>
+                        <button type="button" class="ws-prof-item" onclick="wsProfSidebar()"><i class="fa-solid fa-bars-staggered"></i> <span>منوی کناری دستی</span><span class="ws-prof-state" id="wsProfSidebarState"></span></button>
+                        <button type="button" class="ws-prof-item" onclick="wsProfDir()"><i class="fa-solid fa-left-right"></i> <span>چیدمان صفحه</span><span class="ws-prof-state" id="wsProfDirState"></span></button>
+                        <button type="button" class="ws-prof-item" onclick="wsProfLang()"><i class="fa-solid fa-globe"></i> <span>زبان</span><span class="ws-prof-state" id="wsProfLangState"></span></button>
+                        <div class="ws-prof-line"></div>
+                        <a class="ws-prof-item danger" href="#" data-ws-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج از حساب</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-body">
+        

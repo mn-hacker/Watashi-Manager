@@ -1,0 +1,193 @@
+<div class="page-title-section animated-item delay-1">
+                <div class="page-title">
+                    <h1>System Overview</h1>
+                    <p>Real-time performance monitoring</p>
+                </div>
+                <div class="badges-top">
+                    <div class="badge">v12.3.57dev</div>
+                    
+                    
+                    
+                    
+                    <div class="badge">Develop channel</div>
+                    
+                </div>
+            </div>
+
+            <div class="load-avg animated-item delay-1">
+                <i class="fa-solid fa-wave-square"></i> Load average <span style="opacity:.6">(8 cores)</span>: <span id="load-avg-val">0.24 | 0.51 | 0.42</span>
+            </div>
+
+            <div class="grid-3 animated-item delay-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div><div class="card-title"><i class="fa-solid fa-microchip" style="color: #3b82f6;"></i> CPU Usage</div><div class="card-value" id="cpu-val">12.4%</div></div>
+                        <a href="#" class="card-link" onclick="openMetricModal('cpu'); return false;">Live Chart</a>
+                    </div>
+                    <div class="chart-container">
+                        <div id="cpu-chart" style="min-height: 60px;"></div>
+                    </div>
+                    <div class="process-list" id="cpu-processes"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div><div class="card-title"><i class="fa-solid fa-memory" style="color: rgb(var(--ws-p));"></i> Memory Usage</div><div class="card-value" id="mem-val">46.3%</div></div>
+                        <a href="#" class="card-link" onclick="openMetricModal('mem'); return false;">Live Chart</a>
+                    </div>
+                    <div class="chart-container">
+                        <div id="mem-chart" style="min-height: 60px;"></div>
+                    </div>
+                    <div class="process-list" id="mem-processes"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div><div class="card-title"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i> Network History</div><div class="card-value" id="net-val">3.27 MB/s</div></div>
+                        <a href="#" class="card-link" onclick="openMetricModal('net'); return false;">Live Chart</a>
+                    </div>
+                    <div class="chart-container">
+                        <div id="net-chart" style="min-height: 60px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2 animated-item delay-3">
+                <div class="card card-speed">
+                    <div><div class="card-title">INCOMING SPEED</div><div class="card-value" id="in-speed-val" style="color: #10b981;">3.27 MB/s</div></div>
+                    <div class="speed-icon" style="color: #10b981;"><i class="fa-solid fa-arrow-down"></i></div>
+                </div>
+                <div class="card card-speed">
+                    <div><div class="card-title">OUTGOING SPEED</div><div class="card-value" id="out-speed-val" style="color: #3b82f6;">1.85 MB/s</div></div>
+                    <div class="speed-icon" style="color: #3b82f6;"><i class="fa-solid fa-arrow-up"></i></div>
+                </div>
+            </div>
+
+            <div class="grid-3 animated-item delay-4">
+                <div class="card storage-card">
+                    <div class="storage-info"><div class="card-title">MEMORY USAGE</div><div class="card-value" id="mem-usage-val" style="color: #facc15; font-size: 18px;">7.38 GB <span class="total">/ 15.63 GB</span></div></div>
+                    <div class="speed-icon"><i class="fa-solid fa-database"></i></div>
+                </div>
+                <div class="card storage-card">
+                    <div class="storage-info"><div class="card-title">SWAP USAGE</div><div class="card-value" id="swap-usage-val" style="color: #f97316; font-size: 18px;">512 MB <span class="total">/ 2048 MB</span></div></div>
+                    <div class="speed-icon"><i class="fa-solid fa-server"></i></div>
+                </div>
+                <div class="card storage-card">
+                    <div class="storage-info"><div class="card-title">DISK USAGE</div><div class="card-value" id="disk-usage-val" style="color: #ec4899; font-size: 18px;">38.21 GB <span class="total">/ 78.40 GB</span></div><div class="process-list" style="margin-top: 5px; padding-top: 0; border: none;" id="disk-processes"></div></div>
+                    <div class="speed-icon"><i class="fa-solid fa-hard-drive"></i></div>
+                </div>
+            </div>
+
+            <div class="uptimes animated-item delay-5">
+                <div class="uptime-badge" id="system-uptime-val" style="color: #10b981;">SYSTEM UPTIME: Loading...</div>
+                <div class="uptime-badge" id="panel-uptime-val" style="color: #3b82f6;">PANEL UPTIME: Loading...</div>
+                <div class="uptime-badge" id="xray-uptime-val" style="color: #f97316;">XRAY UPTIME: Loading...</div>
+            </div>
+
+            
+            <div class="section-header animated-item delay-5" id="ws-cores-head" style="display: none;">
+                <h3>Core versions</h3>
+                <a class="card-link" href="#">Manage cores</a>
+            </div>
+            <div class="uptimes animated-item delay-5" id="ws-cores-row" style="display: none;"></div>
+
+            <div class="section-header animated-item delay-5">
+                <h3>Panel Usage</h3>
+                <div class="running-badge">RUNNING</div>
+            </div>
+
+            <div class="animated-item delay-5">
+                <div class="grid-2" style="margin-bottom: 0;">
+                    <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        
+                        <div class="card-title">OPEN CONNECTIONS</div>
+                        <div class="card-value val-purple" id="threads-val">148</div>
+                    </div>
+                    <div class="card" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <div class="card-title">PANEL MEMORY</div>
+                        <div class="card-value val-blue" id="panel-mem-val">215.0 MB</div>
+                        
+                        <div class="usage-sub" style="margin-top: 6px;"><span id="panel-mem-share">5.2%</span> of server RAM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header animated-item delay-6">
+                <h3> Usage Overview </h3>
+            </div>
+
+            <div class="grid-4 animated-item delay-6">
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="card-title"><i class="fa-solid fa-calendar-day" style="color: rgb(var(--ws-p));"></i>  Today Usage </div>
+                    <div class="card-value val-lg" id="usage-today-val">0.0 GB</div>
+                </div>
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="card-title"><i class="fa-solid fa-calendar-minus" style="color: #3b82f6;"></i>  Yesterday Usage </div>
+                    <div class="card-value val-lg" id="usage-yesterday-val">0.0 GB</div>
+                </div>
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="card-title"><i class="fa-solid fa-calendar-days" style="color: #10b981;"></i>  Monthly Usage </div>
+                    <div class="card-value val-lg" id="usage-month-val">0.0 GB</div>
+                </div>
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="card-title"><i class="fa-solid fa-chart-pie" style="color: #f97316;"></i>  Total Usage </div>
+                    <div class="card-value val-lg" id="usage-total-val">0.0 GB</div>
+                </div>
+            </div>
+
+            <div class="section-header animated-item delay-6" style="border-top: none; padding-top: 0;">
+                <h3>Users Overview</h3>
+            </div>
+
+            <div class="grid-3 animated-item delay-6">
+                <div class="card user-card">
+                    <i class="fa-solid fa-users bg-icon"></i>
+                    <div class="card-title">Total Users</div>
+                    <div class="card-value val-lg" id="total-users-val">128</div>
+                    <div class="status-active"><span class="dot"></span> <span id="active-users-val">Active</span></div>
+                </div>
+
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    
+                    
+                    <div class="card-title" style="margin-bottom: 5px;">Network card traffic since boot</div>
+                    <div class="card-value val-lg val-gray" id="total-traffic-val">1284.52 GB</div>
+                    <div class="ws-dirs">
+                        <span><i class="fa-solid fa-arrow-down" style="color:#10b981;"></i> Received: <b id="traffic-in-val">903.11 GB</b></span>
+                        <span><i class="fa-solid fa-arrow-up" style="color:#3b82f6;"></i> Sent: <b id="traffic-out-val">381.41 GB</b></span>
+                    </div>
+                    <div class="ws-why" hidden></div>
+                </div>
+
+                <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+                    <div class="card-title" style="margin-bottom: 5px;">Data used by users</div>
+                    <div class="card-value val-lg val-gray" id="consumed-data-val">2.31 GB</div>
+                </div>
+            </div>
+
+        
+
+<div class="modal-overlay" id="metric-modal">
+  <div class="modal-box" style="max-width: 760px;">
+    <div class="modal-header">
+      <div class="modal-title"><i id="metric-modal-icon" class="fa-solid fa-microchip"></i> <span id="metric-modal-title"></span></div>
+      <button class="modal-close" onclick="closeModal('metric-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:14px;">
+        <span id="metric-modal-current" style="font-size:30px; font-weight:700;">-</span>
+      </div>
+      <div id="metric-modal-chart" style="min-height:300px;"></div>
+      <div style="color:var(--text-muted); font-size:12px; margin-top:12px;"><i class="fa-solid fa-circle-info"></i> Live data since the page was opened</div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="process-modal">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <div class="modal-title"><i id="process-modal-icon" class="fa-solid fa-microchip"></i> <span id="process-modal-title"></span></div>
+      <button class="modal-close" onclick="closeModal('process-modal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="process-modal-body" class="proc-modal-list"></div>
+    </div>
+  </div>
+</div>

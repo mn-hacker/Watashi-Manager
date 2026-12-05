@@ -1,0 +1,626 @@
+<style>
+    .cr-bar { display: flex; justify-content: flex-start; margin: 0 0 18px; }
+    .cr-bar .cr-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+<div class="cr-bar animated-item delay-1">
+<div class="cr-acts">
+    <button type="button" class="cr-btn" onclick="crRefresh(true)"><i class="fa-solid fa-rotate"></i> <span class="btn-text">刷新</span></button>
+    <button type="button" class="cr-btn cr-go" onclick="crCheckAll()"><i class="fa-solid fa-cloud-arrow-down"></i> <span class="btn-text">检查新版本</span></button>
+</div>
+</div>
+<style>
+    .cr-wrap { display: flex; flex-direction: column; gap: 22px; }
+    .cr-ltr { direction: ltr; unicode-bidi: isolate; }
+    .cr-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+    .cr-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 12px; font-size: 0.83rem; cursor: pointer; color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); transition: border-color .25s ease, transform .25s ease; }
+    .cr-btn:hover { transform: translateY(-1px); border-color: rgb(var(--ws-a-600) / 0.45); }
+    .cr-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .cr-go { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-purple, rgb(var(--ws-a-600))), rgb(var(--ws-g))); }
+    .cr-warn { display: flex; gap: 15px; align-items: flex-start; padding: 17px 21px; border-radius: 16px; border: 1px solid rgba(245, 158, 11, 0.35); background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgb(var(--ws-a-600) / 0.10)); }
+    .cr-warn i { font-size: 19px; color: var(--primary-orange, #f59e0b); }
+    .cr-warn p { margin: 0; font-size: 0.85rem; line-height: 1.95; color: var(--text-muted, #8b92a5); }
+    .cr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; }
+    .cr-stat { display: flex; align-items: center; gap: 13px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); }
+    .cr-stat-ic { flex: 0 0 auto; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 11px; font-size: 15px; }
+    .cr-stat-n { font-size: 1.25rem; font-weight: 700; color: var(--text-main, #e5e7eb); }
+    .cr-stat-l { font-size: 0.75rem; color: var(--text-muted, #8b92a5); }
+    .cr-c-all { color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.13); }
+    .cr-c-on { color: var(--primary-green, #10b981); background: rgba(16, 185, 129, 0.13); }
+    .cr-c-off { color: var(--primary-rose, #ef4444); background: rgba(239, 68, 68, 0.13); }
+    .cr-c-warn { color: var(--primary-orange, #f59e0b); background: rgba(245, 158, 11, 0.13); }
+    .cr-card { border-radius: 16px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); overflow: hidden; }
+    .cr-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-block-end: 1px solid var(--border-color, #2d3748); }
+    .cr-card-h h3 { margin: 0; font-size: 0.95rem; color: var(--text-main, #e5e7eb); }
+    .cr-scroll { overflow-x: auto; }
+    table.cr-tbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    table.cr-tbl th { padding: 12px 16px; text-align: start; font-weight: 600; font-size: 0.76rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #8b92a5); border-block-end: 1px solid var(--border-color, #2d3748); }
+    table.cr-tbl td { padding: 13px 16px; color: var(--text-main, #e5e7eb); border-block-end: 1px solid rgba(45, 55, 72, 0.55); vertical-align: middle; }
+    table.cr-tbl tr:last-child td { border-block-end: none; }
+    .cr-name { display: flex; flex-direction: column; gap: 3px; }
+    .cr-name b { font-size: 0.9rem; }
+    .cr-name span { font-size: 0.74rem; color: var(--text-muted, #8b92a5); }
+    .cr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; }
+    .cr-p-on { color: var(--primary-green, #10b981); background: rgba(16, 185, 129, 0.13); }
+    .cr-p-off { color: var(--primary-rose, #ef4444); background: rgba(239, 68, 68, 0.13); }
+    .cr-p-warn { color: var(--primary-orange, #f59e0b); background: rgba(245, 158, 11, 0.13); }
+    .cr-p-mut { color: var(--text-muted, #8b92a5); background: rgba(139, 146, 165, 0.13); }
+    .cr-row-acts { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .cr-mini { padding: 6px 11px; font-size: 0.76rem; border-radius: 10px; cursor: pointer; color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); background: transparent; }
+    .cr-mini:hover { border-color: rgb(var(--ws-a-600) / 0.45); }
+    .cr-mini:disabled { opacity: .5; cursor: not-allowed; }
+    .cr-empty { padding: 40px 20px; text-align: center; color: var(--text-muted, #8b92a5); font-size: 0.86rem; }
+    .cr-log { margin: 0; padding: 16px 20px; max-height: 320px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.8; white-space: pre-wrap; color: var(--text-muted, #8b92a5); background: rgba(11, 15, 25, 0.6); }
+    .cr-shade { position: fixed; inset: 0; z-index: 1080; display: none; align-items: center; justify-content: center; padding: 20px; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); }
+    .cr-shade.on { display: flex; }
+    .cr-mod { width: 100%; max-width: 470px; padding: 22px; border-radius: 18px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.5); }
+    .cr-mod h4 { margin: 0 0 10px; font-size: 1rem; color: var(--text-main, #e5e7eb); }
+    .cr-mod p { margin: 0 0 16px; font-size: 0.84rem; line-height: 1.9; color: var(--text-muted, #8b92a5); }
+    .cr-mod input { width: 100%; padding: 10px 13px; margin-block-end: 16px; border-radius: 11px; font-size: 0.85rem; color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); background: rgba(11, 15, 25, 0.55); }
+    .cr-mod-acts { display: flex; gap: 10px; justify-content: flex-end; }
+    .cr-svc-sm { display: none; }
+    @media (max-width: 640px) {
+        /* a phone cannot hold six columns: the newest release and the tested
+           version step aside, and the service line moves under the version */
+        .cr-scroll { overflow-x: visible; }
+        table.cr-tbl { table-layout: fixed; width: 100%; }
+        table.cr-tbl th, table.cr-tbl td { white-space: normal; overflow-wrap: anywhere; padding: 8px 6px; }
+        table.cr-tbl th:nth-child(3), table.cr-tbl td:nth-child(3),
+        table.cr-tbl th:nth-child(4), table.cr-tbl td:nth-child(4),
+        table.cr-tbl th:nth-child(5), table.cr-tbl td:nth-child(5) { display: none; }
+        table.cr-tbl th:nth-child(1), table.cr-tbl td:nth-child(1) { width: 38%; }
+        table.cr-tbl th:nth-child(2), table.cr-tbl td:nth-child(2) { width: 26%; }
+        table.cr-tbl th:nth-child(6), table.cr-tbl td:nth-child(6) { width: 36%; }
+        .cr-svc-sm { display: block; margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--text-muted, #8b92a5); }
+        .cr-row-acts { flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+        .cr-mini { padding: 6px 7px; }
+        .cr-row-acts .cr-pill { white-space: normal; font-size: 10px; padding: 3px 6px; text-align: center; }
+    }
+    /* watashi v12.2.81: five buttons in one cell wrapped into a ragged second
+       line. now they are one row that never wraps, the labels step aside when
+       the window is narrow, and the column keeps a width of its own. */
+    td.cr-do, th.cr-do { width: 1%; white-space: nowrap; text-align: end; }
+    .cr-row-acts { flex-wrap: nowrap; gap: 6px; justify-content: flex-end; align-items: center; }
+    .cr-mini { display: inline-flex; align-items: center; gap: 6px; line-height: 1.15; white-space: nowrap; transition: border-color .25s ease, transform .25s ease, background .25s ease; }
+    .cr-mini:hover:not(:disabled) { transform: translateY(-1px); }
+    .cr-mini i { font-size: 11px; opacity: .8; }
+    .cr-mini-go { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-purple, rgb(var(--ws-a-600))), rgb(var(--ws-g))); }
+    .cr-mini-go i { opacity: 1; }
+    .cr-mini-go:hover:not(:disabled) { border-color: transparent; filter: brightness(1.08); }
+    .cr-mini-back { color: var(--primary-orange, #f59e0b); }
+    .cr-mini-back:hover:not(:disabled) { border-color: rgba(245, 158, 11, 0.45); }
+    table.cr-tbl td, table.cr-tbl th { white-space: nowrap; }
+    .cr-name span { white-space: normal; }
+    .cr-warn p { max-width: 105ch; }
+    @media (max-width: 1280px) { .cr-lbl { display: none; } .cr-mini { padding: 7px 10px; } .cr-mini i { font-size: 12px; opacity: 1; } }
+    @media (max-width: 640px) { .cr-stats { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); } .cr-acts .btn-text { display: none; } }
+    /* watashi v12.2.82: a second line under a version, a badge beside one, and
+           the note in the modal that says why a test build is a manual act. */
+        .cr-sub { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; white-space: nowrap; }
+        .cr-badge { margin-inline-start: 6px; font-size: 10px; letter-spacing: 0.2px; }
+        .cr-note { margin: 12px 0 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+        .cr-mod-alt { display: flex; justify-content: flex-start; margin-top: 12px; }
+    /* watashi v12.2.83: the table had grown wider than its card and scrolled
+       sideways, and every heading sat on the far side of its own column
+       because whole cells were forced to ltr while the headings stayed rtl.
+       the cells keep the page direction now, only the numbers inside them are
+       ltr, and the type is one step smaller so the six columns fit. */
+    table.cr-tbl { font-size: 0.78rem; table-layout: auto; }
+    table.cr-tbl th { padding: 9px 12px; font-size: 0.67rem; letter-spacing: .02em; }
+    table.cr-tbl td { padding: 10px 12px; }
+    table.cr-tbl th, table.cr-tbl td { text-align: start; }
+    th.cr-do, td.cr-do { text-align: end; }
+    .cr-name { align-items: flex-start; gap: 2px; }
+    .cr-name b { font-size: 0.83rem; }
+    .cr-name span { font-size: 0.67rem; max-width: 24ch; }
+    .cr-pill { padding: 3px 9px; font-size: 0.7rem; }
+    .cr-sub { font-size: 0.66rem; margin-top: 2px; }
+    .cr-mini { padding: 6px 9px; font-size: 0.72rem; gap: 5px; }
+    .cr-row-acts { gap: 5px; }
+    @media (max-width: 1600px) { .cr-lbl { display: none; } .cr-mini { padding: 7px 9px; } .cr-mini i { font-size: 12px; opacity: 1; } }
+    /* watashi v12.2.92: round 83 corrected this in the stylesheet and the
+       browser undid it again while the page was running, which is why it
+       came back. the panel carries a bidi script that hands a right-to-left
+       base direction to any element whose own text is persian. a heading
+       cell is persian, so it becomes direction: rtl. the cell underneath it
+       holds a latin version string, so it stays direction: ltr. both were
+       aligned to 'start', and start means the right edge in one and the left
+       edge in the other, so every heading walked to the far side of its own
+       column while its column stayed where it was. measured on the real
+       page, the first heading sat at x=212 while its column began at x=13.
+       the script does try to pin the side with .ws-bidi-left, but a single
+       class loses to 'table.cr-tbl th' on specificity, so that guard never
+       took effect here. the side is pinned below instead, to a fixed edge no
+       direction can reinterpret, and it is taken from the table rather than
+       from the text inside each cell. the direction itself is left alone, so
+       persian headings still read in the right order. the :dir() pair keeps
+       this correct if the whole page is ever flipped, and a browser too old
+       for :dir() simply ignores that pair and keeps the plain rule. */
+    table.cr-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) th, table.cr-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) td { text-align: left; } table.cr-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) th, table.cr-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) td { text-align: right; }
+    table.cr-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) th.cr-do, table.cr-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) td.cr-do { text-align: right; } table.cr-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) th.cr-do, table.cr-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) td.cr-do { text-align: left; }
+    table.cr-tbl:dir(rtl) th, table.cr-tbl:dir(rtl) td { text-align: right; }
+    table.cr-tbl:dir(rtl) th.cr-do, table.cr-tbl:dir(rtl) td.cr-do { text-align: left; }
+    </style>
+
+<div class="cr-wrap">
+    
+
+    <div class="cr-warn"><i class="fa-solid fa-circle-info"></i>
+        <p>这里的每次更改在使用前都会经过检查：下载文件通过 sha256 校验，二进制会报告版本号，如果服务未能启动，会自动恢复原来的内核。标记为“已测试”的版本是构建此面板所用的版本。</p>
+    </div>
+
+    <div class="cr-stats">
+        
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-on"><i class="fa-solid fa-shield-halved"></i></div>
+            <div><div class="cr-stat-n">v</div><div class="cr-stat-l">面板版本</div></div>
+        </div>
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-all"><i class="fa-solid fa-microchip"></i></div>
+            <div><div class="cr-stat-n" id="crCntTotal">9</div><div class="cr-stat-l">内核</div></div>
+        </div>
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-on"><i class="fa-solid fa-circle-check"></i></div>
+            <div><div class="cr-stat-n" id="crCntInstalled">0</div><div class="cr-stat-l">已安装</div></div>
+        </div>
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-off"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div><div class="cr-stat-n" id="crCntMissing">4</div><div class="cr-stat-l">未安装</div></div>
+        </div>
+        
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-warn"><i class="fa-solid fa-plug-circle-plus"></i></div>
+            <div><div class="cr-stat-n" id="crCntOptional">5</div><div class="cr-stat-l">可选，未安装</div></div>
+        </div>
+        <div class="cr-stat">
+            <div class="cr-stat-ic cr-c-warn"><i class="fa-solid fa-flask"></i></div>
+            <div><div class="cr-stat-n" id="crCntOff">0</div><div class="cr-stat-l">偏离已测试版本</div></div>
+        </div>
+    </div>
+
+    <div class="cr-card">
+        <div class="cr-card-h">
+            <h3>此面板的内核</h3>
+            <span class="cr-pill cr-p-mut" id="crStamp">&nbsp;</span>
+        </div>
+        <div class="cr-scroll">
+            <table class="cr-tbl">
+                <thead>
+                    <tr>
+                        <th>内核</th>
+                        <th>已安装</th>
+                        <th>已测试</th>
+                        <th>最新版本</th>
+                        <th>服务</th>
+                        
+                        <th class="cr-do">行动</th>
+                    </tr>
+                </thead>
+                <tbody id="crBody">
+                    
+                    <tr data-core="xray">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">xray</b>
+                                <span class="cr-ltr">XTLS/Xray-core</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-off">无</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-xray</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">26.3.27</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-xray</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('xray')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('xray')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'xray', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('xray')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'xray', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="singbox">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">singbox</b>
+                                <span class="cr-ltr">mn-hacker/Watashi-Custom-SingBox</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-off">无</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-singbox</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">1.14.0.w1</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-singbox</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('singbox')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('singbox')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'singbox', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('singbox')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'singbox', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="mtproxygo">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">mtproxygo</b>
+                                <span class="cr-ltr">9seconds/mtg</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-off">无</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">mtproxy</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">2.2.8</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">mtproxy</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('mtproxygo')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('mtproxygo')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'mtproxygo', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('mtproxygo')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'mtproxygo', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="warp-plus">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">warp-plus</b>
+                                <span class="cr-ltr">mn-hacker/Watashi-Warp</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-mut" title="只有启用需要此内核的功能时才会安装。">未安装（可选）</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-warp</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">1.2.6-ws2</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-warp</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('warp-plus')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('warp-plus')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'warp-plus', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('warp-plus')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'warp-plus', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="watashi-masque">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">watashi-masque</b>
+                                <span class="cr-ltr">mn-hacker/Watashi-Warp</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-mut" title="只有启用需要此内核的功能时才会安装。">未安装（可选）</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-warp</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">1.2.6-ws2</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-warp</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('watashi-masque')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('watashi-masque')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'watashi-masque', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('watashi-masque')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'watashi-masque', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="ssh-liberty-bridge">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">ssh-liberty-bridge</b>
+                                <span class="cr-ltr">hiddify/ssh-liberty-bridge</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-off">无</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-ssh-liberty-bridge</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">1.3.0</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-ssh-liberty-bridge</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('ssh-liberty-bridge')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('ssh-liberty-bridge')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'ssh-liberty-bridge', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('ssh-liberty-bridge')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'ssh-liberty-bridge', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="v2ray-plugin">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">v2ray-plugin</b>
+                                <span class="cr-ltr">shadowsocks/v2ray-plugin</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-mut" title="只有启用需要此内核的功能时才会安装。">未安装（可选）</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">1.3.2</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            <span class="cr-pill cr-p-mut">无服务</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('v2ray-plugin')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('v2ray-plugin')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'v2ray-plugin', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('v2ray-plugin')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'v2ray-plugin', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="mita">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">mita</b>
+                                <span class="cr-ltr">enfein/mieru</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-mut" title="只有启用需要此内核的功能时才会安装。">未安装（可选）</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">watashi-mita</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">3.37.0</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">watashi-mita</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('mita')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('mita')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'mita', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('mita')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'mita', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr data-core="amneziawg">
+                        <td>
+                            <div class="cr-name">
+                                <b class="cr-ltr">amneziawg</b>
+                                <span class="cr-ltr">ppa:amnezia/ppa</span>
+                            </div>
+                        </td>
+                        <td class="cr-inst">
+                            
+                            
+                            <span class="cr-pill cr-p-mut" title="只有启用需要此内核的功能时才会安装。">未安装（可选）</span>
+                            
+                            
+                            <span class="cr-svc-sm">
+                                <span class="cr-ltr">amneziawg</span> · 已主动关闭
+                            </span>
+                        </td>
+                        <td class="cr-num">
+                            <span class="cr-ltr">-</span>
+                            
+                        </td>
+                        <td class="cr-latest">未检查</td>
+                        <td class="cr-svc">
+                            
+                            
+                            
+                            <span class="cr-pill cr-ltr cr-p-off">amneziawg</span>
+                            <span class="cr-sub cr-svc-say">已停止</span>
+                            
+                        </td>
+                        <td class="cr-do">
+                            
+                            <div class="cr-row-acts">
+                                <button type="button" class="cr-mini" title="检查" onclick="crLatest('amneziawg')"><i class="fa-solid fa-magnifying-glass"></i><span class="cr-lbl">检查</span></button>
+                                
+                                <button type="button" class="cr-mini cr-mini-go" title="升级到最新稳定版" onclick="crLatestPick('amneziawg')"><i class="fa-solid fa-cloud-arrow-down"></i><span class="cr-lbl">升级到最新稳定版</span></button>
+                                <button type="button" class="cr-mini" title="升级" onclick="crRun('upgrade', 'amneziawg', '')"><i class="fa-solid fa-arrow-up"></i><span class="cr-lbl">升级</span></button>
+                                <button type="button" class="cr-mini" title="选择版本" onclick="crPick('amneziawg')"><i class="fa-solid fa-list-ol"></i><span class="cr-lbl">选择版本</span></button>
+                                <button type="button" class="cr-mini cr-mini-back" title="回滚" onclick="crRun('rollback', 'amneziawg', '')"><i class="fa-solid fa-clock-rotate-left"></i><span class="cr-lbl">回滚</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    
+    <div class="cr-card" id="crApplyCard" style="display: none;">
+        <div class="cr-card-h">
+            <h3>请应用设置，让更改生效到配置。</h3>
+            <button type="button" class="cr-mini" onclick="document.getElementById('crApplyCard').style.display='none'">关闭</button>
+        </div>
+        <form method="post" action="#" id="crApplyForm" onsubmit="setTimeout(crApplyGo, 0); return true;">
+            <input type="hidden" name="csrf_token" value="">
+            <button type="submit" class="cr-btn cr-go" id="crApplyBtn"><i class="fa-solid fa-play"></i> 立即应用</button>
+        </form>
+    </div>
+
+    <div class="cr-card" id="crLogCard" style="display: none;">
+        <div class="cr-card-h">
+            <h3>内核管理器的返回内容</h3>
+            <button type="button" class="cr-mini" onclick="document.getElementById('crLogCard').style.display='none'">关闭</button>
+        </div>
+        <pre class="cr-log cr-ltr" id="crLog"></pre>
+    </div>
+</div>
+
+<div class="cr-shade" id="crShade">
+    <div class="cr-mod" role="dialog" aria-modal="true" aria-labelledby="crModTitle">
+        <h4 id="crModTitle">安装指定版本</h4>
+        <p id="crModText">版本会先下载、校验、试用，然后才安装。测试范围之外的版本由您自行决定。</p>
+        <input type="text" id="crVersion" dir="ltr" placeholder="例如 26.7.28" autocomplete="off">
+        <div class="cr-mod-alt">
+            <button type="button" class="cr-mini cr-mini-back" id="crModPre" title="最新测试版" onclick="crFillPre()"><i class="fa-solid fa-flask"></i><span class="cr-lbl">最新测试版</span></button>
+        </div>
+        <p class="cr-note">供应商几乎将每个版本都标记为测试版，因此面板会自动安装稳定版本，测试版只能手动安装。</p>
+        <div class="cr-mod-acts">
+            <button type="button" class="cr-btn" onclick="crClose()">取消</button>
+            <button type="button" class="cr-btn cr-go" id="crModGo" onclick="crPickGo()">安装</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f19" id="np-tone" data-dark="#0b0f19">
+<title>Watashi Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpolygon%20points='50,6%2088,28%2088,72%2050,94%2012,72%2012,28'%20fill='none'%20stroke='%237c3aed'%20stroke-width='6'/%3E%3Cpolygon%20points='50,24%2072,37%2072,63%2050,76%2028,63%2028,37'%20fill='%230b1020'%20stroke='%237c3aed'%20stroke-width='5'/%3E%3Cpath%20d='M38%2044%20L44%2058%20L50%2049%20L56%2058%20L62%2044'%20fill='none'%20stroke='%2322d3ee'%20stroke-width='8'%20stroke-linejoin='round'%20stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link href="/panel/userpage-static/css/font-awesome.css" rel="stylesheet">
+<link href="/panel/userpage-static/css/vazirmatn.css" rel="stylesheet">
+<link href="/panel/userpage-static/css/watashi-palettes.css?v=c00ae9e2f9" rel="stylesheet">
+<link href="/panel/userpage-static/css/watashi-user-v5.css" rel="stylesheet">
+</head>
+<body>
+<div class="gradient-bg"></div>
+
+<nav class="top-bar animated-item delay-1">
+	<div class="top-bar-logo">
+		<div class="alive-icon"><svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon class="gl-hex out" points="50,6 88,28 88,72 50,94 12,72 12,28"></polygon><polygon class="gl-hex mid" points="50,16 79,33 79,67 50,84 21,67 21,33"></polygon><polygon class="gl-core" points="50,24 72,37 72,63 50,76 28,63 28,37"></polygon><g class="gl-w"><path class="c" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="m" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="w" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path></g><rect class="gl-bar b1" x="30" y="42" width="40" height="3"></rect><rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect></svg></div>
+		<span class="brand-text">Watashi <span class="highlight">Manager</span></span>
+	</div>
+	<div class="top-bar-right">
+		<button class="lang-btn" id="np-again" type="button" title="بروزرسانی"><i class="fa-solid fa-rotate-right"></i></button>
+		<a class="lang-btn" href="../451d673d-e5d9-11f1-97a7-0600a9fe0002/?lang=en" title="تغییر زبان">EN</a>
+		<button class="lang-btn" id="np-skin" type="button" title="تغییر تم"><i class="fa-solid fa-moon"></i></button>
+	</div>
+</nav>
+
+<div class="page-container">
+
+<section class="np-pane is-active" id="pane-account" data-pane="account" role="tabpanel" aria-labelledby="np-tab-account">
+
+	<div class="np-hello animated-item delay-2">
+		<div>
+			<h1>عصر بخیر، <span>default</span></h1>
+			<p>به داشبورد خودت خوش آمدی</p>
+		</div>
+		<div class="np-state bad"><span class="live-dot"></span>غیرفعال شده</div>
+	</div>
+
+
+	<div class="glass-card np-note animated-item delay-2">
+		<div class="np-note-h"><i class="fa-solid fa-bullhorn"></i>اطلاعیه و پشتیبانی</div>
+		<div class="np-note-b">
+			<div class="np-note-text">برای تمدید یا رفع مشکل، از همین صفحه با پشتیبانی در تماس باش.</div>
+			<div><a href="https://watashi-html.ir" target="_blank" rel="noopener">https://watashi-html.ir</a></div>
+		</div>
+	</div>
+
+
+
+	<div class="np-top animated-item delay-3">
+		<div class="glass-card np-main">
+			<div class="np-main-h">
+				<div class="np-face">D</div>
+				<div class="np-who">
+					<small>نام سرویس</small>
+					<b>default</b>
+				</div>
+			</div>
+			<div class="np-body">
+				<div class="np-ring-wrap">
+					<svg class="np-ring-svg" viewBox="0 0 150 150">
+						<defs>
+							<linearGradient id="npGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+								
+								<stop offset="0%" stop-color="#7c3aed" style="stop-color: rgb(var(--ws-a-600, 124 58 237))" />
+								<stop offset="50%" stop-color="#3b82f6" style="stop-color: rgb(var(--ws-g, 59 130 246))" />
+								<stop offset="100%" stop-color="#10b981" />
+							</linearGradient>
+						</defs>
+						<circle class="np-ring-bg" cx="75" cy="75" r="65" />
+						<circle class="np-ring-fg" id="np-live" cx="75" cy="75" r="65" data-pct="0.0" />
+					</svg>
+					<div class="np-ring-text">
+						<b id="np-pct">0%</b>
+						<small>مصرف‌شده</small>
+					</div>
+				</div>
+				<div class="np-boxes">
+					<div class="np-box">
+						<div class="np-box-h"><small>حجم سرویس</small><i class="fa-solid fa-database"></i></div>
+						<b class="np-mono">نامحدود</b>
+					</div>
+					<div class="np-box">
+						<div class="np-box-h"><small>حجم مصرف‌شده</small><i class="fa-solid fa-cloud-arrow-up"></i></div>
+						<b class="np-mono">0 B</b>
+					</div>
+					<div class="np-box">
+						<div class="np-box-h"><small>حجم باقی‌مانده</small><i class="fa-solid fa-battery-half"></i></div>
+						<b class="np-mono green">نامحدود</b>
+					</div>
+					<div class="np-box">
+						<div class="np-box-h"><small>انقضا در</small><i class="fa-regular fa-hourglass-half"></i></div>
+						<b class="orange"><span class="np-mono">10</span> روز</b>
+					</div>
+				</div>
+			</div>
+
+			<div class="np-rhythm">
+				<div class="np-rhythm-h">
+					<b><i class="fa-solid fa-wave-square"></i>ریتم بستهٔ شما</b>
+					<small>0 از 10 روز</small>
+				</div>
+				<div class="np-wave">
+					<span class="now" style="height: 100%; animation-delay: 0ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 60ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 120ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 180ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 240ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 300ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 360ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 420ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 480ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 540ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 600ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 660ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 720ms"></span>
+					<span class="soft" style="height: 34%; animation-delay: 780ms"></span>
+				</div>
+				<div class="np-chips">
+					<div class="np-chip"><i class="fa-solid fa-gauge-high blue"></i>میانگین روزانه <b class="np-mono">0 B</b></div>
+					<div class="np-chip"><i class="fa-regular fa-calendar-check green"></i>تاریخ انقضا <b class="np-mono">1405/09/24</b></div>
+
+
+				</div>
+			</div>
+
+		</div>
+		<div class="np-side">
+			<div class="glass-card np-card">
+				<div class="np-card-h"><small>تاریخ انقضا</small><i class="fa-regular fa-calendar"></i></div>
+				<div class="np-card-v np-mono">1405/09/24</div>
+				<div class="np-line"><i style="width: 100%"></i></div>
+				<div class="np-card-n">10 روز باقی مانده</div>
+			</div>
+			<div class="glass-card np-card">
+				<div class="np-card-h"><small>آخرین اتصال</small><i class="fa-solid fa-signal"></i></div>
+				<div class="np-card-v np-mono">18:00</div>
+				<div class="np-card-n">13 روز پیش</div>
+			</div>
+			<div class="glass-card np-card">
+				<div class="np-card-h"><small>اتصال شما</small><i class="fa-solid fa-globe"></i></div>
+				<div class="np-card-v np-mono">—</div>
+				<div class="np-card-n np-mono"></div>
+			</div>
+		</div>
+	</div>
+
+
+	<footer class="footer animated-item delay-6">
+		<div class="footer-note">پشتیبانی واتاشی هر روز از ۹ تا ۲۳ پاسخگوی شماست.</div>
+
+		<div class="footer-brand">قدرت‌گرفته از <div class="alive-icon"><svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon class="gl-hex out" points="50,6 88,28 88,72 50,94 12,72 12,28"></polygon><polygon class="gl-hex mid" points="50,16 79,33 79,67 50,84 21,67 21,33"></polygon><polygon class="gl-core" points="50,24 72,37 72,63 50,76 28,63 28,37"></polygon><g class="gl-w"><path class="c" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="m" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path><path class="w" d="M38 44 L44 58 L50 49 L56 58 L62 44"></path></g><rect class="gl-bar b1" x="30" y="42" width="40" height="3"></rect><rect class="gl-bar b2" x="30" y="57" width="40" height="3"></rect></svg></div> <strong>Watashi <span class="highlight">Manager</span></strong></div>
+
+		<div class="footer-links">
+			<a href="https://t.me/watashi_support" class="footer-link" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> ربات تلگرام</a>
+
+			<a href="https://watashi-html.ir" class="footer-link" target="_blank" rel="noopener"><i class="fa-solid fa-headset"></i> پشتیبانی</a>
+
+		</div>
+
+	</footer>
+
+</section>
+
+<section class="np-pane" id="pane-configs" data-pane="configs" role="tabpanel" aria-labelledby="np-tab-configs">
+
+
+	<section class="connection-section animated-item delay-4">
+		<div class="section-title">
+			<i class="fa-solid fa-link"></i>
+			لینک‌های اشتراک شما
+		</div>
+
+		<div class="glass-card auto-connect-card">
+			<div class="auto-connect-inner">
+				<div class="auto-connect-info">
+					<div class="auto-connect-icon"><i class="fa-solid fa-bolt"></i></div>
+					<div class="auto-connect-text">
+						<h3>اتصال خودکار</h3>
+						<p>یک لینک برای همهٔ برنامه‌ها؛ پنل خودش کانفیگ مناسب هر برنامه را می‌فرستد</p>
+						<button class="np-url np-mono np-open-apps" type="button" id="np-auto-url" title="باز کردن این لینک داخل برنامه">https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/</button>
+
+					</div>
+				</div>
+				<div class="auto-connect-actions has-go">
+					<button class="ac-tile ac-go" type="button" id="np-connect" title="باز کردن این لینک داخل برنامه"><i class="fa-solid fa-bolt"></i> <span>اتصال</span></button>
+					<!-- watashi: tunnel separation v12.2.59, opened up v12.2.85 -->
+					<a class="ac-tile ac-all" href="./configs" title="هر کانفیگ داخل لینک اشتراک شما"><span>همهٔ کانفیگ‌ها</span> <i class="fa-solid fa-list-ul"></i></a>
+					<div class="ac-duo">
+						<button class="ac-tile ac-sq np-qr" type="button" data-link="https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-title="اتصال خودکار" title="🧾 کیوآر کد" aria-label="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="ac-tile ac-sq np-copy" type="button" data-link="https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" title="کپی لینک" aria-label="کپی لینک">
+							<span class="btn-text"><i class="fa-regular fa-copy"></i></span>
+							<span class="btn-check"><i class="fa-solid fa-check"></i></span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+
+		<div class="glass-card short-card" id="np-short" data-api="https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/api/v2/user/short/">
+			<span class="short-beam" aria-hidden="true"></span>
+			<div class="short-inner">
+				<div class="short-info">
+					<div class="short-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+					<div class="short-text">
+						<h3>پیوند کوتاه موقت</h3>
+						<p>یک آدرس کوتاه که فقط چند دقیقه زنده است؛ برای باز کردن صفحه‌ات روی یک دستگاه دیگر یا فرستادن سریعش.</p>
+					</div>
+				</div>
+				<div class="short-actions">
+					<button class="btn btn-glow" type="button" id="np-short-make"><i class="fa-solid fa-wand-magic-sparkles"></i> ساخت پیوند کوتاه</button>
+				</div>
+			</div>
+			<div class="short-live" id="np-short-live" hidden>
+				<div class="short-ring">
+					<svg viewBox="0 0 44 44" aria-hidden="true">
+						<circle class="short-ring-bed" cx="22" cy="22" r="19"></circle>
+						<circle class="short-ring-run" cx="22" cy="22" r="19" id="np-short-arc"></circle>
+					</svg>
+					<span class="short-clock" id="np-short-clock">0:00</span>
+				</div>
+				<span class="short-url np-mono" id="np-short-url"></span>
+				<div class="short-tools">
+					<button class="btn btn-glass np-short-cp" type="button" data-link="" title="کپی لینک"><i class="fa-regular fa-copy"></i></button>
+					<button class="btn btn-glass np-qr" type="button" data-link="" data-title="پیوند کوتاه موقت" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+				</div>
+			</div>
+			<p class="short-gone" id="np-short-gone" hidden>آن پیوند کوتاه منقضی شد. هر وقت لازم داشتی یکی تازه بساز.</p>
+		</div>
+
+
+
+
+		<div class="protocol-group">
+			<div class="protocol-group-head">
+				<span class="pg-name">لینک‌های اشتراک</span>
+				<span class="pg-note">یک لینک برای همهٔ سرورها، و خودش به‌روز می‌ماند.</span>
+			</div>
+			<div class="protocol-grid">
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon clash"><i class="fa-solid fa-shield-halved"></i></div>
+						<div>
+							<div class="protocol-name">Clash / Meta</div>
+							<div class="protocol-sub">کانفیگ YAML</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="sub:meta" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="sub:meta" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="sub:meta" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon singbox"><i class="fa-solid fa-box"></i></div>
+						<div>
+							<div class="protocol-name">Sing-Box</div>
+							<div class="protocol-sub">کانفیگ JSON</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="sub:singbox" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="sub:singbox" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="sub:singbox" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon v2ray"><i class="fa-solid fa-bolt"></i></div>
+						<div>
+							<div class="protocol-name">V2Ray / Xray</div>
+							<div class="protocol-sub">اشتراک Base64</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="sub:xray" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="sub:xray" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="sub:xray" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="protocol-group">
+			<div class="protocol-group-head">
+				<span class="pg-name">فایل‌های مستقیم</span>
+				<span class="pg-note">یک فایل ثابت برای یک سرور. خودش به‌روز نمی‌شود.</span>
+			</div>
+			<div class="protocol-grid">
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon amnezia"><i class="fa-solid fa-shield-halved"></i></div>
+						<div>
+							<div class="protocol-name">AmneziaWG</div>
+							<div class="protocol-sub">فایل AmneziaWG · سرور 1</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="file:AmneziaWG:amneziawg-1.conf" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="file:AmneziaWG:amneziawg-1.conf" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="file:AmneziaWG:amneziawg-1.conf" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon amnezia"><i class="fa-solid fa-shield-halved"></i></div>
+						<div>
+							<div class="protocol-name">AmneziaWG</div>
+							<div class="protocol-sub">فایل AmneziaWG · سرور 2</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="file:AmneziaWG:amneziawg-2.conf" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="file:AmneziaWG:amneziawg-2.conf" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="file:AmneziaWG:amneziawg-2.conf" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon mieru"><i class="fa-solid fa-link"></i></div>
+						<div>
+							<div class="protocol-name">Mieru (link)</div>
+							<div class="protocol-sub">یک لینک به ازای هر سرور، برای برنامه‌های مبتنی بر mihomo · سرور 1</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="file:Mieru:mieru-1.txt" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="file:Mieru:mieru-1.txt" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="file:Mieru:mieru-1.txt" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon mieru"><i class="fa-solid fa-link"></i></div>
+						<div>
+							<div class="protocol-name">Mieru (link)</div>
+							<div class="protocol-sub">یک لینک به ازای هر سرور، برای برنامه‌های مبتنی بر mihomo · سرور 2</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="file:Mieru:mieru-2.txt" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cq" type="button" data-card="file:Mieru:mieru-2.txt" title="🧾 کیوآر کد"><i class="fa-solid fa-qrcode"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="file:Mieru:mieru-2.txt" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+				<div class="glass-card protocol-card">
+					<div class="protocol-info">
+						<div class="protocol-icon mieru"><i class="fa-solid fa-file-code"></i></div>
+						<div>
+							<div class="protocol-name">Mieru (file)</div>
+							<div class="protocol-sub">کل اکانت در یک mieru.json، برای برنامهٔ رسمی Mieru</div>
+						</div>
+					</div>
+					<div class="protocol-actions">
+						<button class="icon-btn np-cd" type="button" data-card="file:Mieru (json):mieru.json" title="کپی"><i class="fa-regular fa-copy"></i></button>
+						<button class="icon-btn np-cf" type="button" data-card="file:Mieru (json):mieru.json" title="دانلود فایل"><i class="fa-solid fa-download"></i></button>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+	</section>
+
+
+</section>
+
+<section class="np-pane" id="pane-apps" data-pane="apps" role="tabpanel" aria-labelledby="np-tab-apps">
+
+	<div class="np-hero animated-item delay-2">
+		<div class="np-hero-orb"><i class="fa-solid fa-mobile-screen-button"></i></div>
+		<div class="np-hero-txt">
+			<h2>برنامه‌ها</h2>
+			<p>دستگاهت را انتخاب کن، برنامه را دانلود کن و با یک لمس وصل شو.</p>
+		</div>
+		<span class="np-hero-glyph" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span>
+	</div>
+
+	<ol class="np-steps glass-card np-steps-rich animated-item delay-2">
+		<li><b>1</b><span><strong>نصب برنامه</strong><small>یکی از برنامه‌های زیر را برای دستگاهت انتخاب کن.</small></span></li>
+		<li><b>2</b><span><strong>کپی لینک کانفیگ</strong><small>لینک اشتراکت را از صفحهٔ کانفیگ‌ها کپی کن.</small></span></li>
+		<li><b>3</b><span><strong>چسباندن و اتصال</strong><small>در برنامه اضافه‌اش کن، یا از صفحهٔ حساب اتصال خودکار را بزن.</small></span></li>
+	</ol>
+
+
+	<section class="np-apps-card glass-card animated-item delay-3">
+		<div class="np-apps-head">
+			<i class="fa-solid fa-table-cells-large"></i>
+			<b>برنامه‌های پیشنهادی</b>
+			<button class="np-apps-fold" type="button" aria-expanded="true" aria-label="جمع کردن"><i class="fa-solid fa-chevron-down"></i></button>
+		</div>
+		<div class="np-os-tabs" role="tablist">
+			<button class="np-os-tab is-on" type="button" role="tab" data-os="android"><i class="fa-brands fa-android"></i>اندروید</button>
+			<button class="np-os-tab " type="button" role="tab" data-os="ios"><i class="fa-brands fa-apple"></i>آیفون</button>
+			<button class="np-os-tab " type="button" role="tab" data-os="windows"><i class="fa-brands fa-windows"></i>ویندوز</button>
+			<button class="np-os-tab " type="button" role="tab" data-os="mac"><i class="fa-brands fa-apple"></i>مک</button>
+			<button class="np-os-tab " type="button" role="tab" data-os="linux"><i class="fa-brands fa-linux"></i>لینوکس</button>
+		</div>
+		<div class="np-app-list">
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/v2rayng.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>v2rayNG</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="v2rayng://install-sub/?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F" data-name="v2rayNG">اضافه</button>
+				<a class="np-app-get" href="https://github.com/2dust/v2rayNG/releases/latest" target="_blank" rel="noopener" title="دریافت v2rayNG"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>V2Box</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">اضافه</button>
+				<a class="np-app-get" href="https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Hiddify</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">اضافه</button>
+				<a class="np-app-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/happ.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Happ</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="happ://add/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Happ">اضافه</button>
+				<a class="np-app-get" href="https://play.google.com/store/apps/details?id=com.happproxy" target="_blank" rel="noopener" title="دریافت Happ"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/wireguard.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>WireGuard</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://play.google.com/store/apps/details?id=com.wireguard.android" target="_blank" rel="noopener" title="دریافت WireGuard"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="android">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/amneziavpn.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Amnezia VPN</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://play.google.com/store/apps/details?id=org.amnezia.vpn" target="_blank" rel="noopener" title="دریافت Amnezia VPN"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/streisand.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Streisand</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="streisand://import/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Streisand">اضافه</button>
+				<a class="np-app-get" href="https://apps.apple.com/app/streisand/id6450534064" target="_blank" rel="noopener" title="دریافت Streisand"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>V2Box</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">اضافه</button>
+				<a class="np-app-get" href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/happ.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Happ</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="happ://add/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Happ">اضافه</button>
+				<a class="np-app-get" href="https://apps.apple.com/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener" title="دریافت Happ"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Hiddify</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">اضافه</button>
+				<a class="np-app-get" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/wireguard.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>WireGuard</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://apps.apple.com/app/wireguard/id1441195209" target="_blank" rel="noopener" title="دریافت WireGuard"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="ios">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/amneziavpn.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Amnezia VPN</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://apps.apple.com/app/amneziavpn/id1600529900" target="_blank" rel="noopener" title="دریافت Amnezia VPN"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="windows">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/v2rayng.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>v2rayN</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="v2rayn://install-sub/?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F" data-name="v2rayN">اضافه</button>
+				<a class="np-app-get" href="https://github.com/2dust/v2rayN/releases/latest" target="_blank" rel="noopener" title="دریافت v2rayN"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="windows">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Hiddify</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">اضافه</button>
+				<a class="np-app-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="windows">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/wireguard.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>WireGuard</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://www.wireguard.com/install/" target="_blank" rel="noopener" title="دریافت WireGuard"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="windows">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/amneziavpn.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Amnezia VPN</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://github.com/amnezia-vpn/amnezia-client/releases/latest" target="_blank" rel="noopener" title="دریافت Amnezia VPN"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="mac">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>V2Box</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">اضافه</button>
+				<a class="np-app-get" href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="mac">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Hiddify</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">اضافه</button>
+				<a class="np-app-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="mac">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/wireguard.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>WireGuard</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://apps.apple.com/app/wireguard/id1451685025" target="_blank" rel="noopener" title="دریافت WireGuard"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="mac">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/amneziavpn.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Amnezia VPN</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://github.com/amnezia-vpn/amnezia-client/releases/latest" target="_blank" rel="noopener" title="دریافت Amnezia VPN"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="linux">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/nekobox.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>NekoRay</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="sn://subscription?url=aHR0cHM6Ly8xMjcuMC4wLjE6OTAwMC8wT1lIUW1jNVh2WjgvNDUxZDY3M2QtZTVkOS0xMWYxLTk3YTctMDYwMGE5ZmUwMDAyL3N1Yi8=" data-name="NekoRay">اضافه</button>
+				<a class="np-app-get" href="https://github.com/MatsuriDayo/nekoray/releases/latest" target="_blank" rel="noopener" title="دریافت NekoRay"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="linux">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Hiddify</b>
+					<span>اتصال همین حالا</span>
+				</div>
+				<button class="np-app-add" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">اضافه</button>
+				<a class="np-app-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="linux">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/wireguard.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>WireGuard</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://www.wireguard.com/install/" target="_blank" rel="noopener" title="دریافت WireGuard"><i class="fa-solid fa-download"></i></a>
+			</div>
+			<div class="np-app" data-os="linux">
+				<span class="np-app-face"><img src="/panel/userpage-static/apps-icon/amneziavpn.png" alt="" loading="lazy"></span>
+				<div class="np-app-txt">
+					<b>Amnezia VPN</b>
+					<span>دانلود و افزودن دستی</span>
+				</div>
+				<a class="np-app-get" href="https://github.com/amnezia-vpn/amnezia-client/releases/latest" target="_blank" rel="noopener" title="دریافت Amnezia VPN"><i class="fa-solid fa-download"></i></a>
+			</div>
+		</div>
+	</section>
+
+
+</section>
+</div>
+
+<nav class="np-dock" aria-label="بخش‌ها">
+	<div class="np-dock-bar" role="tablist" dir="ltr">
+		<span class="np-dock-ind" aria-hidden="true"></span>
+		<button class="np-dock-btn" id="np-tab-apps" type="button" role="tab" data-go="apps" aria-controls="pane-apps" aria-selected="false">
+			<i class="fa-solid fa-layer-group"></i><span>برنامه‌ها</span>
+		</button>
+		<button class="np-dock-btn is-center" id="np-tab-account" type="button" role="tab" data-go="account" aria-controls="pane-account" aria-selected="true">
+			<i class="fa-solid fa-user"></i><span>حساب</span>
+		</button>
+		<button class="np-dock-btn" id="np-tab-configs" type="button" role="tab" data-go="configs" aria-controls="pane-configs" aria-selected="false">
+			<i class="fa-solid fa-sliders"></i><span>کانفیگ‌ها</span>
+		</button>
+	</div>
+</nav>
+
+<div class="modal-overlay" id="np-veil">
+	<div class="modal-box">
+		<div class="modal-title">
+			<i class="fa-solid fa-qrcode"></i>
+			<span id="np-veil-t">اتصال خودکار</span>
+		</div>
+		<div class="qr-placeholder" id="np-veil-qr"></div>
+		<p class="modal-note">این کد را با برنامه‌ات اسکن کن</p>
+		<div class="modal-acts">
+			<button class="btn btn-glass" type="button" id="np-veil-cp">
+				<span class="btn-text"><i class="fa-regular fa-image"></i> کپی تصویر</span>
+				<span class="btn-check"><i class="fa-solid fa-check"></i> کپی شد</span>
+			</button>
+			<button class="modal-close" type="button" id="np-veil-x">بستن</button>
+		</div>
+	</div>
+</div>
+
+
+
+<div class="modal-overlay" id="np-apps">
+	<div class="modal-box apps-box">
+		<div class="modal-title">
+			<i class="fa-solid fa-bolt"></i>
+			<span>باز کردن این لینک داخل برنامه</span>
+		</div>
+		<p class="modal-note">دستگاهت را انتخاب کن، بعد برنامه‌ای که داری. خودش باز می‌شود و لینک را اضافه می‌کند.</p>
+		<div class="setup-tabs apps-tabs" role="tablist">
+			<button class="setup-tab apps-tab active" type="button" data-apps="android" role="tab" title="اندروید" aria-label="اندروید"><i class="fa-brands fa-android"></i> <span>اندروید</span></button>
+			<button class="setup-tab apps-tab " type="button" data-apps="ios" role="tab" title="آیفون و آیپد" aria-label="آیفون و آیپد"><i class="fa-brands fa-apple"></i> <span>آیفون</span></button>
+			<button class="setup-tab apps-tab " type="button" data-apps="windows" role="tab" title="ویندوز" aria-label="ویندوز"><i class="fa-brands fa-windows"></i> <span>ویندوز</span></button>
+			<button class="setup-tab apps-tab " type="button" data-apps="mac" role="tab" title="مک" aria-label="مک"><i class="fa-brands fa-apple"></i> <span>مک</span></button>
+			<button class="setup-tab apps-tab " type="button" data-apps="linux" role="tab" title="لینوکس" aria-label="لینوکس"><i class="fa-brands fa-linux"></i> <span>لینوکس</span></button>
+		</div>
+		<div class="apps-pane active" id="apps-android">
+			<div class="apps-grid">
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="v2rayng://install-sub/?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F" data-name="v2rayNG">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/v2rayng.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">v2rayNG</span>
+					</button>
+					<a class="apps-get" href="https://github.com/2dust/v2rayNG/releases/latest" target="_blank" rel="noopener" title="دریافت v2rayNG"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+						<span class="apps-name">V2Box</span>
+					</button>
+					<a class="apps-get" href="https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">Hiddify</span>
+					</button>
+					<a class="apps-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="happ://add/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Happ">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/happ.png" alt="" loading="lazy"></span>
+						<span class="apps-name">Happ</span>
+					</button>
+					<a class="apps-get" href="https://play.google.com/store/apps/details?id=com.happproxy" target="_blank" rel="noopener" title="دریافت Happ"><i class="fa-solid fa-download"></i></a>
+				</div>
+			</div>
+			<p class="apps-hint">اگر چیزی باز نشد، یعنی آن برنامه را نداری. فلش کنار اسمش تو را به صفحهٔ دانلود می‌برد.</p>
+		</div>
+		<div class="apps-pane " id="apps-ios">
+			<div class="apps-grid">
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="streisand://import/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Streisand">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/streisand.png" alt="" loading="lazy"></span>
+						<span class="apps-name">Streisand</span>
+					</button>
+					<a class="apps-get" href="https://apps.apple.com/app/streisand/id6450534064" target="_blank" rel="noopener" title="دریافت Streisand"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+						<span class="apps-name">V2Box</span>
+					</button>
+					<a class="apps-get" href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="happ://add/https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/sub/" data-name="Happ">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/happ.png" alt="" loading="lazy"></span>
+						<span class="apps-name">Happ</span>
+					</button>
+					<a class="apps-get" href="https://apps.apple.com/app/happ-proxy-utility/id6504287215" target="_blank" rel="noopener" title="دریافت Happ"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">Hiddify</span>
+					</button>
+					<a class="apps-get" href="https://apps.apple.com/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+				</div>
+			</div>
+			<p class="apps-hint">اگر چیزی باز نشد، یعنی آن برنامه را نداری. فلش کنار اسمش تو را به صفحهٔ دانلود می‌برد.</p>
+		</div>
+		<div class="apps-pane " id="apps-windows">
+			<div class="apps-grid">
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="v2rayn://install-sub/?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F" data-name="v2rayN">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/v2rayng.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">v2rayN</span>
+					</button>
+					<a class="apps-get" href="https://github.com/2dust/v2rayN/releases/latest" target="_blank" rel="noopener" title="دریافت v2rayN"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">Hiddify</span>
+					</button>
+					<a class="apps-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+				</div>
+			</div>
+			<p class="apps-hint">اگر چیزی باز نشد، یعنی آن برنامه را نداری. فلش کنار اسمش تو را به صفحهٔ دانلود می‌برد.</p>
+		</div>
+		<div class="apps-pane " id="apps-mac">
+			<div class="apps-grid">
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="v2box://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="V2Box">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/v2box.png" alt="" loading="lazy"></span>
+						<span class="apps-name">V2Box</span>
+					</button>
+					<a class="apps-get" href="https://apps.apple.com/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener" title="دریافت V2Box"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">Hiddify</span>
+					</button>
+					<a class="apps-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+				</div>
+			</div>
+			<p class="apps-hint">اگر چیزی باز نشد، یعنی آن برنامه را نداری. فلش کنار اسمش تو را به صفحهٔ دانلود می‌برد.</p>
+		</div>
+		<div class="apps-pane " id="apps-linux">
+			<div class="apps-grid">
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="sn://subscription?url=aHR0cHM6Ly8xMjcuMC4wLjE6OTAwMC8wT1lIUW1jNVh2WjgvNDUxZDY3M2QtZTVkOS0xMWYxLTk3YTctMDYwMGE5ZmUwMDAyL3N1Yi8=" data-name="NekoRay">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/nekobox.png" alt="" loading="lazy"></span>
+						<span class="apps-name">NekoRay</span>
+					</button>
+					<a class="apps-get" href="https://github.com/MatsuriDayo/nekoray/releases/latest" target="_blank" rel="noopener" title="دریافت NekoRay"><i class="fa-solid fa-download"></i></a>
+				</div>
+				<div class="apps-one">
+					<button class="apps-go" type="button" data-deep="hiddify://install-sub?url=https%3A%2F%2F127.0.0.1%3A9000%2F0OYHQmc5XvZ8%2F451d673d-e5d9-11f1-97a7-0600a9fe0002%2Fsub%2F&amp;name=Watashi%20Manager" data-name="Hiddify">
+						<span class="apps-face"><img src="/panel/userpage-static/apps-icon/hiddify_next.ico" alt="" loading="lazy"></span>
+						<span class="apps-name">Hiddify</span>
+					</button>
+					<a class="apps-get" href="https://github.com/hiddify/hiddify-app/releases/latest" target="_blank" rel="noopener" title="دریافت Hiddify"><i class="fa-solid fa-download"></i></a>
+				</div>
+			</div>
+			<p class="apps-hint">اگر چیزی باز نشد، یعنی آن برنامه را نداری. فلش کنار اسمش تو را به صفحهٔ دانلود می‌برد.</p>
+		</div>
+		<div class="modal-acts">
+			<button class="modal-close" type="button" id="np-apps-x">بستن</button>
+		</div>
+	</div>
+</div>
+
+
+<div class="np-toasts" id="np-toasts"></div>
+<script src="/panel/userpage-static/js/qrcode.js"></script>
+<script>
+/* the bottom dock: the page opens as one app-like screen per part */
+(function () {
+	var dock = document.querySelector('.np-dock');
+	if (!dock) { return; }
+	var bar = dock.querySelector('.np-dock-bar');
+	var ind = dock.querySelector('.np-dock-ind');
+	var btns = Array.prototype.slice.call(dock.querySelectorAll('.np-dock-btn'));
+	var panes = Array.prototype.slice.call(document.querySelectorAll('.np-pane'));
+	if (!btns.length || !panes.length) { return; }
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+	function place(btn) {
+		if (!btn) { return; }
+		var r = btn.getBoundingClientRect(), b = bar.getBoundingClientRect();
+		ind.style.width = r.width + 'px';
+		ind.style.height = r.height + 'px';
+		ind.style.transform = 'translate(' + (r.left - b.left) + 'px,' + (r.top - b.top) + 'px)';
+	}
+	function show(id, remember) {
+		var pane = document.getElementById('pane-' + id);
+		if (!pane) { id = 'account'; pane = document.getElementById('pane-account'); }
+		panes.forEach(function (p) { p.classList.toggle('is-active', p === pane); });
+		btns.forEach(function (b) {
+			var on = b.getAttribute('data-go') === id;
+			b.setAttribute('aria-selected', on ? 'true' : 'false');
+			b.tabIndex = on ? 0 : -1;
+			if (on) { place(b); }
+		});
+		if (remember) {
+			if (location.hash !== '#' + id) { history.replaceState(null, '', '#' + id); }
+			window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+		}
+	}
+	btns.forEach(function (b) {
+		b.addEventListener('click', function () { show(b.getAttribute('data-go'), true); });
+		b.addEventListener('keydown', function (e) {
+			var step = (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0);
+			if (!step) { return; }
+			e.preventDefault();
+			var i = btns.indexOf(b), next = btns[(i + step + btns.length) % btns.length];
+			next.focus(); show(next.getAttribute('data-go'), true);
+		});
+	});
+	show((location.hash || '').replace('#', '') || 'account', false);
+	window.addEventListener('load', function () { place(bar.querySelector('[aria-selected="true"]')); });
+	window.addEventListener('resize', function () { place(bar.querySelector('[aria-selected="true"]')); });
+})();
+</script>
+<script>
+window.WS_USER_DATA = {TXT: {"allCopied": "\u0647\u0645\u0647\u0654 \u0644\u06cc\u0646\u06a9\u200c\u0647\u0627 \u06a9\u067e\u06cc \u0634\u062f", "copied": "\u06a9\u067e\u06cc \u0634\u062f", "copiedMain": "\u0644\u06cc\u0646\u06a9 Auto Connect \u06a9\u067e\u06cc \u0634\u062f", "copyFailed": "\u06a9\u067e\u06cc \u0627\u0646\u062c\u0627\u0645 \u0646\u0634\u062f\u060c \u0644\u0637\u0641\u0627\u064b \u062f\u0633\u062a\u06cc \u06a9\u067e\u06cc \u06a9\u0646\u06cc\u062f", "fileSaved": "\u0641\u0627\u06cc\u0644 \u06a9\u0627\u0646\u0641\u06cc\u06af \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f", "noPics": "\u0627\u06cc\u0646 \u0645\u0631\u0648\u0631\u06af\u0631 \u0627\u0645\u06a9\u0627\u0646 \u06a9\u067e\u06cc \u062a\u0635\u0648\u06cc\u0631 \u0646\u062f\u0627\u0631\u062f", "nothingFound": "\u0686\u06cc\u0632\u06cc \u0628\u0627 \u062c\u0633\u062a\u062c\u0648\u06cc \u0634\u0645\u0627 \u062c\u0648\u0631 \u062f\u0631 \u0646\u0645\u06cc\u200c\u0622\u06cc\u062f", "picCopied": "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u062f QR \u06a9\u067e\u06cc \u0634\u062f", "picFailed": "\u06a9\u067e\u06cc \u062a\u0635\u0648\u06cc\u0631 \u0627\u0646\u062c\u0627\u0645 \u0646\u0634\u062f\u061b \u0644\u0637\u0641\u0627\u064b \u062f\u0633\u062a\u06cc \u0627\u0632 \u0622\u0646 \u0639\u06a9\u0633 \u0628\u06af\u06cc\u0631", "picSaved": "\u062a\u0635\u0648\u06cc\u0631 QR \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f", "qrFailed": "\u06a9\u062f QR \u0633\u0627\u062e\u062a\u0647 \u0646\u0634\u062f", "shortCopied": "\u067e\u06cc\u0648\u0646\u062f \u06a9\u0648\u062a\u0627\u0647 \u06a9\u067e\u06cc \u0634\u062f", "shortFailed": "\u067e\u06cc\u0648\u0646\u062f \u06a9\u0648\u062a\u0627\u0647 \u0633\u0627\u062e\u062a\u0647 \u0646\u0634\u062f\u060c \u062f\u0648\u0628\u0627\u0631\u0647 \u0627\u0645\u062a\u062d\u0627\u0646 \u06a9\u0646", "shortMade": "\u067e\u06cc\u0648\u0646\u062f \u06a9\u0648\u062a\u0627\u0647 \u0622\u0645\u0627\u062f\u0647 \u0627\u0633\u062a"}, CARDS: [{"copy": true, "down": true, "file": "clash-meta.yml", "group": "sub", "icon": "fa-solid fa-shield-halved", "key": "sub:meta", "link": "https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/clash/meta/all.yml", "name": "Clash / Meta", "note": "\u06a9\u0627\u0646\u0641\u06cc\u06af YAML", "qr": true, "tag": "clash", "text": ""}, {"copy": true, "down": true, "file": "singbox.json", "group": "sub", "icon": "fa-solid fa-box", "key": "sub:singbox", "link": "https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/full-singbox.json", "name": "Sing-Box", "note": "\u06a9\u0627\u0646\u0641\u06cc\u06af JSON", "qr": true, "tag": "singbox", "text": ""}, {"copy": true, "down": true, "file": "subscription.txt", "group": "sub", "icon": "fa-solid fa-bolt", "key": "sub:xray", "link": "https://127.0.0.1:9000/0OYHQmc5XvZ8/451d673d-e5d9-11f1-97a7-0600a9fe0002/all.txt", "name": "V2Ray / Xray", "note": "\u0627\u0634\u062a\u0631\u0627\u06a9 Base64", "qr": true, "tag": "v2ray", "text": ""}, {"copy": true, "down": true, "file": "amneziawg-1.conf", "group": "file", "icon": "fa-solid fa-shield-halved", "key": "file:AmneziaWG:amneziawg-1.conf", "link": "", "name": "AmneziaWG", "note": "\u0641\u0627\u06cc\u0644 AmneziaWG \u00b7 \u0633\u0631\u0648\u0631 1", "qr": true, "tag": "amnezia", "text": "[Interface]\n# Name = Main Panel AmneziaWG\nAddress = 10.91.0.3/32, fd42:42:91::3/128\nPrivateKey = None\nMTU = 1280\nDNS = 1.1.1.1\nJc = 4\nJmin = 50\nJmax = 1000\nS1 = 103\nS2 = 109\nH1 = 1482248024\nH2 = 1393383528\nH3 = 596229838\nH4 = 1902858920\n\n[Peer]\n# Name = Public Peer for Main Panel AmneziaWG\nEndpoint = panel.example.com:13491\nPublicKey = xDLUL8da4m+9m4Rcap8wZmxM/aML/onAdsM/fNpuq3M=\nPresharedKey = None\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n"}, {"copy": true, "down": true, "file": "amneziawg-2.conf", "group": "file", "icon": "fa-solid fa-shield-halved", "key": "file:AmneziaWG:amneziawg-2.conf", "link": "", "name": "AmneziaWG", "note": "\u0641\u0627\u06cc\u0644 AmneziaWG \u00b7 \u0633\u0631\u0648\u0631 2", "qr": true, "tag": "amnezia", "text": "[Interface]\n# Name = node2.example.com AmneziaWG\nAddress = 10.91.0.3/32, fd42:42:91::3/128\nPrivateKey = None\nMTU = 1280\nDNS = 1.1.1.1\nJc = 4\nJmin = 50\nJmax = 1000\nS1 = 103\nS2 = 109\nH1 = 1482248024\nH2 = 1393383528\nH3 = 596229838\nH4 = 1902858920\n\n[Peer]\n# Name = Public Peer for node2.example.com AmneziaWG\nEndpoint = node2.example.com:13491\nPublicKey = xDLUL8da4m+9m4Rcap8wZmxM/aML/onAdsM/fNpuq3M=\nPresharedKey = None\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n"}, {"copy": true, "down": true, "file": "mieru-1.txt", "group": "file", "icon": "fa-solid fa-link", "key": "file:Mieru:mieru-1.txt", "link": "", "name": "Mieru (link)", "note": "\u06cc\u06a9 \u0644\u06cc\u0646\u06a9 \u0628\u0647 \u0627\u0632\u0627\u06cc \u0647\u0631 \u0633\u0631\u0648\u0631\u060c \u0628\u0631\u0627\u06cc \u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0647\u0627\u06cc \u0645\u0628\u062a\u0646\u06cc \u0628\u0631 mihomo \u00b7 \u0633\u0631\u0648\u0631 1", "qr": true, "tag": "mieru", "text": "mierus://451d673d-e5d9-11f1-97a7-0600a9fe0002:451d673d-e5d9-11f1-97a7-0600a9fe0002@panel.example.com?profile=watashi\u0026mtu=1400\u0026multiplexing=MULTIPLEXING_LOW\u0026handshake-mode=HANDSHAKE_NO_WAIT\u0026port=53350\u0026protocol=TCP\u0026port=58818\u0026protocol=UDP"}, {"copy": true, "down": true, "file": "mieru-2.txt", "group": "file", "icon": "fa-solid fa-link", "key": "file:Mieru:mieru-2.txt", "link": "", "name": "Mieru (link)", "note": "\u06cc\u06a9 \u0644\u06cc\u0646\u06a9 \u0628\u0647 \u0627\u0632\u0627\u06cc \u0647\u0631 \u0633\u0631\u0648\u0631\u060c \u0628\u0631\u0627\u06cc \u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0647\u0627\u06cc \u0645\u0628\u062a\u0646\u06cc \u0628\u0631 mihomo \u00b7 \u0633\u0631\u0648\u0631 2", "qr": true, "tag": "mieru", "text": "mierus://451d673d-e5d9-11f1-97a7-0600a9fe0002:451d673d-e5d9-11f1-97a7-0600a9fe0002@node2.example.com?profile=watashi\u0026mtu=1400\u0026multiplexing=MULTIPLEXING_LOW\u0026handshake-mode=HANDSHAKE_NO_WAIT\u0026port=53350\u0026protocol=TCP\u0026port=58818\u0026protocol=UDP"}, {"copy": true, "down": true, "file": "mieru.json", "group": "file", "icon": "fa-solid fa-file-code", "key": "file:Mieru (json):mieru.json", "link": "", "name": "Mieru (file)", "note": "\u06a9\u0644 \u0627\u06a9\u0627\u0646\u062a \u062f\u0631 \u06cc\u06a9 mieru.json\u060c \u0628\u0631\u0627\u06cc \u0628\u0631\u0646\u0627\u0645\u0647\u0654 \u0631\u0633\u0645\u06cc Mieru", "qr": false, "tag": "mieru", "text": "{\n    \"profiles\": [\n        {\n            \"profileName\": \"watashi\",\n            \"user\": {\n                \"name\": \"451d673d-e5d9-11f1-97a7-0600a9fe0002\",\n                \"password\": \"451d673d-e5d9-11f1-97a7-0600a9fe0002\"\n            },\n            \"servers\": [\n                {\n                    \"domainName\": \"panel.example.com\",\n                    \"portBindings\": [\n                        {\n                            \"port\": 53350,\n                            \"protocol\": \"TCP\"\n                        },\n                        {\n                            \"port\": 58818,\n                            \"protocol\": \"UDP\"\n                        }\n                    ]\n                },\n                {\n                    \"domainName\": \"node2.example.com\",\n                    \"portBindings\": [\n                        {\n                            \"port\": 53350,\n                            \"protocol\": \"TCP\"\n                        },\n                        {\n                            \"port\": 58818,\n                            \"protocol\": \"UDP\"\n                        }\n                    ]\n                }\n            ],\n            \"mtu\": 1400,\n            \"multiplexing\": {\n                \"level\": \"MULTIPLEXING_LOW\"\n            },\n            \"handshakeMode\": \"HANDSHAKE_NO_WAIT\"\n        }\n    ],\n    \"activeProfile\": \"watashi\",\n    \"rpcPort\": 8964,\n    \"socks5Port\": 1080,\n    \"loggingLevel\": \"INFO\",\n    \"socks5ListenLAN\": false,\n    \"httpProxyPort\": 8080,\n    \"httpProxyListenLAN\": false\n}"}]};  // watashi v12.3.49dev
+</script>
+<script src="/panel/userpage-static/js/watashi-user.js"></script>
+</body>
+</html>

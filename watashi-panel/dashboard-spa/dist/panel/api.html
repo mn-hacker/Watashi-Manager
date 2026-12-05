@@ -1,0 +1,2385 @@
+<style>.ab-top{margin-block-end:18px;}</style>
+<div class="ab-top"><div class="ab-acts">
+	<button type="button" class="ab-btn" id="ab-key-copy"><i class="fa-solid fa-key"></i> <span class="btn-text">کپی کلید API</span></button>
+	<a class="ab-btn ab-go" href="#" data-ws-href="api/docs" target="_blank" rel="noopener"><i class="fa-solid fa-code"></i> <span class="btn-text">OpenAPI خام</span></a>
+</div></div>
+<style>
+	.ab-wrap { display: flex; flex-direction: column; gap: 22px; }
+	.ab-ltr { direction: ltr; unicode-bidi: isolate; text-align: left; }
+	.ab-mono { font-family: 'Courier New', ui-monospace, monospace; direction: ltr; unicode-bidi: plaintext; }
+	.ab-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+	.ab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 12px; font-size: 0.83rem; cursor: pointer; text-decoration: none; color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); transition: border-color .25s ease, transform .25s ease; }
+	.ab-btn:hover { transform: translateY(-1px); border-color: rgb(var(--ws-a-600) / 0.45); }
+	.ab-go { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary-purple, rgb(var(--ws-a-600))), rgb(var(--ws-g))); }
+
+	.ab-card { border-radius: 16px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); overflow: hidden; }
+	.ab-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border-block-end: 1px solid var(--border-color, #2d3748); }
+	.ab-card-h h3 { margin: 0; font-size: 0.95rem; color: var(--text-main, #e5e7eb); display: flex; align-items: center; gap: 10px; }
+	.ab-card-h h3 i { color: var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ab-card-h small { font-size: 0.75rem; color: var(--text-muted, #8b92a5); }
+	.ab-card-b { padding: 18px 20px; }
+
+	.ab-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+	.ab-fact { padding: 15px 17px; border-radius: 14px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-detail, #0f131f); }
+	.ab-fact-l { font-size: 0.73rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #8b92a5); margin-block-end: 9px; display: flex; align-items: center; gap: 7px; }
+	.ab-fact-v { display: flex; align-items: center; gap: 12px; }
+	.ab-fact-v code { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--text-main, #e5e7eb); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ab-fact-v:dir(rtl) code { text-align: right; }
+	.ab-fact-v:dir(ltr) code { text-align: left; }
+	.ab-fact-v code#ab-base, .ab-fact-v code#ab-ubase { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.6; }
+	.ab-ico { flex: 0 0 auto; width: 31px; height: 31px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; color: var(--text-muted, #8b92a5); border: 1px solid var(--border-color, #2d3748); background: var(--bg-card, #151a2a); transition: all .25s ease; }
+	.ab-ico:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ab-ico.ok { color: var(--primary-green, #10b981); border-color: var(--primary-green, #10b981); }
+
+	.ab-warn { display: flex; gap: 15px; align-items: flex-start; padding: 16px 20px; border-radius: 16px; border: 1px solid rgba(245, 158, 11, 0.35); background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgb(var(--ws-a-600) / 0.10)); }
+	.ab-warn i { font-size: 18px; color: var(--primary-orange, #f59e0b); }
+	.ab-warn p { margin: 0; font-size: 0.85rem; line-height: 1.95; color: var(--text-muted, #8b92a5); }
+
+	/* the value is always left-to-right code, so the line starts at the left padding
+	   edge in both layouts, and the copy button sits on the physical right — a logical
+	   side would put it on the left in a right-to-left panel and cover the first words */
+	.ab-pre { margin: 0; padding: 14px 52px 14px 16px; border-radius: 12px; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color, #2d3748); font-size: 0.78rem; line-height: 1.85; color: var(--text-muted, #8b92a5); overflow-x: auto; white-space: pre; direction: ltr; text-align: left; }
+	.ab-pre-wrap { position: relative; }
+	.ab-pre-wrap .ab-ico { position: absolute; inset-block-start: 9px; right: 9px; left: auto; }
+
+	.ab-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+	.ab-search { position: relative; flex: 1; min-width: 210px; }
+	.ab-search i { position: absolute; inset-block-start: 50%; inset-inline-start: 13px; transform: translateY(-50%); color: var(--text-muted, #8b92a5); font-size: 12px; pointer-events: none; }
+	.ab-search input { width: 100%; padding: 10px 15px; padding-inline-start: 36px; border-radius: 12px; font-size: 0.82rem; background: var(--bg-detail, #0f131f); color: var(--text-main, #e5e7eb); border: 1px solid var(--border-color, #2d3748); }
+	.ab-search input:focus { border-color: var(--primary-purple, rgb(var(--ws-a-600))); outline: none; }
+	.ab-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 13px; }
+	.ab-pill { padding: 6px 13px; border-radius: 999px; cursor: pointer; background: transparent; border: 1px solid var(--border-color, #2d3748); color: var(--text-muted, #8b92a5); font-size: 0.75rem; transition: all .25s ease; display: inline-flex; align-items: center; gap: 7px; }
+	.ab-pill:hover { color: var(--text-main, #e5e7eb); border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+	.ab-pill.on { background: rgb(var(--ws-a-600) / .16); border-color: rgb(var(--ws-a-600)); color: var(--heading-color, #f5f7f9); }
+	.ab-pill span { font-weight: 600; font-variant-numeric: tabular-nums; }
+	.ab-mine { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted, #8b92a5); cursor: pointer; }
+
+	.ab-row { border-block-end: 1px solid rgba(45, 55, 72, 0.55); }
+	.ab-row:last-child { border-block-end: none; }
+	.ab-row-h { display: flex; align-items: center; gap: 12px; padding: 13px 20px; cursor: pointer; transition: background .2s ease; }
+	.ab-row-h:hover { background: var(--bg-detail, #0f131f); }
+	.ab-verb { flex: 0 0 auto; min-width: 62px; text-align: center; font-size: 0.68rem; font-weight: 700; letter-spacing: .05em; padding: 4px 9px; border-radius: 7px; }
+	.ab-verb.green { color: var(--primary-green, #10b981); background: rgba(16, 185, 129, 0.13); }
+	.ab-verb.blue { color: var(--primary-blue, #3b82f6); background: rgba(59, 130, 246, 0.13); }
+	.ab-verb.orange { color: var(--primary-orange, #f59e0b); background: rgba(245, 158, 11, 0.13); }
+	.ab-verb.red { color: var(--primary-red, #ef4444); background: rgba(239, 68, 68, 0.13); }
+	.ab-verb.grey { color: var(--text-muted, #8b92a5); background: rgba(139, 146, 165, 0.13); }
+	.ab-path { flex: 1; min-width: 0; font-size: 0.79rem; color: var(--text-main, #e5e7eb); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ab-tt { font-size: 0.76rem; color: var(--text-muted, #8b92a5); flex: 0 0 auto; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ab-lock { flex: 0 0 auto; font-size: 0.68rem; padding: 3px 9px; border-radius: 999px; color: var(--primary-orange, #f59e0b); background: rgba(245, 158, 11, 0.12); }
+	.ab-row-h .ab-chev { flex: 0 0 auto; font-size: 11px; color: var(--text-muted, #8b92a5); transition: transform .25s ease; }
+	.ab-row.open .ab-chev { transform: rotate(90deg); }
+	html[dir="rtl"] .ab-row.open .ab-chev { transform: scaleX(-1) rotate(90deg); } /* watashi v12.3.44dev: right to left the closed arrow is mirrored, so the open one turns from the other side */
+	.ab-row-b { display: none; padding: 4px 20px 20px; }
+	.ab-row.open .ab-row-b { display: block; }
+	.ab-row-b p.ab-note { margin: 0 0 14px; font-size: 0.82rem; line-height: 1.95; color: var(--text-muted, #8b92a5); }
+
+	table.ab-tbl { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-block-end: 14px; }
+	table.ab-tbl th { padding: 9px 12px; font-weight: 600; font-size: 0.71rem; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted, #8b92a5); border-block-end: 1px solid var(--border-color, #2d3748); }
+	table.ab-tbl td { padding: 9px 12px; color: var(--text-main, #e5e7eb); border-block-end: 1px solid rgba(45, 55, 72, 0.4); vertical-align: top; }
+	table.ab-tbl tr:last-child td { border-block-end: none; }
+	table.ab-tbl td.ab-dim { color: var(--text-muted, #8b92a5); }
+	/* watashi v12.2.130ar: a heading asked for the start side and the value
+	   under it asked for nothing, and the two did not land on the same side,
+	   so every heading hung over the next column along. One physical side
+	   for both, and plaintext so a persian sentence keeps its direction and
+	   its full stop. */
+	table.ab-tbl th, table.ab-tbl td { unicode-bidi: plaintext; } table.ab-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) th, table.ab-tbl:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) td { text-align: left; } table.ab-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) th, table.ab-tbl:where(:root[dir="rtl"], :root[dir="rtl"] *) td { text-align: right; }
+	.ab-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-block-end: 14px; }
+	.ab-chip { font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; color: var(--text-muted, #8b92a5); border: 1px solid var(--border-color, #2d3748); }
+	.ab-scroll { overflow-x: auto; }
+	.ab-none { display: none; padding: 26px 20px; text-align: center; font-size: 0.85rem; color: var(--text-muted, #8b92a5); }
+	.ab-hide { display: none !important; }
+	@media (max-width: 640px) {
+		.ab-fact-v code, .ab-fact-v code#ab-base { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.6; }
+		.ab-pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 52px; }
+		.ab-path { white-space: normal; overflow-wrap: anywhere; }
+		.ab-tt { max-width: 100%; }
+	}
+</style>
+
+<div class="ab-wrap">
+
+	<div class="ab-warn">
+		<i class="fa-solid fa-triangle-exclamation"></i>
+		<p>کلید API تو همان رمزی است که با آن وارد پنل می‌شوی. هر کسی آن را داشته باشد هر کاری که تو می‌توانی می‌کند. هرگز در صفحه‌ای که مشتری باز می‌کند نگذارش و هرگز در یک مخزن کد ثبتش نکن.</p>
+	</div>
+
+	<div class="ab-card">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-plug"></i>مشخصات خودت</h3>
+			<small>برای همین پنل و همین اکانت از قبل پر شده.</small>
+		</div>
+		<div class="ab-card-b">
+			<div class="ab-hero">
+				<div class="ab-fact">
+					<div class="ab-fact-l"><i class="fa-solid fa-link"></i>آدرس پایه</div>
+					<div class="ab-fact-v">
+						<code class="ab-mono" id="ab-base">https://YOUR-PANEL-HOST/proxy-path/</code>
+						<button type="button" class="ab-ico" data-copy="ab-base" title="کپی"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+				<div class="ab-fact">
+					<div class="ab-fact-l"><i class="fa-solid fa-key"></i>کلید API تو · <span id="ab-mode">مالک</span></div>
+					<div class="ab-fact-v">
+						<code class="ab-mono" id="ab-key" data-real="">••••••••-••••-••••-••••-••••••••••••</code>
+						<button type="button" class="ab-ico" id="ab-eye" title="نمایش کلید"><i class="fa-solid fa-eye"></i></button>
+						<button type="button" class="ab-ico" data-copy="ab-key" title="کپی"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+				<div class="ab-fact">
+					<div class="ab-fact-l"><i class="fa-solid fa-user"></i>آدرس یک مشتری</div>
+					<div class="ab-fact-v">
+						<code class="ab-mono" id="ab-ubase">https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/</code>
+						<button type="button" class="ab-ico" data-copy="ab-ubase" title="کپی"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="ab-card">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-lock"></i>درخواست چطور امضا می‌شود</h3>
+		</div>
+		<div class="ab-card-b">
+			<p class="ab-note" style="margin:0 0 14px;font-size:0.82rem;line-height:1.95;color:var(--text-muted,#8b92a5)">دو راه هست و پنل هر دو را قبول می‌کند. هدر همه‌جا کار می‌کند. گذاشتن uuid داخل آدرس فقط برای درخواست‌های مشتری و لینک‌های اشتراک کار می‌کند، و همان چیزی است که برنامهٔ کلاینت استفاده می‌کند.</p>
+			<div class="ab-pre-wrap" style="margin-block-end:14px">
+				<pre class="ab-pre" id="ab-auth1">Watashi-API-Key: {YOUR-API-KEY}</pre>
+				<button type="button" class="ab-ico" data-copy="ab-auth1" title="کپی"><i class="fa-solid fa-copy"></i></button>
+			</div>
+			<div class="ab-pre-wrap">
+				<pre class="ab-pre" id="ab-auth2">https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/api/v2/user/me/</pre>
+				<button type="button" class="ab-ico" data-copy="ab-auth2" title="کپی"><i class="fa-solid fa-copy"></i></button>
+			</div>
+		</div>
+	</div>
+
+	<div class="ab-card">
+		<div class="ab-card-b">
+			<div class="ab-tools">
+				<label class="ab-search">
+					<i class="fa-solid fa-magnifying-glass"></i>
+					<input type="search" id="ab-q" autocomplete="off" placeholder="جستجوی آدرس" />
+				</label>
+				<label class="ab-mine"><input type="checkbox" id="ab-only" /> فقط آن‌هایی که کلید من اجازه دارد <b id="ab-mine-n">(34/69)</b></label>
+			</div>
+			<div class="ab-pills" id="ab-pills">
+				<button type="button" class="ab-pill on" data-group="">همه <span>69</span></button>
+				
+				<button type="button" class="ab-pill" data-group="panel"><i class="fa-solid fa-server"></i>پنل <span>2</span></button>
+				
+				<button type="button" class="ab-pill" data-group="admin"><i class="fa-solid fa-user-shield"></i>API ادمین <span>16</span></button>
+				
+				<button type="button" class="ab-pill" data-group="user"><i class="fa-solid fa-user"></i>API مشتری <span>6</span></button>
+				
+				<button type="button" class="ab-pill" data-group="sub"><i class="fa-solid fa-link"></i>لینک‌های اشتراک <span>20</span></button>
+				
+				<button type="button" class="ab-pill" data-group="parent"><i class="fa-solid fa-sitemap"></i>API والد <span>4</span></button>
+				
+				<button type="button" class="ab-pill" data-group="child"><i class="fa-solid fa-network-wired"></i>API فرزند <span>7</span></button>
+				
+				<button type="button" class="ab-pill" data-group="v1"><i class="fa-solid fa-box-archive"></i>API قدیمی (v1) <span>8</span></button>
+				
+				<button type="button" class="ab-pill" data-group="pages"><i class="fa-solid fa-window-maximize"></i>صفحه‌های پشت پنل <span>4</span></button>
+				
+				<button type="button" class="ab-pill" data-group="openapi"><i class="fa-solid fa-file-code"></i>فایل مشخصات <span>2</span></button>
+				
+			</div>
+		</div>
+	</div>
+
+	
+	<div class="ab-card ab-group" data-group="panel">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-server"></i>پنل</h3>
+			<small>پنل بالا هست و کدام نسخه است.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="panel" data-key="panel-info" data-mine="1"
+				data-find="get api/v2/panel/info/ نسخهٔ پنل">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/panel/info/</span>
+					<span class="ab-tt">نسخهٔ پنل</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">نسخه‌ای که این پنل اجرا می‌کند. ارزان‌ترین درخواست برای اینکه ثابت کنی کلید کار می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						<span class="ab-chip"><i class="fa-solid fa-arrow-right-long"></i> {"version": "..."}</span>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-panel-info">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/panel/info/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-panel-info" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="panel" data-key="panel-ping" data-mine="1"
+				data-find="get api/v2/panel/ping/ ping">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/panel/ping/</span>
+					<span class="ab-tt">Ping</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">جواب pong می‌دهد. به POST و PUT و PATCH و DELETE هم جواب می‌دهد، پس هر روشی برای چک سلامت کافی است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						<span class="ab-chip"><i class="fa-solid fa-arrow-right-long"></i> {"msg": "PONG"}</span>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-panel-ping">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/panel/ping/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-panel-ping" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="admin">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-user-shield"></i>API ادمین</h3>
+			<small>چیزی که یک پنل نمایندگی یا ربات تلگرام لازم دارد: خواندن، ساختن، تغییر و حذف مشتری.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="admin" data-key="admin-me" data-mine="1"
+				data-find="get api/v2/admin/me/ من کی هستم">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/me/</span>
+					<span class="ab-tt">من کی هستم</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">ادمینی که کلید مال اوست: نام، نوع دسترسی، سهمیه و ادمین بالادست.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admin-me">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/me/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admin-me" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admin-status" data-mine="1"
+				data-find="get api/v2/admin/server_status/ وضعیت سرور">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/server_status/</span>
+					<span class="ab-tt">وضعیت سرور</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">پردازنده، حافظه، دیسک، پنج پروسهٔ سنگین، تأخیر شبکه، و تاریخچهٔ مصرف روزانهٔ این ادمین.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">admin_id</td><td class="ab-dim">query</td><td class="ab-dim">تاریخچهٔ چه کسی خوانده شود. پیش‌فرض خودت.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admin-status">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/server_status/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admin-status" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="users-list" data-mine="1"
+				data-find="get api/v2/admin/user/ فهرست مشتری‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/user/</span>
+					<span class="ab-tt">فهرست مشتری‌ها</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">هر مشتری که این ادمین اجازهٔ دیدنش را دارد. نماینده فقط مشتری‌های خودش را می‌بیند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-users-list">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-users-list" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="users-add" data-mine="1"
+				data-find="post api/v2/admin/user/ ساختن مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/admin/user/</span>
+					<span class="ab-tt">ساختن مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یک مشتری می‌سازد. اگر uuid را نفرستی خود پنل می‌سازد. فقط name اجباری است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						<span class="ab-chip"><i class="fa-solid fa-arrow-right-long"></i> {"uuid": "...", "name": "..."}</span>
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">usage_limit_GB</span><span class="ab-chip ab-mono">package_days</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">comment</span><span class="ab-chip ab-mono">telegram_id</span><span class="ab-chip ab-mono">lang</span><span class="ab-chip ab-mono">enable</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-users-add">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "...", "usage_limit_GB": "...", "package_days": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-users-add" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="user-one" data-mine="1"
+				data-find="get api/v2/admin/user/{uuid}/ یک مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/user/{uuid}/</span>
+					<span class="ab-tt">یک مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همه‌چیز دربارهٔ یک مشتری: مصرف، روزهای باقی‌مانده، کلیدها، و آخرین باری که آنلاین بوده.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-one">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-one" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="user-patch" data-mine="1"
+				data-find="patch api/v2/admin/user/{uuid}/ تغییر مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PATCH</span>
+					<span class="ab-path ab-mono">api/v2/admin/user/{uuid}/</span>
+					<span class="ab-tt">تغییر مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فقط همان فیلدهایی را بفرست که می‌خواهی عوض شوند. فرستادن start_date برابر null بسته را از نو شروع می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">usage_limit_GB</span><span class="ab-chip ab-mono">package_days</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">comment</span><span class="ab-chip ab-mono">current_usage_GB</span><span class="ab-chip ab-mono">start_date</span><span class="ab-chip ab-mono">telegram_id</span><span class="ab-chip ab-mono">lang</span><span class="ab-chip ab-mono">enable</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-patch">curl -X PATCH \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "...", "usage_limit_GB": "...", "package_days": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-patch" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="user-del" data-mine="1"
+				data-find="delete api/v2/admin/user/{uuid}/ حذف مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb red">DELETE</span>
+					<span class="ab-path ab-mono">api/v2/admin/user/{uuid}/</span>
+					<span class="ab-tt">حذف مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">مشتری و همهٔ کانفیگ‌هایش را پاک می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-del">curl -X DELETE \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-del" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admins-list" data-mine="1"
+				data-find="get api/v2/admin/admin_user/ فهرست ادمین‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/admin_user/</span>
+					<span class="ab-tt">فهرست ادمین‌ها</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">ادمین‌های زیرمجموعهٔ این ادمین. نماینده اجازهٔ این درخواست را ندارد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admins-list">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/admin_user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admins-list" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admins-add" data-mine="1"
+				data-find="post api/v2/admin/admin_user/ ساختن ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/admin/admin_user/</span>
+					<span class="ab-tt">ساختن ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یک نماینده می‌سازد. مقدار mode یکی از super_admin یا admin یا agent است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">can_add_admin</span><span class="ab-chip ab-mono">lang</span><span class="ab-chip ab-mono">comment</span><span class="ab-chip ab-mono">telegram_id</span><span class="ab-chip ab-mono">max_users</span><span class="ab-chip ab-mono">max_active_users</span><span class="ab-chip ab-mono">data_limit</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admins-add">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/admin_user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "...", "mode": "...", "can_add_admin": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admins-add" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admin-one" data-mine="1"
+				data-find="get api/v2/admin/admin_user/{uuid}/ یک ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/admin_user/{uuid}/</span>
+					<span class="ab-tt">یک ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همه‌چیز دربارهٔ یک ادمین.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admin-one">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/admin_user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admin-one" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admin-patch" data-mine="1"
+				data-find="patch api/v2/admin/admin_user/{uuid}/ تغییر ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PATCH</span>
+					<span class="ab-path ab-mono">api/v2/admin/admin_user/{uuid}/</span>
+					<span class="ab-tt">تغییر ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فقط همان فیلدهایی را بفرست که می‌خواهی عوض شوند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">can_add_admin</span><span class="ab-chip ab-mono">max_users</span><span class="ab-chip ab-mono">data_limit</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admin-patch">curl -X PATCH \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/admin_user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "...", "mode": "...", "can_add_admin": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admin-patch" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="admin-del" data-mine="1"
+				data-find="delete api/v2/admin/admin_user/{uuid}/ حذف ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb red">DELETE</span>
+					<span class="ab-path ab-mono">api/v2/admin/admin_user/{uuid}/</span>
+					<span class="ab-tt">حذف ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">ادمین را پاک می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-admin-del">curl -X DELETE \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/admin_user/{uuid}/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-admin-del" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="log-get" data-mine="1"
+				data-find="get api/v2/admin/log/ خواندن فایل لاگ">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/log/</span>
+					<span class="ab-tt">خواندن فایل لاگ</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یکی از فایل‌های پوشهٔ لاگ سیستم، به شکل html.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">file</td><td class="ab-dim">query</td><td class="ab-dim">نام فایل. اجباری است.</td></tr>
+							
+							<tr><td class="ab-mono">domain</td><td class="ab-dim">query</td><td class="ab-dim">فقط خط‌های مربوط به یک دامنه.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-log-get">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/log/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-log-get" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="log-post" data-mine="1"
+				data-find="post api/v2/admin/log/ خواندن یک فایل لاگ (بدنهٔ فرم)">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/admin/log/</span>
+					<span class="ab-tt">خواندن یک فایل لاگ (بدنهٔ فرم)</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همان فایلِ ردیف بالا، این بار از بدنهٔ فرم و نه از رشتهٔ پرس‌وجو. هر دو روش همان html را برمی‌گردانند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">file</span><span class="ab-chip ab-mono">domain</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-log-post">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/log/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"file": "...", "domain": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-log-post" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="usage-update" data-mine="1"
+				data-find="get api/v2/admin/update_user_usage/ به‌روزرسانی مصرف">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/update_user_usage/</span>
+					<span class="ab-tt">به‌روزرسانی مصرف</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">مصرف را همین حالا از هسته‌ها می‌خواند، به‌جای اینکه منتظر تایمر بماند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-usage-update">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/update_user_usage/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-usage-update" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="admin" data-key="all-configs" data-mine="1"
+				data-find="get api/v2/admin/all-configs/ همهٔ تنظیمات پنل">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/admin/all-configs/</span>
+					<span class="ab-tt">همهٔ تنظیمات پنل</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کل پیکربندی، همان‌طور که نصب‌کننده می‌بیند. حجیم است و کلیدهای محرمانه دارد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-all-configs">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/admin/all-configs/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-all-configs" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="user">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-user"></i>API مشتری</h3>
+			<small>با کلید مشتری صدا زده می‌شود، نه کلید ادمین. این همان چیزی است که یک برنامه یا ربات دربارهٔ اکانت خود مشتری نشان می‌دهد.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="user" data-key="me" data-mine="0"
+				data-find="get api/v2/user/me/ اکانت">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/me/</span>
+					<span class="ab-tt">اکانت</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">نام، مقدار مصرف‌شده، مقدار باقی‌مانده، روزهای مانده، برند و لینک ربات تلگرام.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-me">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/me/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-me" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="user" data-key="me-patch" data-mine="0"
+				data-find="patch api/v2/user/me/ تغییر اکانت">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PATCH</span>
+					<span class="ab-path ab-mono">api/v2/user/me/</span>
+					<span class="ab-tt">تغییر اکانت</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">تنها دو چیزی که یک مشتری دربارهٔ خودش می‌تواند عوض کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">language</span><span class="ab-chip ab-mono">telegram_id</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-me-patch">curl -X PATCH \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/me/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"language": "...", "telegram_id": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-me-patch" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="user" data-key="user-configs" data-mine="0"
+				data-find="get api/v2/user/all-configs/ همهٔ کانفیگ‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/all-configs/</span>
+					<span class="ab-tt">همهٔ کانفیگ‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">برای هر کانفیگ یک ردیف: نام، دامنه، پروتکل، ترنسپورت، امنیت و خود لینک.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-configs">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/all-configs/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-configs" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="user" data-key="user-mtproxies" data-mine="0"
+				data-find="get api/v2/user/mtproxies/ پروکسی‌های تلگرام">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/mtproxies/</span>
+					<span class="ab-tt">پروکسی‌های تلگرام</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">لینک‌های mtproto این اکانت. اگر پروکسی تلگرام خاموش باشد ۴۰۴ می‌دهد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-mtproxies">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/mtproxies/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-mtproxies" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="user" data-key="user-short" data-mine="0"
+				data-find="get api/v2/user/short/ لینک کوتاه">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/short/</span>
+					<span class="ab-tt">لینک کوتاه</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یک آدرس کوتاه برای صفحهٔ مشتری، و اینکه چند ثانیه زنده می‌ماند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-short">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/short/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-short" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="user" data-key="user-apps" data-mine="0"
+				data-find="get api/v2/user/apps/ برنامه‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/apps/</span>
+					<span class="ab-tt">برنامه‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همهٔ برنامه‌های یک سیستم‌عامل، با لینک دانلود و دیپ‌لینکی که اشتراک را وارد برنامه می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">platform</td><td class="ab-dim">query</td><td class="ab-dim">all, android, ios, windows, linux, mac or auto.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-user-apps">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/user/apps/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-user-apps" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="sub">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-link"></i>لینک‌های اشتراک</h3>
+			<small>نه کلید می‌خواهد نه هدر: uuid مشتری خودش بخشی از آدرس است. این همان چیزی است که به برنامهٔ کلاینت داده می‌شود.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-auto" data-mine="0"
+				data-find="get auto/ auto">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">auto/</span>
+					<span class="ab-tt">Auto</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">برنامه‌ی درخواست‌کننده را می‌خواند و در همان قالب جواب می‌دهد. مرورگر صفحه‌ی مشتری را می‌گیرد و برنامه، کانفیگ خودش را. همان یک لینکی که باید دست بدهید.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-auto">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/auto/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-auto" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-page" data-mine="0"
+				data-find="get new/ صفحه‌ی مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">new/</span>
+					<span class="ab-tt">صفحه‌ی مشتری</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">صفحه‌ای که مشتری در مرورگر باز می‌کند تا برنامه‌اش را انتخاب و لینک‌هایش را کپی کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-page">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/new/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-page" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-all" data-mine="0"
+				data-find="get all.txt فهرست ساده">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">all.txt</span>
+					<span class="ab-tt">فهرست ساده</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همهٔ کانفیگ‌ها به شکل متن، هر کدام در یک خط.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">mode</td><td class="ab-dim">query</td><td class="ab-dim">مقدار new یا old.</td></tr>
+							
+							<tr><td class="ab-mono">name</td><td class="ab-dim">query</td><td class="ab-dim">نامی که برنامه نمایش می‌دهد.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-all">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/all.txt'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-all" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-plain" data-mine="0"
+				data-find="get sub/ لینک‌های متنی">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">sub/</span>
+					<span class="ab-tt">لینک‌های متنی</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همان لینک‌ها بدون base64، هر خط یکی.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-plain">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/sub/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-plain" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-b64" data-mine="0"
+				data-find="get sub64/ فهرست base64">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">sub64/</span>
+					<span class="ab-tt">فهرست Base64</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همان فهرست، با کدگذاری base64، برای برنامه‌های قدیمی‌تر v2ray.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-b64">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/sub64/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-b64" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-xray" data-mine="0"
+				data-find="get xray/ xray json">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">xray/</span>
+					<span class="ab-tt">Xray JSON</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کل پروفایل در قالب جیسونی که یک کلاینت Xray وارد می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-xray">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/xray/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-xray" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-clash" data-mine="0"
+				data-find="get clash/meta/all.yml clash و meta">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">clash/meta/all.yml</span>
+					<span class="ab-tt">Clash و Meta</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یک پروفایل yaml. برای Clash معمولی از clash/all.yml و برای Mihomo از مسیر meta استفاده کن.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-clash">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/clash/meta/all.yml'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-clash" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-clash-proxies" data-mine="0"
+				data-find="get clash/proxies.yml فقط پروکسی‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">clash/proxies.yml</span>
+					<span class="ab-tt">فقط پروکسی‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فقط بخش proxies پروفایل، برای کسی که پروفایل خودش را دارد. برای میهومو clash/meta/proxies.yml.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-clash-proxies">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/clash/proxies.yml'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-clash-proxies" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-clash-plain" data-mine="0"
+				data-find="get clash/all.yml clash (ساده)">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">clash/all.yml</span>
+					<span class="ab-tt">Clash (ساده)</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">پروفایل yaml برای Clash ساده. clash/{type}.yml همان نام‌های نوع را می‌گیرد و clash/meta/{type}.yml نسخهٔ Mihomo را می‌دهد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-clash-plain">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/clash/all.yml'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-clash-plain" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-clashmeta" data-mine="0"
+				data-find="get clashmeta/ mihomo با آدرس خودش">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">clashmeta/</span>
+					<span class="ab-tt">Mihomo با آدرس خودش</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همان yaml‌ی که clash/meta/all.yml می‌دهد، برای کلاینت‌هایی که مستقیم لینک mihomo می‌خواهند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-clashmeta">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/clashmeta/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-clashmeta" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-singbox" data-mine="0"
+				data-find="get full-singbox.json sing-box">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">full-singbox.json</span>
+					<span class="ab-tt">Sing-Box</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کل پروفایل به صورت sing-box json. نام کوتاه‌تر همین فایل singbox/ است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-singbox">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/full-singbox.json'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-singbox" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-singbox-ssh" data-mine="0"
+				data-find="get singbox-ssh/ sing-box با ssh">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">singbox-ssh/</span>
+					<span class="ab-tt">Sing-Box با ssh</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همان sing-box json به‌علاوه‌ی تونل‌های ssh این حساب. اگر سرور ssh خاموش باشد، پیام غیرفعال بودن می‌گیرد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-singbox-ssh">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/singbox-ssh/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-singbox-ssh" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-ua" data-mine="0"
+				data-find="get ua بازگرداندن user agent">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">ua</span>
+					<span class="ab-tt">بازگرداندن User Agent</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">اشکال‌زدایی: همان User Agent را که پنل دیده جواب می‌دهد. برای تست آدرس اشتراک به‌کار می‌آید.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-ua">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/ua'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-ua" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-wg" data-mine="0"
+				data-find="get wireguard فایل wireguard">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">wireguard</span>
+					<span class="ab-tt">فایل WireGuard</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">تونل به شکل فایل conf. هیچ برنامهٔ v2ray نمی‌تواند آن را بخواند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-wg">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/wireguard'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-wg" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-awg" data-mine="0"
+				data-find="get amnezia فایل amneziawg">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">amnezia</span>
+					<span class="ab-tt">فایل AmneziaWG</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">تونل AmneziaWG به شکل فایل conf.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-awg">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/amnezia'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-awg" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-mieru" data-mine="0"
+				data-find="get mieru فایل mieru">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">mieru</span>
+					<span class="ab-tt">فایل Mieru</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کل اکانت به شکل همان json که برنامهٔ Mieru می‌خواند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-mieru">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/mieru'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-mieru" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-configs" data-mine="0"
+				data-find="get configs صفحهٔ کانفیگ‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">configs</span>
+					<span class="ab-tt">صفحهٔ کانفیگ‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">صفحه‌ای که مشتری باز می‌کند تا کانفیگ‌ها را یکی‌یکی بردارد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-configs">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/configs'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-configs" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-tunnels" data-mine="0"
+				data-find="get tunnels/ کانفیگ تانل‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">tunnels/</span>
+					<span class="ab-tt">کانفیگ تانل‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">تانل‌های wireguard، amnezia و mieru حساب در یک پاسخ، برای صفحه‌ای که آن‌ها را نصب می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-tunnels">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/tunnels/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-tunnels" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-offline" data-mine="0"
+				data-find="get offline.html صفحهٔ آفلاین">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">offline.html</span>
+					<span class="ab-tt">صفحهٔ آفلاین</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">صفحه‌ای که به کاربر نشان داده می‌شود وقتی پنل به هسته یا شبکه دسترسی ندارد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-offline">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/offline.html'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-offline" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="sub" data-key="sub-uuid-api" data-mine="0"
+				data-find="get api/v2/user/me/ api کاربر با uuid در آدرس">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v2/user/me/</span>
+					<span class="ab-tt">API کاربر با uuid در آدرس</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> مشتری</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">API کاربر با uuid او هم پاسخ می‌دهد، به‌جای هدر Watashi-API-Key. همان ردیف‌های گروه «API کاربر»، بدون هدر.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مشتری</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-sub-uuid-api">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/api/v2/user/me/'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-sub-uuid-api" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="parent">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-sitemap"></i>API والد</h3>
+			<small>نیمه‌ی حالت ماتریس که پنل والد پاسخ می‌دهد. سطرهای «کلید پنل» با کلید فرزند فراخوانی می‌شوند؛ والد این کلید را پس از ثبت فرزند می‌شناسد.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="parent" data-key="parent-status" data-mine="0"
+				data-find="post api/v2/parent/status/ آیا این فرزند وجود دارد">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/parent/status/</span>
+					<span class="ab-tt">آیا این فرزند وجود دارد</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فرزند پیش از ثبت، با شناسه‌ی یکتایش می‌پرسد؛ جواب این است که والد چنین فرزندی را از قبل دارد یا نه.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						<span class="ab-chip"><i class="fa-solid fa-arrow-right-long"></i> {"existance": true}</span>
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">child_unique_id</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-parent-status">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/parent/status/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"child_unique_id": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-parent-status" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="parent" data-key="parent-register" data-mine="1"
+				data-find="put api/v2/parent/register/ ثبت فرزند">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PUT</span>
+					<span class="ab-path ab-mono">api/v2/parent/register/</span>
+					<span class="ab-tt">ثبت فرزند</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فرزند همه‌ی پنلش را می‌سپارد: مدیران، مشتریان، دامنه‌ها، کانفیگ‌ها و پروکسی‌ها. والد هم مشتریان و مدیران خودش را جواب می‌دهد تا هر دو طرف برابر شروع کنند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						<span class="ab-chip"><i class="fa-solid fa-arrow-right-long"></i> {"parent_unique_id": "...", "users": [], "admin_users": []}</span>
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">unique_id</span><span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">panel_data</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-parent-register">curl -X PUT \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/parent/register/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"unique_id": "...", "name": "...", "mode": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-parent-register" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="parent" data-key="parent-sync" data-mine="0"
+				data-find="put api/v2/parent/sync/ همگام‌سازی فرزند">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PUT</span>
+					<span class="ab-path ab-mono">api/v2/parent/sync/</span>
+					<span class="ab-tt">همگام‌سازی فرزند</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فرزند دامنه‌ها، کانفیگ‌ها و پروکسی‌هایش را می‌فرستد؛ والد با فهرست کامل مشتریان و مدیران جواب می‌دهد. دست‌کم یکی از سه فهرست لازم است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">domains</span><span class="ab-chip ab-mono">proxies</span><span class="ab-chip ab-mono">hconfigs</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-parent-sync">curl -X PUT \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/parent/sync/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"domains": "...", "proxies": "...", "hconfigs": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-parent-sync" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="parent" data-key="parent-usage" data-mine="0"
+				data-find="put api/v2/parent/usage/ ارسال مصرف">
+				<div class="ab-row-h">
+					<span class="ab-verb orange">PUT</span>
+					<span class="ab-path ab-mono">api/v2/parent/usage/</span>
+					<span class="ab-tt">ارسال مصرف</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فرزند گزارش می‌دهد هر مشتری چقدر مصرف کرده؛ والد فقط افزایش را اضافه می‌کند و مصرفی را که الان دارد جواب می‌دهد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">usages</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-parent-usage">curl -X PUT \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/parent/usage/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"usages": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-parent-usage" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="child">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-network-wired"></i>API فرزند</h3>
+			<small>نیمه‌ی حالت ماتریس که پنل فرزند پاسخ می‌دهد. سطرهای «کلید پنل» با کلید والد فراخوانی می‌شوند؛ فرزند این کلید را پس از ثبت نزد والد در اختیار دارد.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="child" data-key="child-register" data-mine="1"
+				data-find="post api/v2/child/register-parent/ ثبت نزد والد">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/register-parent/</span>
+					<span class="ab-tt">ثبت نزد والد</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">این پنل را فرزندِ یک والد می‌کند. parent_panel نشانی والد و apikey کلید یک مالک آن‌جاست. پنل باید مستقل یا از قبل فرزند باشد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">parent_panel</span><span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">apikey</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-register">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/register-parent/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"parent_panel": "...", "name": "...", "apikey": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-register" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-sync" data-mine="0"
+				data-find="post api/v2/child/sync-parent/ همگام‌سازی فوری">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/sync-parent/</span>
+					<span class="ab-tt">همگام‌سازی فوری</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همه‌ی داده‌های والد را می‌کشد و داده‌ی محلی را با آن بازنویسی می‌کند. والد می‌تواند صدا بزند و مالک این پنل هم.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-sync">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/sync-parent/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-sync" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-status" data-mine="0"
+				data-find="post api/v2/child/status/ وضعیت">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/status/</span>
+					<span class="ab-tt">وضعیت</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">فرمان status را روی این پنل اجرا و ok جواب می‌دهد. والد برای باخبر شدن از زنده بودن فرزند صدایش می‌زند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-status">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/status/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-status" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-restart" data-mine="0"
+				data-find="post api/v2/child/restart/ راه‌اندازی دوبارهٔ سرویس‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/restart/</span>
+					<span class="ab-tt">راه‌اندازی دوبارهٔ سرویس‌ها</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">سرویس‌های این پنل را از نو راه می‌اندازد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-restart">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/restart/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-restart" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-apply" data-mine="0"
+				data-find="post api/v2/child/apply-config/ اعمال کانفیگ">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/apply-config/</span>
+					<span class="ab-tt">اعمال کانفیگ</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کانفیگ در حال اجرا را از دیتابیس بازسازی می‌کند، بدون نصب کامل.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-apply">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/apply-config/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-apply" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-install" data-mine="0"
+				data-find="post api/v2/child/install/ نصب">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/install/</span>
+					<span class="ab-tt">نصب</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">نصب‌کننده را دوباره اجرا می‌کند. با full، همه‌چیز را از ابتدا نصب می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">full</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-install">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/install/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"full": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-install" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="child" data-key="child-usage" data-mine="0"
+				data-find="post api/v2/child/update-usage/ به‌روزرسانی مصرف">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v2/child/update-usage/</span>
+					<span class="ab-tt">به‌روزرسانی مصرف</span>
+					<span class="ab-lock"><i class="fa-solid fa-lock"></i> کلید پنل</span>
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">مصرف را همین حالا از هسته‌های این پنل می‌خواند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> کلید پنل</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-child-usage">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v2/child/update-usage/' \
+  -H 'Watashi-API-Key: {THE-OTHER-PANEL-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-child-usage" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="v1">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-box-archive"></i>API قدیمی (v1)</h3>
+			<small>فقط نگه داشته شده تا ربات‌های قدیمی از کار نیفتند. مخصوص مالک است و جواب‌ها ساختار ساده دارند. کد جدید را با v2 بنویس.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-users" data-mine="1"
+				data-find="get api/v1/user/ مشتری‌ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v1/user/</span>
+					<span class="ab-tt">مشتری‌ها</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همهٔ مشتری‌ها، یا فقط یکی از آن‌ها وقتی uuid داده شود.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">uuid</td><td class="ab-dim">query</td><td class="ab-dim">یک مشتری به‌جای همه.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-users">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-users" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-user-add" data-mine="1"
+				data-find="post api/v1/user/ ساختن یا تغییر مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v1/user/</span>
+					<span class="ab-tt">ساختن یا تغییر مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">یک درخواست برای هر دو کار. uuid اجباری است، پس خودت آن را تعیین می‌کنی.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">uuid</span><span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">usage_limit_GB</span><span class="ab-chip ab-mono">package_days</span><span class="ab-chip ab-mono">mode</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-user-add">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"uuid": "...", "name": "...", "usage_limit_GB": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-user-add" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-user-del" data-mine="1"
+				data-find="delete api/v1/user/ حذف مشتری">
+				<div class="ab-row-h">
+					<span class="ab-verb red">DELETE</span>
+					<span class="ab-path ab-mono">api/v1/user/</span>
+					<span class="ab-tt">حذف مشتری</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">مقدار uuid در کوئری‌استرینگ می‌آید.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">uuid</td><td class="ab-dim">query</td><td class="ab-dim">اجباری است.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-user-del">curl -X DELETE \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/user/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-user-del" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-admins" data-mine="1"
+				data-find="get api/v1/admin/ ادمین ها">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/v1/admin/</span>
+					<span class="ab-tt">ادمین ها</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همهٔ ادمین‌ها، یا فقط یکی از آن‌ها وقتی uuid داده شود.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">uuid</td><td class="ab-dim">query</td><td class="ab-dim">یک ادمین به‌جای همه.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-admins">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/admin/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-admins" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-admin-add" data-mine="1"
+				data-find="post api/v1/admin/ افزودن یا تغییر ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v1/admin/</span>
+					<span class="ab-tt">افزودن یا تغییر ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">هر دو با یک فراخوانی. uuid الزامی است، پس خود فراخواننده آن را تعیین می‌کند. mode یکی از super_admin، admin یا agent است.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">uuid</span><span class="ab-chip ab-mono">name</span><span class="ab-chip ab-mono">mode</span><span class="ab-chip ab-mono">can_add_admin</span><span class="ab-chip ab-mono">max_users</span><span class="ab-chip ab-mono">data_limit</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-admin-add">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/admin/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"uuid": "...", "name": "...", "mode": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-admin-add" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-admin-del" data-mine="1"
+				data-find="delete api/v1/admin/ حذف ادمین">
+				<div class="ab-row-h">
+					<span class="ab-verb red">DELETE</span>
+					<span class="ab-path ab-mono">api/v1/admin/</span>
+					<span class="ab-tt">حذف ادمین</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">مقدار uuid در کوئری‌استرینگ می‌آید.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					<div class="ab-scroll">
+						<table class="ab-tbl">
+							<thead>
+								<tr><th>پارامتر</th><th>کجا</th><th>کارش چیست</th></tr>
+							</thead>
+							<tbody>
+							
+							<tr><td class="ab-mono">uuid</td><td class="ab-dim">query</td><td class="ab-dim">اجباری است.</td></tr>
+							
+							</tbody>
+						</table>
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-admin-del">curl -X DELETE \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/admin/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-admin-del" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-msg" data-mine="1"
+				data-find="post api/v1/send_msg/ فرستادن پیام تلگرام">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v1/send_msg/</span>
+					<span class="ab-tt">فرستادن پیام تلگرام</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">پیامی از طریق ربات پنل می‌فرستد و بعد متن مصرف همان کاربر را. id می‌تواند نام، uuid یا شناسهٔ تلگرام باشد.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">id</span><span class="ab-chip ab-mono">text</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-msg">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/api/v1/send_msg/' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}' \
+  -H 'Content-Type: application/json' \
+  -d '{"id": "...", "text": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-msg" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="v1" data-key="v1-tgbot" data-mine="1"
+				data-find="post api/v1/tgbot/ وب‌هوک تلگرام">
+				<div class="ab-row-h">
+					<span class="ab-verb blue">POST</span>
+					<span class="ab-path ab-mono">api/v1/tgbot/</span>
+					<span class="ab-tt">وب‌هوک تلگرام</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">وقتی ربات این پنل روی وب‌هوک کار می‌کند و نه polling، تلگرام هر به‌روزرسانی را این‌جا می‌فرستد. فقط زیر uuid مالک در آدرس در دسترس است؛ توکن را خود پنل بررسی می‌کند.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span>
+						
+					</div>
+					
+					
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-code"></i> فیلدهای بدنه</span>
+						<span class="ab-chip ab-mono">update_id</span><span class="ab-chip ab-mono">message</span>
+					</div>
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-v1-tgbot">curl -X POST \
+  'https://YOUR-PANEL-HOST/proxy-path/{USER-UUID}/api/v1/tgbot/' \
+  -H 'Content-Type: application/json' \
+  -d '{"update_id": "...", "message": "..."}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-v1-tgbot" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="pages">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-window-maximize"></i>صفحه‌های پشت پنل</h3>
+			<small>json‌ی که صفحه‌های خود پنل می‌خوانند. قرارداد عمومی نیست: با هر نسخه می‌تواند تغییر کند، پس برای گروه‌های بالا کد بنویسید.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="pages" data-key="page-devices" data-mine="1"
+				data-find="get monitoring-admin/api/devices دستگاه‌های دیده‌شده">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">monitoring-admin/api/devices</span>
+					<span class="ab-tt">دستگاه‌های دیده‌شده</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">دستگاه‌ها و مرورگرهایی که کاربران با آن‌ها آمده‌اند، برای صفحهٔ مانیتورینگ.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-page-devices">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/monitoring-admin/api/devices' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-page-devices" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="pages" data-key="page-online" data-mine="1"
+				data-find="get monitoring-admin/api/online-status چه کسی آنلاین است">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">monitoring-admin/api/online-status</span>
+					<span class="ab-tt">چه کسی آنلاین است</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">کاربرانی که همین حالا وصل‌اند، و تعدادشان.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-page-online">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/monitoring-admin/api/online-status' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-page-online" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="pages" data-key="page-logs" data-mine="1"
+				data-find="get monitoring-admin/api/user/{uuid}/logs لاگ یک کاربر">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">monitoring-admin/api/user/{uuid}/logs</span>
+					<span class="ab-tt">لاگ یک کاربر</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">این کاربر به چه چیزهایی وصل شده، برای پنل لاگ در صفحهٔ مانیتورینگ.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-page-logs">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/monitoring-admin/api/user/{uuid}/logs' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-page-logs" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="pages" data-key="page-tunnels" data-mine="1"
+				data-find="get tunnel/api/tunnels وضعیت تانل">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">tunnel/api/tunnels</span>
+					<span class="ab-tt">وضعیت تانل</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">تانل‌های پنل و اینکه هر کدام بالاست یا نه، برای صفحهٔ تانل.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-page-tunnels">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/tunnel/api/tunnels' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-page-tunnels" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+	<div class="ab-card ab-group" data-group="openapi">
+		<div class="ab-card-h">
+			<h3><i class="fa-solid fa-file-code"></i>فایل مشخصات</h3>
+			<small>فهرست ماشین‌خوانی که پنل همیشه کشیده است، به‌همراه صفحهٔ قدیمی که همان را نشان می‌دهد.</small>
+		</div>
+		<div>
+			
+			<div class="ab-row" data-group="openapi" data-key="openapi-json" data-mine="1"
+				data-find="get api/openapi.json فایل openapi">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/openapi.json</span>
+					<span class="ab-tt">فایل OpenAPI</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">همهٔ آدرس‌های rest با فیلدهایشان، به‌صورت json. ابزار ساخت کلاینت یا Postman می‌تواند بخواندش.</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-openapi-json">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/openapi.json' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-openapi-json" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+			<div class="ab-row" data-group="openapi" data-key="openapi-docs" data-mine="1"
+				data-find="get api/docs صفحهٔ خام openapi">
+				<div class="ab-row-h">
+					<span class="ab-verb green">GET</span>
+					<span class="ab-path ab-mono">api/docs</span>
+					<span class="ab-tt">صفحهٔ خام OpenAPI</span>
+					
+					<i class="fa-solid fa-chevron-right ab-chev"></i>
+				</div>
+				<div class="ab-row-b">
+					<p class="ab-note">صفحهٔ قدیمی در مرورگر: همان فایل، با فرم «امتحان کن».</p>
+					<div class="ab-chips">
+						<span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مالک</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> مدیر</span><span class="ab-chip"><i class="fa-solid fa-user-shield"></i> نماینده</span>
+						
+					</div>
+					
+					
+					<div class="ab-pre-wrap">
+						<pre class="ab-pre ab-ltr" id="ab-cmd-openapi-docs">curl -X GET \
+  'https://YOUR-PANEL-HOST/proxy-path/api/docs' \
+  -H 'Watashi-API-Key: {YOUR-API-KEY}'</pre>
+						<button type="button" class="ab-ico" data-copy="ab-cmd-openapi-docs" title="کپی دستور"><i class="fa-solid fa-copy"></i></button>
+					</div>
+				</div>
+			</div>
+			
+		</div>
+	</div>
+	
+
+	<div class="ab-card ab-none" id="ab-none">چیزی با جستجوی شما جور در نمی‌آید</div>
+
+	
+	<div class="ab-card">
+		<div class="ab-card-h"><h3><i class="fa-solid fa-table-list"></i>ساختار مشتری</h3></div>
+		<div class="ab-scroll">
+			<table class="ab-tbl" style="margin:0">
+				<thead>
+					<tr><th>فیلد</th><th>نوع</th><th>کارش چیست</th></tr>
+				</thead>
+				<tbody>
+				
+				<tr><td class="ab-mono">uuid</td><td class="ab-dim">uuid</td><td class="ab-dim">کلید مشتری. همین هم کلید API اوست.</td></tr>
+				
+				<tr><td class="ab-mono">name</td><td class="ab-dim">متن</td><td class="ab-dim">موقع ساختن مشتری اجباری است.</td></tr>
+				
+				<tr><td class="ab-mono">usage_limit_GB</td><td class="ab-dim">عدد</td><td class="ab-dim">سهمیه به گیگابایت. صفر یعنی بدون محدودیت.</td></tr>
+				
+				<tr><td class="ab-mono">package_days</td><td class="ab-dim">عدد</td><td class="ab-dim">بسته چند روز اعتبار دارد.</td></tr>
+				
+				<tr><td class="ab-mono">current_usage_GB</td><td class="ab-dim">عدد</td><td class="ab-dim">چقدر تا حالا مصرف شده. برای ریست کردن صفرش کن.</td></tr>
+				
+				<tr><td class="ab-mono">start_date</td><td class="ab-dim">تاریخ</td><td class="ab-dim">به شکل YYYY-MM-DD. مقدار null یعنی بسته از اولین اتصال شروع می‌شود.</td></tr>
+				
+				<tr><td class="ab-mono">last_reset_time</td><td class="ab-dim">تاریخ</td><td class="ab-dim">آخرین باری که مصرف صفر شده.</td></tr>
+				
+				<tr><td class="ab-mono">last_online</td><td class="ab-dim">زمان</td><td class="ab-dim">YYYY-MM-DD HH:MM:SS.</td></tr>
+				
+				<tr><td class="ab-mono">mode</td><td class="ab-dim">متن</td><td class="ab-dim">no_reset, monthly, weekly or daily.</td></tr>
+				
+				<tr><td class="ab-mono">enable</td><td class="ab-dim">بله یا خیر</td><td class="ab-dim">مشتری خاموش کانفیگ‌هایش را دارد ولی نمی‌تواند وصل شود.</td></tr>
+				
+				<tr><td class="ab-mono">is_active</td><td class="ab-dim">بله یا خیر</td><td class="ab-dim">فقط خواندنی: روشن است، هم روز دارد و هم حجم.</td></tr>
+				
+				<tr><td class="ab-mono">comment</td><td class="ab-dim">متن</td><td class="ab-dim">برای استفادهٔ خودت. پنل هرگز آن را نمی‌خواند.</td></tr>
+				
+				<tr><td class="ab-mono">telegram_id</td><td class="ab-dim">عدد</td><td class="ab-dim">اکانت تلگرام این مشتری.</td></tr>
+				
+				<tr><td class="ab-mono">lang</td><td class="ab-dim">متن</td><td class="ab-dim">fa or en.</td></tr>
+				
+				<tr><td class="ab-mono">added_by_uuid</td><td class="ab-dim">uuid</td><td class="ab-dim">ادمینی که این مشتری را ساخته.</td></tr>
+				
+				</tbody>
+			</table>
+		</div>
+	</div>
+	
+	<div class="ab-card">
+		<div class="ab-card-h"><h3><i class="fa-solid fa-table-list"></i>ساختار ادمین</h3></div>
+		<div class="ab-scroll">
+			<table class="ab-tbl" style="margin:0">
+				<thead>
+					<tr><th>فیلد</th><th>نوع</th><th>کارش چیست</th></tr>
+				</thead>
+				<tbody>
+				
+				<tr><td class="ab-mono">uuid</td><td class="ab-dim">uuid</td><td class="ab-dim">کلید ادمین. همین هم کلید API اوست.</td></tr>
+				
+				<tr><td class="ab-mono">name</td><td class="ab-dim">متن</td><td class="ab-dim">اجباری است.</td></tr>
+				
+				<tr><td class="ab-mono">mode</td><td class="ab-dim">متن</td><td class="ab-dim">super_admin, admin or agent.</td></tr>
+				
+				<tr><td class="ab-mono">can_add_admin</td><td class="ab-dim">بله یا خیر</td><td class="ab-dim">اینکه این ادمین اجازهٔ ساختن ادمین دیگر دارد یا نه.</td></tr>
+				
+				<tr><td class="ab-mono">parent_admin_uuid</td><td class="ab-dim">uuid</td><td class="ab-dim">چه کسی این ادمین را ساخته.</td></tr>
+				
+				<tr><td class="ab-mono">max_users</td><td class="ab-dim">عدد</td><td class="ab-dim">این ادمین چند مشتری می‌تواند داشته باشد.</td></tr>
+				
+				<tr><td class="ab-mono">max_active_users</td><td class="ab-dim">عدد</td><td class="ab-dim">چند تا از آن‌ها هم‌زمان می‌توانند فعال باشند.</td></tr>
+				
+				<tr><td class="ab-mono">data_limit</td><td class="ab-dim">عدد</td><td class="ab-dim">سهمیهٔ ادمین به بایت. صفر یعنی بدون محدودیت.</td></tr>
+				
+				<tr><td class="ab-mono">telegram_id</td><td class="ab-dim">عدد</td><td class="ab-dim">اکانت تلگرام این ادمین.</td></tr>
+				
+				<tr><td class="ab-mono">lang</td><td class="ab-dim">متن</td><td class="ab-dim">fa or en.</td></tr>
+				
+				</tbody>
+			</table>
+		</div>
+	</div>
+	
+
+	<div class="ab-card">
+		<div class="ab-card-h"><h3><i class="fa-solid fa-circle-exclamation"></i>معنی جواب‌ها</h3></div>
+		<div class="ab-scroll">
+			<table class="ab-tbl" style="margin:0">
+				<thead>
+					<tr><th>کد</th><th>کارش چیست</th></tr>
+				</thead>
+				<tbody>
+				
+				<tr><td class="ab-mono">200</td><td class="ab-dim">انجام شد.</td></tr>
+				
+				<tr><td class="ab-mono">401</td><td class="ab-dim">کلیدی فرستاده نشده، یا کلیدی است که پنل نمی‌شناسد.</td></tr>
+				
+				<tr><td class="ab-mono">403</td><td class="ab-dim">کلید درست است ولی اجازهٔ این کار را ندارد.</td></tr>
+				
+				<tr><td class="ab-mono">404</td><td class="ab-dim">چنین مشتری، ادمین یا آدرسی وجود ندارد.</td></tr>
+				
+				<tr><td class="ab-mono">422</td><td class="ab-dim">بدنهٔ درخواست از اعتبارسنجی رد نشد. جواب می‌گوید کدام فیلد مشکل دارد.</td></tr>
+				
+				<tr><td class="ab-mono">500</td><td class="ab-dim">خود پنل به مشکل خورده. دلیلش در لاگ سیستم هست.</td></tr>
+				
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+</div>

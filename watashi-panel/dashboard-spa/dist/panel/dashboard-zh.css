@@ -1,0 +1,64 @@
+
+        .process-list {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none; /* Firefox */
+        }
+        .process-list::-webkit-scrollbar { display: none; } /* Chrome */
+        .proc-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+        .proc-more { cursor: pointer; background: rgb(var(--ws-a-600) / 0.15); color: var(--primary-purple); font-weight: 600; }
+        .proc-more:hover { background: rgb(var(--ws-a-600) / 0.28); }
+        .proc-modal-list { max-height: 60vh; overflow-y: auto; }
+        .proc-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); margin-bottom: 6px; font-size: 13px; }
+        .proc-row-name { display: flex; align-items: center; gap: 8px; color: var(--text-main); }
+        .proc-row-val { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
+        @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+        .usage-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+        
+        .ws-why { font-size: 10.5px; line-height: 1.65; color: var(--text-muted); margin-top: 8px; }
+        .ws-dirs { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); margin-top: 6px; flex-wrap: wrap; }
+        .ws-dirs b { font-weight: 600; color: var(--text-main); }
+        .usage-sub .dot { width: 7px; height: 7px; border-radius: 50%; background-color: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
+
+        /* watashi v12.2.129.4: how the figures move. Three motions and one
+           flourish, described in the script below. Numbers are tabular so a
+           rolling digit cannot make the line breathe sideways. */
+        .card-value, .uptime-badge, .proc-row-val { font-variant-numeric: tabular-nums; }
+        /* watashi v12.2.129.5: the scramble and the odometer are gone. The
+           opening paint now travels through the same motion as every later
+           one, so no figure shows one style and then swaps to another. */
+        .ws-ga { display: flex; align-items: center; gap: 10px; direction: ltr; }
+        .ws-ga svg { width: 46px; height: 46px; transform: rotate(-90deg); display: block; flex: none; }
+        .ws-ga circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+        .ws-ga circle.b { stroke: rgba(148,163,184,.16); }
+        .ws-ga circle.f { transition: stroke-dashoffset .7s cubic-bezier(.22,1,.36,1), stroke .4s; }
+        .ws-ga b { font-weight: inherit; }
+        .ws-tw { transition: color .3s; }
+        .ws-tw.up { color: #34d399; }
+        .ws-tw.dn { color: #fb7185; }
+        .ws-chip { display: inline-block; margin-inline-start: 7px; font-size: 11px; font-weight: 700;
+            padding: 1px 7px; border-radius: 999px; opacity: 0; transform: translateY(4px);
+            transition: opacity .35s, transform .35s; direction: ltr; }
+        .ws-chip.show { opacity: 1; transform: translateY(-5px); }
+        .ws-chip.up { color: #34d399; background: rgba(52,211,153,.14); }
+        .ws-chip.down { color: #fb7185; background: rgba(251,113,133,.14); }
+        @media (prefers-reduced-motion: reduce) {
+            .ws-ga circle.f, .ws-tw, .ws-chip { transition: none !important; }
+        }
+    

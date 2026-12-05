@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark" data-palette="aqua" data-sb="auto" data-motion="full" data-cursor="default">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>واتاشی — مانیتورینگ</title>
+    <!-- the panel's own assets, verbatim: same fonts, same palettes, same shell css -->
+    <link rel="stylesheet" href="./panel/css/font-awesome.css" />
+    <link rel="stylesheet" href="./panel/css/watashi-palettes.css" />
+    <link rel="stylesheet" href="./panel/css/watashi-shell.css" />
+    <link rel="stylesheet" href="./panel/css/watashi-ui.css" />
+    <link rel="stylesheet" href="./panel/dashboard.css" />
+    <style>
+      /* the panel styles body { display:flex; height:100vh } directly; in the SPA
+         the app mounts inside #root, so #root and #ws-root take over that role */
+      #root, #ws-root { display: flex; flex: 1; width: 100%; height: 100vh; overflow: hidden; position: relative; }
+      /* match the real panel: the 40px padding sets the edge gap, no extra centering cap */
+      .dashboard-body { max-width: none; }
+
+      /* ---- compact header: ~82% of the original height, same proportions ---- */
+      .header { padding: 12px 40px; }
+      .header-left { gap: 10px; }
+      .header-right { gap: 12px; }
+      .header-title { font-size: 14px; }
+      .header-btn-group { gap: 8px; }
+      .star-btn { padding: 4px 10px; font-size: 11px; }
+      .ws-bell-btn { width: 30px; height: 30px; border-radius: 10px; font-size: 12px; }
+      /* theme switch: keep inner pieces proportional so it doesn't look broken small.
+         The knob is the ::before circle (20px, bottom 4, inset 4, slide 28) —
+         shrink it by the same ~82% ratio as the switch itself (48x25 from 58x32) */
+      .theme-switch { width: 48px; height: 25px; }
+      .theme-switch .slider { border-radius: 26px !important; padding: 0 5px !important; }
+      .theme-switch .slider .fa-sun { font-size: 10px !important; }
+      .theme-switch .slider .fa-moon { font-size: 10px !important; }
+      .theme-switch .slider:before { height: 17px !important; width: 17px !important; bottom: 4px !important; }
+      .theme-switch .slider:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *):before { left: 4px !important; }
+      .theme-switch .slider:where(:root[dir="rtl"], :root[dir="rtl"] *):before { right: 4px !important; }
+      input:checked + .theme-switch .slider:before { transform: translateX(23px) !important; }
+      /* real DOM is <label.theme-switch><input><div.slider>, so the functional
+         selector must be input + .slider; base css flips direction in RTL
+         (watashi-shell.css:1554, -28px) which overshoots the 48x25 pill */
+      .theme-switch input:checked + .slider:before { transform: translateX(23px) !important; }
+      :root[dir="rtl"] .theme-switch input:checked + .slider:before { transform: translateX(-23px) !important; }
+      .ws-prof-btn { font-size: 13px; gap: 10px; }
+      .ws-prof-btn .avatar, .ws-prof-avatar { width: 30px; height: 30px; }
+      .badges-top { gap: 8px; }
+      .badge { padding: 4px 10px; font-size: 10px; }
+
+      /* ---- compact sidebar: 72px collapsed / 216px expanded, denser rows.
+         !important: watashi-shell.css:713 sets the rail width with !important ---- */
+      .sidebar { width: 72px !important; padding: 14px 12px !important; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+      .sidebar.expanded { width: 216px !important; }
+      .sidebar.pinned { width: 216px !important; }
+      .sidebar.pinned ~ .main-content { margin-inline-start: 216px !important; }
+      /* logo scaled with the rail (~82% like everything else) */
+      .logo { height: 40px !important; margin-bottom: 18px !important; gap: 10px !important; }
+      .sidebar .logo:where(:root[dir="rtl"] *) { padding-right: 12px !important; }
+      .sidebar .logo:where(:root:not([dir="rtl"]) *) { padding-left: 12px !important; }
+      .logo-text { font-size: 13px !important; }
+      .logo i { font-size: 18px !important; min-width: 18px !important; }
+      /* nav rows: breathing room between icons — the short-laptop media query
+         below used to drop this to 3px, which is why spacing "never changed" */
+      .nav-menu { gap: 12px !important; padding: 6px 0 !important; margin-bottom: 14px !important; }
+      .nav-item, .nav-item-header { padding: 9px 12px !important; font-size: 13px !important; }
+      .sidebar:not(.expanded) .nav-item, .sidebar:not(.expanded) .nav-item-header { margin-inline: 5px !important; }
+      .sidebar.expanded .nav-item, .sidebar.expanded .nav-item-header { margin-inline: 12px !important; }
+      .nav-item i, .nav-item-header i { font-size: 15px !important; min-width: 18px !important; }
+      .sidebar:not(.expanded) .nav-item-header.active::before { width: 26px !important; height: 26px !important; }
+      /* active pill a touch smaller still — icon size stays untouched */
+      .sidebar:not(.expanded) .nav-item-header.active i { position: relative; z-index: 1; }
+      /* expanded rail: submenu rows hug the right edge like their parents;
+         physical properties only — logical ones flip under RTL and misplace */
+      .sidebar.expanded .nav-item:not(.nav-item-header) { padding-right: 16px !important; padding-left: 16px !important; margin-right: 12px !important; margin-left: 12px !important; gap: 0 !important; }
+      /* nav-menu is the scroll container: the base css locks its width to
+         191px (216 - 25), which keeps the scrollbar 25px off the menu edge.
+         width:auto + the -12px margins stretch it over the padding box. */
+      .sidebar .nav-menu { margin-left: -12px !important; margin-right: -12px !important; padding-left: 12px !important; padding-right: 12px !important; width: auto !important; box-sizing: border-box; scrollbar-gutter: auto; }
+      /* the submenu guide line must sit exactly like the real panel
+         design: right of the submenu icons, near the menu edge —
+         measured 44px from the sidebar edge (31px from the accordion). */
+      :root[dir="rtl"] .sidebar.expanded .nav-item-group.open .nav-accordion::before { right: 17px !important; }
+      :root:not([dir="rtl"]) .sidebar.expanded .nav-item-group.open .nav-accordion::before { left: 17px !important; }
+      /* the group arrows are scaled to the compact menu: smaller font + box so
+         they match the surrounding items instead of looming over them */
+      .sidebar .chevron { font-size: 9px !important; transform: scale(0.78); transform-origin: center; }
+      .nav-item-group.open .chevron { transform: rotate(180deg) scale(0.78); }
+      /* the toggle button must ride along with the sidebar edge: the sidebar
+         animates its width with cubic-bezier(0.4,0,0.2,1) over 0.4s (compact
+         block) but the button used ease-out-quart, so it drifted ahead of the
+         menu mid-motion. Same duration + curve keeps them in lockstep. */
+      .sidebar-toggle { transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1), right 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease, width 0.25s ease !important; }
+      /* collapsed rail: every header icon must sit on the rail's centre line —
+         the active one was pushed 9px right by the 44px circle overflowing its
+         header box (icon gap -9). */
+      .sidebar:not(.expanded) .nav-item-header { position: relative; display: flex; align-items: center; justify-content: center; }
+      /* the REAL visible glow circle is i::after (44px at shell css:1510) —
+         earlier attempts shrank ::before, which is hidden; that is why nothing
+         changed on screen. Shrink i::after to 26px, matching the compact rail */
+      .sidebar:not(.expanded) .nav-item-header.active .nav-header-left i::after { width: 30px !important; height: 30px !important; }
+      /* the active header's open-group context shifts its wrapper 9px right in
+         RTL (measured: wrapper 1282.5 vs 1273.5 centred) — pull it back so all
+         icons sit on one line; LTR mirrors with margin-right */
+      :root[dir="rtl"] .sidebar:not(.expanded) .nav-item-header.active .nav-header-left { margin-left: -18px !important; margin-right: 0 !important; }
+      :root:not([dir="rtl"]) .sidebar:not(.expanded) .nav-item-header.active .nav-header-left { margin-right: -18px !important; margin-left: 0 !important; }
+      /* the visible track must sit ON the menu's inner corner: strip the webkit
+         track's own horizontal padding/border inside the sidebar and let the
+         thumb run the full 8px width at the edge */
+      .sidebar .nav-menu::-webkit-scrollbar { width: 8px; }
+      .sidebar .nav-menu::-webkit-scrollbar-track { background: transparent; border-right: 0; border-left: 0; }
+      .sidebar .nav-menu::-webkit-scrollbar-thumb { border-radius: 8px; }
+      /* long sub labels: no clipping, and keep label clear of the scrollbar
+         track on the left edge of the expanded rail */
+      .sidebar.expanded .nav-item:not(.nav-item-header) .nav-text { white-space: nowrap; overflow: visible; }
+      .upgrade-card { padding: 12px !important; }
+
+      /* no accidental text selection: dragging inside the sidebar or the top
+         header used to highlight labels and pop the copy menu — keep inputs
+         selectable so forms still work */
+      .sidebar,
+      .header,
+      .sidebar-toggle,
+      .main-content .sidebar-toggle {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+      /* the live-chart links are plain <a> without href, so the browser showed
+         the text I-beam over them — give every card link the hand cursor and
+         kill selection on them like the rest of the chrome */
+      .card-link,
+      .header a,
+      .header button {
+        cursor: pointer !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+      /* collapsed rail: only the bolt shows; center it like the other rail icons
+         (the card keeps its padded box which misaligns the glyph at 72px) */
+      .sidebar:not(.expanded) .upgrade-card { background: transparent !important; border: none !important; padding: 9px 12px !important; margin-inline: 5px !important; }
+      .sidebar:not(.expanded) .upgrade-icon { width: 18px !important; font-size: 15px !important; color: rgb(var(--ws-a-500, 20 184 166)) !important; }
+
+      /* pinned mode: main-content is a flex sibling of the 216px sidebar, so the
+         flow already reserves the rail — no extra margin at all (the 72px margin
+         was double-counting, leaving a dead strip between menu and content) */
+      .sidebar.pinned ~ .main-content { margin-inline-start: 0 !important; }
+
+      /* toggle rides the new rail edges (base css hardcodes 86px/250px);
+         top 70 = header bottom (69) + 1px border, so it sits below the line */
+      body.compact-mode .sidebar-toggle { display: flex !important; top: 70px !important; }
+      body.compact-mode[dir="rtl"] .sidebar-toggle,
+      :root[dir="rtl"] body.compact-mode .sidebar-toggle { right: 72px !important; }
+      body.compact-mode:not([dir="rtl"]) .sidebar-toggle,
+      :root:not([dir="rtl"]) body.compact-mode .sidebar-toggle { left: 72px !important; }
+      :root[dir="rtl"] body.compact-mode .sidebar.expanded ~ .main-content .sidebar-toggle,
+      :root[dir="rtl"] body.compact-mode .sidebar.pinned ~ .main-content .sidebar-toggle { right: 216px !important; }
+      :root:not([dir="rtl"]) body.compact-mode .sidebar.expanded ~ .main-content .sidebar-toggle,
+      :root:not([dir="rtl"]) body.compact-mode .sidebar.pinned ~ .main-content .sidebar-toggle { left: 216px !important; }
+
+      @media (max-height: 820px) {
+        .logo { height: 40px !important; margin-bottom: 14px !important; }
+        /* was 3px — on a 768px-tall laptop this rule always won and the icons
+           looked untouched; keep the same spacing as the base rule */
+        .nav-menu { gap: 12px !important; margin-bottom: 10px !important; }
+        .nav-item, .nav-item-header { padding: 7px 12px !important; }
+      }
+      .main-content .sidebar-toggle { top: 58px; }
+
+      @media (max-width: 1024px) {
+        .header { padding: 10px 20px; }
+      }
+
+      /* collapsed rail: pull the logo glyph 4.5px onto the rail centre —
+         inline-start is the outer edge in both directions, so RTL keeps its
+         original right-shift and LTR mirrors it left automatically */
+      .sidebar:not(.expanded) .logo .alive-icon { margin-inline-start: -4.5px !important; }
+
+      /* ---- content must fold IN SYNC with the rail ---- the box animates its
+         width over 0.4s cubic-bezier(0.4,0,0.2,1) (compact block above) but the
+         inner pieces ran on shorter/different curves (texts opacity 0.2s,
+         nav-items all .3s, upgrade-card ease 0.4s + translateY), so they
+         finished collapsing before the box did. Give every animated piece the
+         rail's exact duration + curve so they move as one. */
+      .sidebar .logo-text,
+      .sidebar .nav-text,
+      .sidebar .nav-item,
+      .sidebar .nav-item-header,
+      .sidebar .upgrade-card,
+      .sidebar .nav-menu { transition-duration: 0.4s !important; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important; }
+      .sidebar .upgrade-card { transition-property: opacity, transform !important; }
+      /* texts ride the rail's curve so they vanish exactly as the box reaches
+         the rail (not earlier); on re-open they come back slightly late so the
+         box is already wide enough to hold them */
+      .sidebar:not(.expanded) .logo-text,
+      .sidebar:not(.expanded) .nav-text { transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.05s !important; }
+      .sidebar.expanded .logo-text,
+      .sidebar.expanded .nav-text { transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1) 0.12s !important; }
+
+      /* ---- manual (pinned) sidebar: a click on the toggle pins it open across
+         navigation; only another click closes it. Hover still expands, but a
+         pinned rail never auto-closes on mouseleave or route change. ---- */
+    </style>
+    <script>
+      /* verbatim from the panel template: the palette colour helpers the chart
+         code needs before the live script runs */
+      window.wsTone = function (name, alpha) {
+          var v = '';
+          try { v = getComputedStyle(document.documentElement).getPropertyValue('--ws-' + name).trim(); } catch (e) { }
+          if (!v) { return ''; }
+          var p = v.split(/\s+/).join(', ');
+          return alpha === undefined || alpha === null ? 'rgb(' + p + ')' : 'rgba(' + p + ', ' + alpha + ')';
+      };
+      window.wsHex = function (name, fallback) {
+          var v = '';
+          try { v = getComputedStyle(document.documentElement).getPropertyValue('--ws-' + name).trim(); } catch (e) { }
+          var p = v ? v.split(/\s+/) : [];
+          if (p.length < 3) { return fallback || ''; }
+          return '#' + p.slice(0, 3).map(function (n) { var x = (parseInt(n, 10) || 0).toString(16); return x.length < 2 ? '0' + x : x; }).join('');
+      };
+    </script>
+  </head>
+  <body data-page="monitoring">
+    <div id="root"></div>
+    <!-- real panel endpoints: wsApi()/wsPanelApi()/wsPost() for the ported pages -->
+    <script src="./panel/js/ws-api.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1732 @@
+<!-- stat cards -->
+            <div class="stats-grid animated-item delay-1">
+                <div class="stat-card">
+                    <i class="fa-solid fa-shield-halved bg-icon"></i>
+                    <div class="stat-card-header">
+                        <div class="stat-icon purple"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="stat-title">Total Admins</div>
+                    </div>
+                    <div class="stat-value" style="color: var(--primary-purple);">12</div>
+                    <div class="stat-sub">Owner<span dir="ltr">&nbsp;1</span> &middot; Admin<span dir="ltr">&nbsp;3</span> &middot; Agent<span dir="ltr">&nbsp;4</span></div>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-users bg-icon"></i>
+                    <div class="stat-card-header">
+                        <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-title">Users Under Management</div>
+                    </div>
+                    <div class="stat-value" style="color: var(--primary-blue);">480 <span style="font-size: 14px; color: var(--text-muted); font-weight: 400;">/ 645</span></div>
+                    
+                    <div class="stat-progress">
+                        <div class="stat-progress-text">
+                            <span dir="ltr">74.4%</span>
+                            <span class="text-muted">165 remaining</span>
+                        </div>
+                        <div class="stat-progress-track">
+                            <div class="stat-progress-fill" style="width: 74.4%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-signal bg-icon"></i>
+                    <div class="stat-card-header">
+                        <div class="stat-icon green"><i class="fa-solid fa-signal"></i></div>
+                        <div class="stat-title">Online Now</div>
+                    </div>
+                    <div class="stat-value"><span class="pulsing-dot"></span><span style="color: var(--primary-green);">40</span></div>
+                    <div class="stat-sub">Total traffic used: <span dir="ltr">1873.3 GB</span></div>
+                </div>
+            </div>
+
+            <!-- search, filters and ordering -->
+            
+            <div class="page-head animated-item delay-1">
+                <div class="page-actions">
+                    <button type="button" class="btn btn-green" onclick="wsAdminModal(null)"><i class="fa-solid fa-plus"></i> Create Admin</button>
+                </div>
+            </div>
+            
+            <div class="table-toolbar animated-item delay-2">
+                <form class="search-box" method="GET" action="#admins" id="wsSearchForm">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" name="search" value="" placeholder="Search admin by name or UUID...">
+                </form>
+                <div class="filter-group">
+                    <div class="ws-tool" id="wsFilterTool">
+                        <button type="button" class="icon-btn ws-tool-btn" id="wsFilterBtn" title="Filters"><i class="fa-solid fa-filter"></i></button>
+                        <div class="ws-pop" id="wsFilterPop">
+                            <div class="ws-pop-head"><i class="fa-solid fa-filter"></i> Filters</div>
+                            <div class="ws-pop-body">
+                            <div class="ws-pop-part">
+                                <div class="ws-pop-label">Mode</div>
+                                <div class="ws-pills" data-field="ws_mode" data-default="all">
+                                    <button type="button" class="ws-pill active" data-value="all">All</button>
+                                    <button type="button" class="ws-pill" data-value="super_admin">Owner</button>
+                                    <button type="button" class="ws-pill" data-value="admin">Admin</button>
+                                    <button type="button" class="ws-pill" data-value="agent">Agent</button>
+                                </div>
+                            </div>
+                            <div class="ws-pop-part">
+                                <div class="ws-pop-label">Can add sub admin</div>
+                                <div class="ws-pills" data-field="ws_can_add" data-default="all">
+                                    <button type="button" class="ws-pill active" data-value="all">All</button>
+                                    <button type="button" class="ws-pill" data-value="yes">Yes</button>
+                                    <button type="button" class="ws-pill" data-value="no">No</button>
+                                </div>
+                            </div>
+                            <div class="ws-pop-part">
+                                <div class="ws-pop-label">Data Limit</div>
+                                <div class="ws-pills" data-field="ws_quota" data-default="all">
+                                    <button type="button" class="ws-pill active" data-value="all">All</button>
+                                    <button type="button" class="ws-pill" data-value="limited">Limited</button>
+                                    <button type="button" class="ws-pill" data-value="unlimited">Unlimited</button>
+                                    <button type="button" class="ws-pill" data-value="full">Quota finished</button>
+                                </div>
+                            </div>
+                            <div class="ws-pop-part">
+                                <div class="ws-pop-label">Note</div>
+                                <div class="ws-pills" data-field="ws_note" data-default="all">
+                                    <button type="button" class="ws-pill active" data-value="all">All</button>
+                                    <button type="button" class="ws-pill" data-value="with">With note</button>
+                                    <button type="button" class="ws-pill" data-value="without">Without note</button>
+                                </div>
+                            </div>
+                            <div class="ws-pop-part">
+                                <div class="ws-pills" data-field="ws_online" data-default="">
+                                    <button type="button" class="ws-pill active" data-value="">All</button>
+                                    <button type="button" class="ws-pill" data-value="1">Has online users</button>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="ws-pop-foot">
+                                <button type="button" class="btn btn-outline btn-sm" data-filter-clear>Clear</button>
+                                <button type="button" class="btn btn-primary btn-sm" data-filter-apply>Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-tool" id="wsSortTool">
+                        <button type="button" class="icon-btn ws-tool-btn" id="wsSortBtn" title="Sort by"><i class="fa-solid fa-arrow-down-short-wide"></i></button>
+                        <div class="ws-pop ws-sort-pop" id="wsSortPop">
+                            <div class="ws-pop-head"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort by</div>
+                            <div class="ws-sort-list">
+                            
+                            <button type="button" class="ws-sort-item" data-sort="name">
+                                <span>Name</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="mode">
+                                <span>Mode</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="data">
+                                <span>Used traffic</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="data_pct">
+                                <span>Traffic percent</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="users">
+                                <span>Users</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="users_pct">
+                                <span>User percent</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            <button type="button" class="ws-sort-item" data-sort="online">
+                                <span>Online Users</span>
+                                <span class="ws-sort-mark"><i class="fa-solid fa-arrow-up"></i></span>
+                            </button>
+                            
+                            </div>
+                            <div class="ws-pop-foot">
+                                <button type="button" class="btn btn-outline btn-sm" data-sort-clear>Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ws-chips" id="wsChips" hidden></div>
+
+            <!-- the admins themselves -->
+            <div class="table-container animated-item delay-3">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Mode</th>
+                            <th>Can add sub admin</th>
+                            <th>Data Limit</th>
+                            <th>Max Users</th>
+                            <th>Online Users</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-9">م</div>
+                                    <div>
+                                        <div class="u-name">مدیر اصلی <span class="creator-you">you</span></div>
+                                        <div class="u-email">Owner</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-super_admin"><i class="fa-solid fa-crown" style="font-size: 9px;"></i> Owner</span></td>
+                            <td><span class="yes-badge">Yes</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">38.4 GB</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, var(--primary-purple), rgb(var(--ws-a-400)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">184</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">12</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="مدیر اصلی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0645\u062f\u06cc\u0631 \u0627\u0635\u0644\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0645\u062f\u06cc\u0631 \u0627\u0635\u0644\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="1" data-name="مدیر اصلی" data-comment="" data-mode="super_admin" data-can-add="1" data-perms="" data-limit="0.0" data-max-users="0" data-uuid="3f8c0000-b21d-4e77-8a06-000000000000"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0000-b21d-4e77-8a06-000000000000</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0000-b21d-4e77-8a06-000000000000" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-unknown">Unknown</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-01-10 09:10:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="1" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">184</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">12</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-21 10:20:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: Unlimited</span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">38.4 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">184 / &#8734;</span></span>
+                                                    <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">3</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-11">ع</div>
+                                    <div>
+                                        <div class="u-name">علی رضایی</div>
+                                        <div class="u-email">Agent</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="yes-badge">Yes</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">310.2 GB</span><span class="text-muted">/ <span dir="ltr">500.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 62.0%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">42</span><span class="text-muted">/ <span dir="ltr">100</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 42.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">4</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="علی رضایی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="2" data-name="علی رضایی" data-comment="مدیر پشتیبانی" data-mode="agent" data-can-add="1" data-perms="" data-limit="500.0" data-max-users="100" data-uuid="3f8c0001-b21d-4e77-8a06-000000000001"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="2">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0001-b21d-4e77-8a06-000000000001</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0001-b21d-4e77-8a06-000000000001" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-unknown">Unknown</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-02-11 09:11:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="2" data-saved="مدیر پشتیبانی" onclick="event.stopPropagation()">مدیر پشتیبانی</textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">41</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">4</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-22 11:21:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">500.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">310.2 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">189.8 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">42 / 100</span></span>
+                                                    <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">2</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-11">م</div>
+                                    <div>
+                                        <div class="u-name">مریم احمدی</div>
+                                        <div class="u-email">Custom</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">165.0 GB</span><span class="text-muted">/ <span dir="ltr">200.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 82.5%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">12</span><span class="text-muted">/ <span dir="ltr">30</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 40.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">1</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="مریم احمدی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="3" data-name="مریم احمدی" data-comment="" data-mode="custom" data-can-add="0" data-perms="" data-limit="200.0" data-max-users="30" data-uuid="3f8c0002-b21d-4e77-8a06-000000000002"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="3">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0002-b21d-4e77-8a06-000000000002</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0002-b21d-4e77-8a06-000000000002" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-unknown">Unknown</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-03-12 09:12:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="3" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">10</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">1</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-23 12:22:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">200.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">165.0 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">35.0 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">12 / 30</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-10">ن</div>
+                                    <div>
+                                        <div class="u-name">نمایندگی شمال</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">4.1 GB</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, var(--primary-purple), rgb(var(--ws-a-400)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">3</span><span class="text-muted">/ <span dir="ltr">10</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 30.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active dot-idle"></span> <span dir="ltr">0</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="نمایندگی شمال" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="4" data-name="نمایندگی شمال" data-comment="شعبهٔ شمال تهران" data-mode="admin" data-can-add="0" data-perms="" data-limit="0.0" data-max-users="10" data-uuid="3f8c0003-b21d-4e77-8a06-000000000003"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="4">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0003-b21d-4e77-8a06-000000000003</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0003-b21d-4e77-8a06-000000000003" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-04-13 09:13:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="4" data-saved="شعبهٔ شمال تهران" onclick="event.stopPropagation()">شعبهٔ شمال تهران</textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-24 13:23:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: Unlimited</span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">4.1 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">3 / 10</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-5">ح</div>
+                                    <div>
+                                        <div class="u-name">حسین کریمی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="yes-badge">Yes</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">96.5 GB</span><span class="text-muted">/ <span dir="ltr">100.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 96.5%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">27</span><span class="text-muted">/ <span dir="ltr">50</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 54.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">3</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="حسین کریمی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="5" data-name="حسین کریمی" data-comment="" data-mode="agent" data-can-add="1" data-perms="" data-limit="100.0" data-max-users="50" data-uuid="3f8c0004-b21d-4e77-8a06-000000000004"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="5">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0004-b21d-4e77-8a06-000000000004</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0004-b21d-4e77-8a06-000000000004" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-05-14 09:14:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="5" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">27</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-25 14:24:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">100.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">96.5 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">3.5 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">27 / 50</span></span>
+                                                    <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">1</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-6">س</div>
+                                    <div>
+                                        <div class="u-name">سارا موسوی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">742.8 GB</span><span class="text-muted">/ <span dir="ltr">1000.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 74.3%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">96</span><span class="text-muted">/ <span dir="ltr">200</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 48.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">9</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="سارا موسوی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="6" data-name="سارا موسوی" data-comment="حساب اصلی" data-mode="custom" data-can-add="0" data-perms="" data-limit="1000.0" data-max-users="200" data-uuid="3f8c0005-b21d-4e77-8a06-000000000005"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="6">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0005-b21d-4e77-8a06-000000000005</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0005-b21d-4e77-8a06-000000000005" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-06-15 09:15:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="6" data-saved="حساب اصلی" onclick="event.stopPropagation()">حساب اصلی</textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">95</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">9</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-26 15:25:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">1000.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">742.8 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">257.2 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">96 / 200</span></span>
+                                                    <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">2</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-8">ن</div>
+                                    <div>
+                                        <div class="u-name">نمایندگی جنوب</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">12.9 GB</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, var(--primary-purple), rgb(var(--ws-a-400)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">5</span><span class="text-muted">/ <span dir="ltr">15</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 33.3%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active dot-idle"></span> <span dir="ltr">0</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="نمایندگی جنوب" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="7" data-name="نمایندگی جنوب" data-comment="" data-mode="admin" data-can-add="0" data-perms="" data-limit="0.0" data-max-users="15" data-uuid="3f8c0006-b21d-4e77-8a06-000000000006"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="7">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0006-b21d-4e77-8a06-000000000006</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0006-b21d-4e77-8a06-000000000006" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-07-16 09:16:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="7" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-27 16:20:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: Unlimited</span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">12.9 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">5 / 15</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-4">ا</div>
+                                    <div>
+                                        <div class="u-name">امیر تهرانی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="yes-badge">Yes</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">88.0 GB</span><span class="text-muted">/ <span dir="ltr">300.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 29.3%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">18</span><span class="text-muted">/ <span dir="ltr">40</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 45.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">2</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="امیر تهرانی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="8" data-name="امیر تهرانی" data-comment="" data-mode="agent" data-can-add="1" data-perms="" data-limit="300.0" data-max-users="40" data-uuid="3f8c0007-b21d-4e77-8a06-000000000007"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="8">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0007-b21d-4e77-8a06-000000000007</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0007-b21d-4e77-8a06-000000000007" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-08-17 09:17:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="8" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">15</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">2</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-21 17:21:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">300.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">88.0 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">212.0 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">18 / 40</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-3">ن</div>
+                                    <div>
+                                        <div class="u-name">نگار شریفی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">149.4 GB</span><span class="text-muted">/ <span dir="ltr">150.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 99.6%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">9</span><span class="text-muted">/ <span dir="ltr">20</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 45.0%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">1</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="نگار شریفی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="9" data-name="نگار شریفی" data-comment="پشتیبان شب" data-mode="custom" data-can-add="0" data-perms="" data-limit="150.0" data-max-users="20" data-uuid="3f8c0008-b21d-4e77-8a06-000000000008"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="9">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0008-b21d-4e77-8a06-000000000008</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0008-b21d-4e77-8a06-000000000008" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-09-18 09:18:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="9" data-saved="پشتیبان شب" onclick="event.stopPropagation()">پشتیبان شب</textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">9</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">1</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-22 18:22:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">150.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">149.4 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">0.6 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">9 / 20</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-9">ب</div>
+                                    <div>
+                                        <div class="u-name">بابک صادقی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">0.0 GB</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, var(--primary-purple), rgb(var(--ws-a-400)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">0</span><span class="text-muted">/ &#8734;</span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 100%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active dot-idle"></span> <span dir="ltr">0</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="بابک صادقی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="10" data-name="بابک صادقی" data-comment="" data-mode="admin" data-can-add="0" data-perms="" data-limit="0.0" data-max-users="0" data-uuid="3f8c0009-b21d-4e77-8a06-000000000009"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="10">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0009-b21d-4e77-8a06-000000000009</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0009-b21d-4e77-8a06-000000000009" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-01-10 09:19:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="10" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-23 10:23:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: Unlimited</span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">0.0 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">0 / &#8734;</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-5">ا</div>
+                                    <div>
+                                        <div class="u-name">الهام نوری</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="yes-badge">Yes</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">210.7 GB</span><span class="text-muted">/ <span dir="ltr">800.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 26.3%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">61</span><span class="text-muted">/ <span dir="ltr">120</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 50.8%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">6</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="الهام نوری" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="11" data-name="الهام نوری" data-comment="" data-mode="agent" data-can-add="1" data-perms="" data-limit="800.0" data-max-users="120" data-uuid="3f8c0010-b21d-4e77-8a06-000000000010"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="11">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0010-b21d-4e77-8a06-000000000010</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0010-b21d-4e77-8a06-000000000010" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-02-11 09:20:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="11" data-saved="" onclick="event.stopPropagation()"></textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">59</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">6</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-24 11:24:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">800.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">210.7 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">589.3 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">61 / 120</span></span>
+                                                    <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">1</span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        
+                        <tr class="user-row" onclick="toggleDetails(this)">
+                            <td>
+                                <div class="user-info-cell">
+                                    <div class="user-avatar-sm av-0">س</div>
+                                    <div>
+                                        <div class="u-name">سینا مرادی</div>
+                                        <div class="u-email">Added By: مدیر اصلی</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
+                            <td><span class="no-badge">No</span></td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">55.3 GB</span><span class="text-muted">/ <span dir="ltr">250.0 GB</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 22.1%; background: linear-gradient(90deg, #22c55e, #4ade80);"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="usage-bar-wrapper">
+                                    <div class="usage-text"><span dir="ltr">22</span><span class="text-muted">/ <span dir="ltr">60</span></span></div>
+                                    <div class="progress-track"><div class="progress-fill" style="width: 36.7%; background: linear-gradient(90deg, rgb(var(--ws-g)), rgb(var(--ws-i)));"></div></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="online-count"><span class="dot-active"></span> <span dir="ltr">2</span></div>
+                            </td>
+                            <td>
+                                <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
+                                    <button type="button" class="act-btn" title="Panel Links" data-name="سینا مرادی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
+                                    <button type="button" class="act-btn edit" title="Edit" onclick="wsAdminModal(this)" data-id="12" data-name="سینا مرادی" data-comment="فروش" data-mode="custom" data-can-add="0" data-perms="" data-limit="250.0" data-max-users="60" data-uuid="3f8c0011-b21d-4e77-8a06-000000000011"><i class="fa-solid fa-pen"></i></button>
+                                    
+                                    <form method="POST" action="#admins" style="display:inline; margin:0; padding:0;">
+                                        <input type="hidden" name="id" value="12">
+                                        <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                                        <button type="submit" class="act-btn delete" title="Delete" data-name='"\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
+                                    </form>
+                                    
+                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="detail-row">
+                            <td colspan="7" class="detail-cell">
+                                <div class="detail-wrapper">
+                                    <div class="detail-inner">
+                                        <div class="detail-container">
+                                            <div class="detail-item">
+                                                <span class="detail-label">UUID</span>
+                                                <div class="uuid-container">
+                                                    <span class="uuid-display-text" dir="ltr">3f8c0011-b21d-4e77-8a06-000000000011</span>
+                                                    <i class="fa-regular fa-copy icon-small uuid-copy-btn" data-uuid="3f8c0011-b21d-4e77-8a06-000000000011" onclick="copyUuidValue(this, event)" title="Copy UUID"></i>
+                                                </div>
+                                                <span class="detail-label" style="margin-top: 12px;">Added By</span>
+                                                <div class="detail-value creator-line"><span class="creator-name">مدیر اصلی</span></div>
+                                                <span class="detail-label" style="margin-top: 12px;">Created</span>
+                                                <div class="detail-value"><span dir="ltr">2026-03-12 09:21:44</span></div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <div class="detail-label-row">
+                                                    <span class="detail-label">Note</span>
+                                                    <span class="note-status" data-note-status></span>
+                                                </div>
+                                                <textarea class="note-input" placeholder="Click and type to add a note..." maxlength="512" data-note-input data-uid="12" data-saved="فروش" onclick="event.stopPropagation()">فروش</textarea>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Activity</span>
+                                                <div class="detail-value">
+                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">19</span></span>
+                                                    <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--primary-blue);">Online Users: <span dir="ltr">2</span></span>
+                                                    <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-25 12:25:00</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <span class="detail-label">Statistics</span>
+                                                <div class="detail-value">
+                                                    <span>Data Limit: <span dir="ltr">250.0 GB</span></span>
+                                                    <span style="color: var(--primary-green);">Used: <span dir="ltr">55.3 GB</span></span>
+                                                    <span style="color: var(--text-muted);">Remaining: <span dir="ltr">194.7 GB</span></span>
+                                                    <span style="color: var(--primary-blue);">Max Users: <span dir="ltr">22 / 60</span></span>
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+
+            
+            
+            
+            
+            
+            
+            <div class="pagination-bar animated-item delay-4">
+                <div class="pg-left">
+                    <span class="page-info">Showing 1 - 12 of 12 admins</span>
+                    
+                    <div class="pg-size">
+                        <span class="pg-size-label">Rows</span>
+                        
+                        <a class="pg-size-btn" href="#admins?page_size=10">10</a>
+                        
+                        <a class="pg-size-btn active" href="#admins?page_size=20">20</a>
+                        
+                        <a class="pg-size-btn" href="#admins?page_size=50">50</a>
+                        
+                        <a class="pg-size-btn" href="#admins?page_size=100">100</a>
+                        
+                    </div>
+                    
+                </div>
+                <div class="page-controls">
+                    
+                </div>
+            </div>
+
+    <!-- create and edit window -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-shield-halved" style="color: var(--primary-purple);"></i> <span id="adminModalTitle">Create Admin</span></div>
+                <button type="button" class="modal-close" onclick="closeModal('adminModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="adminForm" method="POST" action=wsApi('adminuser/ws_save_admin') style="display: contents;">
+                <input type="hidden" name="csrf_token" value="demo-csrf-token">
+                <input type="hidden" name="id" id="adminId" value="">
+                <div class="modal-body" style="overflow-x: hidden;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-regular fa-user"></i> Name</label>
+                            <input type="text" name="name" id="adminName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-pen-to-square"></i> Note</label>
+                            <input type="text" name="comment" id="adminComment" class="form-input" placeholder="Optional note...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-database"></i> Data Limit (GB)</label>
+                            <div class="number-input-group">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="data_limit_GB" id="adminLimit" value="0" min="0" step="1">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                            <span class="form-hint">Zero means unlimited traffic for this admin.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-users"></i> Max Users</label>
+                            <div class="number-input-group">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="max_users" id="adminMaxUsers" value="0" min="0" step="1">
+                                <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-user-shield"></i> Mode</label>
+                            <select name="mode" id="adminMode" class="form-input" data-ws-select>
+                                <option value="agent">Agent</option>
+                                <option value="admin">Admin</option>
+                                <option value="super_admin">Owner</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="adminCanAddGroup">
+                            <label class="form-label"><i class="fa-solid fa-user-plus"></i> Can add sub admin</label>
+                            <label class="ws-switch">
+                                <input type="checkbox" name="can_add_admin" id="adminCanAdd">
+                                <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                <span class="ws-switch-text">Allowed</span>
+                            </label>
+                        </div>
+                        <div class="form-group perm-group" id="adminPermGroup" style="display: none;">
+                            <label class="form-label"><i class="fa-solid fa-sliders"></i> Custom permissions</label>
+                            <span class="form-hint">Pick exactly what this admin may open and do. Everything left off stays hidden for them.</span>
+                            <div class="perm-tools">
+                                <button type="button" class="btn btn-outline perm-mini" onclick="wsPermAll(true)"><i class="fa-solid fa-check-double"></i> Select all</button>
+                                <button type="button" class="btn btn-outline perm-mini" onclick="wsPermAll(false)"><i class="fa-solid fa-eraser"></i> Clear all</button>
+                                <span class="perm-count" id="adminPermCount"></span>
+                            </div>
+                            <div class="perm-grid">
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">Overview</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="dashboard" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Dashboard</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="monitoring" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Monitoring</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="usage" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Usage</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">Access</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="users" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Users</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="admins" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Admins</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="account" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">My Account</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">Network</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="domains" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Domains</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="proxies" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Proxies</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="tunnel" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Tunnel</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="outbounds" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Outbounds</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="routing" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Routing</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">System</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="settings" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Settings</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="actions" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Actions</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="backup" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Backup</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="nodes" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Nodes</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">What may be done to users</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="user_add" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Create user</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="user_edit" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Edit user</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="user_delete" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Delete user</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="user_reset" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Reset user usage</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                                <div class="perm-card">
+                                    <div class="perm-card-head">What may be done to admins</div>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="admin_add" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Create admin</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="admin_edit" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Edit admin</span>
+                                    </label>
+                                    
+                                    <label class="ws-switch perm-row">
+                                        <input type="checkbox" name="perm" value="admin_delete" class="perm-box">
+                                        <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
+                                        <span class="ws-switch-text">Delete admin</span>
+                                    </label>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label"><i class="fa-solid fa-key"></i> Password</label>
+                            <div class="password-wrap">
+                                <input type="password" name="password" id="adminPassword" class="form-input" autocomplete="new-password" placeholder="Leave empty to keep the current one">
+                                <button type="button" class="pw-toggle" onclick="wsTogglePassword()" title="Show"><i class="fa-regular fa-eye" id="adminPasswordIcon"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group" id="adminUuidGroup">
+                            <label class="form-label"><i class="fa-solid fa-fingerprint"></i> UUID</label>
+                            <div class="password-wrap">
+                                <input type="text" name="uuid" id="adminUuid" class="form-input" dir="ltr" placeholder="Generated automatically">
+                                <button type="button" class="pw-toggle pw-toggle-second" onclick="wsCopyInput('adminUuid')" title="Copy UUID"><i class="fa-regular fa-copy"></i></button>
+                                <button type="button" class="pw-toggle" onclick="wsNewUuid()" title="Generate"><i class="fa-solid fa-rotate"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- the panel links of one admin -->
+    <div class="modal-overlay" id="adminLinksModal">
+        <div class="modal-box" style="max-width: 470px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-link" style="color: var(--primary-purple);"></i> Panel Links</div>
+                <button type="button" class="modal-close" onclick="closeModal('adminLinksModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="sub-links-user"><i class="fa-solid fa-user-shield"></i> <span id="adminLinksWho"></span></div>
+                <div class="sub-links-list" id="adminLinksList"></div>
+                <div class="sub-qr-hint">Click a link to copy it, or open it in a new tab.</div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" onclick="closeModal('adminLinksModal')">Close</button></div>
+        </div>
+    </div>
+
+    <style>
+        .ws-tool { position: relative; display: inline-flex; }
+        .ws-tool-btn.has-filter { color: var(--primary-purple); border-color: var(--primary-purple); box-shadow: 0 0 10px rgb(var(--ws-a-500) / 0.2); }
+        .ws-pop { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; width: 300px; background: var(--bg-card); border: 1px solid var(--primary-purple); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); z-index: 1200; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.97); transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.25s; overflow: hidden; }
+        .ws-tool.open .ws-pop { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .ws-pop-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border-color); font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .ws-pop-head i { color: var(--primary-purple); font-size: 12px; }
+        .ws-pop-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; max-height: 60vh; overflow-y: auto; }
+        .ws-pop-label { font-size: 11px; color: var(--text-muted); margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+        .ws-pop-hint { font-size: 10px; opacity: 0.75; }
+        .ws-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ws-pill { background: var(--bg-body); border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .ws-pill:hover { color: var(--text-main); border-color: var(--primary-purple); }
+        .ws-pill.active { background: rgb(var(--ws-a-500) / 0.12); border-color: var(--primary-purple); color: var(--primary-purple); font-weight: 600; }
+        .ws-pop-foot { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border-color); background: var(--bg-body); }
+        .ws-pop-foot .btn, .ws-pop-foot .ws-btn-ghost { flex: 1; justify-content: center; font-size: 12px; padding: 8px 10px; }
+        .ws-sort-pop { width: 250px; }
+        .ws-sort-dir { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+        .ws-sort-list { display: flex; flex-direction: column; padding: 6px 0; max-height: 50vh; overflow-y: auto; }
+        .ws-sort-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: transparent; border: 0; color: var(--text-main); font-size: 13px; padding: 10px 14px; cursor: pointer; font-family: inherit; text-align: start; transition: background 0.2s, color 0.2s; }
+        .ws-sort-item:hover { background: rgb(var(--ws-a-600) / 0.08); color: var(--primary-purple); }
+        .ws-sort-item.active { color: var(--primary-purple); font-weight: 600; background: rgb(var(--ws-a-600) / 0.05); }
+        .ws-sort-mark { font-size: 10px; opacity: 0; }
+        .ws-sort-item.active .ws-sort-mark { opacity: 1; }
+        .ws-sort-none { border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+        .ws-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+        .ws-chips[hidden] { display: none; }
+        .ws-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 6px 12px; font-size: 12px; color: var(--text-main); box-shadow: var(--card-shadow); }
+        .ws-chip-icon { font-size: 10px; color: var(--primary-purple); }
+        .ws-chip-x { background: transparent; border: 0; color: var(--text-muted); cursor: pointer; font-size: 11px; padding: 0; display: flex; align-items: center; transition: color 0.2s; font-family: inherit; }
+        .ws-chip-x:hover { color: var(--primary-red); }
+        .ws-chips-clear { background: transparent; border: 0; color: var(--primary-purple); font-size: 12px; cursor: pointer; font-family: inherit; text-decoration: underline; padding: 6px 2px; }
+            .ws-pop { width: min(300px, calc(100vw - 40px)); }
+        .ws-mode-super_admin { background: rgb(var(--ws-a-500) / 0.14); color: var(--primary-purple); }
+        .ws-mode-admin { background: rgba(59, 130, 246, 0.14); color: var(--primary-blue); }
+        .ws-mode-agent { background: rgba(34, 197, 94, 0.14); color: var(--primary-green); }
+        .no-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(148, 163, 184, 0.16); color: var(--text-muted); }
+        .ws-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 46px 20px; color: var(--text-muted); }
+        .ws-empty i { font-size: 30px; opacity: 0.45; }
+        .ws-empty-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+        .ws-empty-sub { font-size: 12px; }
+        .form-hint { display: block; margin-top: 6px; font-size: 11px; color: var(--text-muted); }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap .form-input { width: 100%; padding-inline-end: 38px; }
+        .pw-toggle { position: absolute; inset-inline-end: 6px; background: transparent; border: 0; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+        .pw-toggle:hover { color: var(--primary-purple); background: rgb(var(--ws-a-500) / 0.1); }
+        .ws-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+        .ws-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .ws-switch-track { width: 42px; height: 24px; border-radius: 20px; background: var(--bg-body); border: 1px solid var(--border-color); position: relative; transition: background 0.2s, border-color 0.2s; }
+        .ws-switch-thumb { position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-muted); transition: transform 0.2s, background 0.2s; }
+        .ws-switch input:checked + .ws-switch-track { background: rgb(var(--ws-a-500) / 0.18); border-color: var(--primary-purple); }
+        .ws-switch input:checked + .ws-switch-track .ws-switch-thumb { background: var(--primary-purple); transform: translateX(18px); }
+        html[dir="rtl"] .ws-switch input:checked + .ws-switch-track .ws-switch-thumb { transform: translateX(-18px); }
+        .ws-switch-text { font-size: 12px; color: var(--text-muted); }
+        .detail-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .note-status { font-size: 11px; color: var(--text-muted); }
+        .creator-you { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: rgb(var(--ws-a-500) / 0.14); color: var(--primary-purple); }
+        .sub-links-user { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+        .sub-links-user span { color: var(--text-main); font-weight: 600; }
+        .sub-links-list { display: flex; flex-direction: column; gap: 10px; }
+        .sub-link-row { display: flex; align-items: center; gap: 8px; }
+        .sub-link-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-main); cursor: pointer; font-size: 12px; font-family: inherit; transition: all 0.2s; } .sub-link-btn:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { text-align: left; } .sub-link-btn:where(:root[dir="rtl"], :root[dir="rtl"] *) { text-align: right; }
+        .sub-link-btn:hover { border-color: var(--primary-purple); background: rgb(var(--ws-a-500) / 0.08); transform: translateY(-1px); }
+        .sub-link-name { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sub-link-badge { flex-shrink: 0; font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; padding: 3px 6px; border-radius: 5px; }
+        .sub-link-badge.cdn { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .sub-link-badge.direct { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .sub-link-badge.current { background: rgb(var(--ws-a-500) / 0.15); color: var(--primary-purple); }
+        .sub-link-qr { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.2s; }
+        .sub-link-qr:hover { color: var(--primary-purple); border-color: var(--primary-purple); }
+        .sub-link-qr.active { color: #fff; background: var(--primary-purple); border-color: var(--primary-purple); }
+        .sub-links-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 20px 0; }
+        /* --- round two --- */
+        .dot-idle { background: var(--text-muted) !important; box-shadow: none !important; animation: none !important; opacity: 0.45; }
+        .ws-pop-part { display: block; }
+        .sub-link-open { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-muted); cursor: pointer; transition: all 0.2s; text-decoration: none; }
+        .sub-link-open:hover { color: var(--primary-purple); border-color: var(--primary-purple); }
+        @media (max-width: 640px) { .ws-pop { width: min(300px, calc(100vw - 40px)); } }
+        .pw-toggle-second { inset-inline-end: 40px; }
+        /* two columns stay two columns on a phone, like the users modal */
+        .modal-body .form-grid { grid-template-columns: 1fr 1fr !important; }
+        .modal-body .form-grid > *, .modal-body .form-grid .form-input, .modal-body .form-grid .password-wrap { min-width: 0; }
+        /* watashi v12.3.84dev: the create window keeps the desktop field
+           chrome on a phone too — same label size, same icons, only the gap
+           tightens a little, exactly like the users window */
+        @media (max-width: 480px) {
+            .modal-body .form-grid { gap: 12px !important; }
+        }
+        .modal-body .form-grid .form-label { white-space: normal; line-height: 1.5; text-wrap: balance; }
+        .ws-mode-custom { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+        .perm-group { grid-column: 1 / -1; border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 4px; }
+        .perm-group .form-hint { display: block; line-height: 1.9; margin-top: 6px; max-width: 760px; }
+        .perm-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+        .perm-mini { padding: 6px 12px; font-size: 12px; }
+        .perm-count { font-size: 12px; color: var(--text-muted); margin-inline-start: auto; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 20px; padding: 5px 12px; white-space: nowrap; }
+        .perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .perm-card { display: flex; flex-direction: column; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px 14px; transition: border-color 0.2s ease; }
+        .perm-card:hover { border-color: rgb(var(--ws-a-500) / 0.45); }
+        .perm-card-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); padding-bottom: 9px; margin-bottom: 4px; border-bottom: 1px solid var(--border-color); }
+        .perm-card-head::before { content: ""; width: 4px; height: 13px; border-radius: 4px; background: linear-gradient(180deg, rgb(var(--ws-i)) 0%, rgb(var(--ws-a-500)) 100%); flex-shrink: 0; }
+        .perm-card .perm-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; margin: 0; cursor: pointer; }
+        .perm-card .perm-row + .perm-row { border-top: 1px dashed rgba(148, 163, 184, 0.16); }
+        .perm-card .perm-row .ws-switch-text { order: -1; flex: 1 1 auto; font-size: 13px; color: var(--text-main); }
+        .perm-card .perm-row .ws-switch-track { flex-shrink: 0; }
+        @media (max-width: 700px) { .perm-count { margin-inline-start: 0; } }
+        /* the uuid box is dir=ltr but its two buttons follow the page
+           direction, so the room for them must be physical and mirrored */
+        [dir="rtl"] #adminUuid { padding-left: 78px; padding-right: 12px; }
+        [dir="ltr"] #adminUuid { padding-right: 78px; padding-left: 12px; }
+        .dropup .dropdown-menu { top: auto; bottom: calc(100% + 5px); transform-origin: bottom center; }
+        .dropup.open .dropdown-menu { transform: translateY(0); opacity: 1; visibility: visible; }
+            /* the bar is pinned to the page width, exactly like the users page */
+        .table-container { overflow-x: auto; padding-bottom: 20px; }
+        /* the strip is exactly as wide as the users page strip */
+        .custom-table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 0 8px; }
+        /* the head labels may wrap, so the strip never asks for more width than the page has */
+        .custom-table th { white-space: normal; line-height: 1.45; }
+        .custom-table td, .custom-table th { padding-inline: 14px; }
+        /* the action buttons sit under the «عملیات» head, not at the far edge */
+        .custom-table .action-buttons { justify-content: flex-start; }
+        /* the «عملیات» head sits in the middle of its icon buttons */
+        .custom-table thead th:last-child { text-align: center; }
+        /* the long head breaks into two balanced lines like the users strip */
+        .custom-table th:nth-child(3) { width: 132px; text-wrap: balance; }
+        /* phones: the strip keeps its desktop width and scrolls inside the table
+           area, so the page itself never moves sideways — like the users page */
+        @media (max-width: 768px) {
+            .custom-table th:nth-child(3) { width: 160px; min-width: 160px; font-size: 10px; line-height: 1.45; text-wrap: balance; }
+            /* phones: exactly the create/edit window of the users page — the
+               card spans the screen edge to edge, the body scrolls, the footer
+               stays parked at the bottom, and every field takes one column */
+            .modal-box { max-height: 90vh; max-height: 88dvh; }
+            .modal-overlay .modal-box { width: calc(100% - 16px); }
+            /* the create/edit window opens at the same footprint as the one
+               on the users page: same width, same 88% of the phone screen */
+            #adminModal .modal-box { height: 88dvh; }
+            .modal-body { min-height: 0; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex; flex-direction: column; }
+            /* the form spreads over the taller window instead of pooling at the top */
+            .modal-body > .form-grid { flex: 1 1 auto; align-content: space-between; }
+            .modal-footer { position: sticky; bottom: 0; background: var(--bg-modal); padding: 14px 18px; flex-shrink: 0; }
+            .modal-header { flex-shrink: 0; }
+            .modal-body .form-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+            .modal-body .form-grid > *, .modal-body .form-grid input, .modal-body .form-grid .number-input-group { min-width: 0; }
+            .modal-body .form-grid .full-width { grid-column: span 2 !important; }
+            .perm-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            /* phones: the opened row keeps the desktop four-column sheet and
+               runs edge to edge with the row card, like the users page */
+            .detail-inner { overflow-x: hidden; }
+            .detail-container { display: grid; grid-template-columns: repeat(4, 1fr) !important; gap: 10px; padding: 12px; width: auto; margin: 0; border-radius: 0 0 12px 12px; max-width: none; }
+            .detail-container > .detail-item { grid-column: auto !important; grid-row: auto !important; border-top: 0 !important; padding-top: 0 !important; }
+            .detail-item { border: 0 !important; padding-inline: 0 !important; }
+            .detail-item + .detail-item { border-inline-start: 1px solid var(--border-color) !important; padding-inline-start: 8px !important; }
+            .detail-label, .detail-value { overflow-wrap: anywhere; word-break: break-word; }
+            .detail-item textarea, .detail-item input, .detail-item .form-control { width: 100%; min-width: 0; }
+        }
+        /* an open window keeps the screen to itself: the page behind stays put
+           and only the window body scrolls, exactly like the users page */
+        body:has(.modal-overlay.show), html:has(.modal-overlay.show) { overflow: hidden; }
+        .page-head { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 10px; }
+        .page-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .dashboard-body:has(> .page-head) { padding-top: 24px; }
+        @media (max-width: 768px) { .dashboard-body:has(> .page-head) { padding-top: 16px !important; }  .page-head { margin-bottom: 32px; } }
+        @media (max-width: 480px) { .dashboard-body:has(> .page-head) { padding-top: 12px !important; } }
+        .table-toolbar { flex-wrap: wrap; max-width: 100%; }
+        .table-toolbar .search-box { width: 300px; max-width: 100%; flex: 0 0 auto; box-sizing: border-box; }
+        .filter-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+        @media (max-width: 992px) { .table-toolbar .search-box { width: 100%; } }
+</style>

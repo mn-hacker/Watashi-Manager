@@ -1,0 +1,1968 @@
+<div class="page-head animated-item delay-1"><div class="page-actions">
+<button type="button" class="btn btn-primary" id="ndRefreshBtn" onclick="ndRefresh(true)"><i class="fa-solid fa-rotate"></i> بروزرسانی</button>
+
+<button type="button" class="btn btn-green" id="ndAddBtn" onclick="ndKindOpen()"><i class="fa-solid fa-plus"></i> افزودن نود</button>
+</div></div>
+
+
+
+
+
+<style>
+    /* watashi v12.2.129.3: the page was a list of rows in a roomy card. It is a
+       console now: one lit panel per node, the readings sitting in tiles, and
+       the traffic path drawn instead of described. Every label and its value
+       are stacked, never in one line, which is also what finally settled the
+       right-to-left ordering. */
+    .nd-wrap { display: flex; flex-direction: column; gap: 13px; padding-bottom: 16px;
+        --nd-cyan: rgb(var(--ws-b-400)); --nd-violet: rgb(var(--ws-a-600)); --nd-green: #10b981; --nd-amber: #f59e0b; }
+
+    .nd-banner { position: relative; overflow: hidden; background:
+            radial-gradient(120% 180% at 100% 0%, rgb(var(--ws-b-400) / 0.12), transparent 60%), var(--bg-card);
+        border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 15px; display: flex;
+        align-items: center; gap: 12px; color: var(--text-muted); font-size: 12px; line-height: 1.85; }
+    .nd-banner i.nd-banner-icon { color: var(--nd-cyan); font-size: 15px; flex-shrink: 0; }
+
+    /* the hairline of light along the top of a lit panel */
+    .nd-beam { position: absolute; inset-inline: 0; top: 0; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--nd-cyan), var(--nd-violet), var(--nd-green), transparent);
+        background-size: 250% 100%; opacity: 0.25; }
+    .nd-card.nd-up .nd-beam { opacity: 1; animation: ndBeam 7s linear infinite; }
+    .nd-card.nd-warn .nd-beam { opacity: 1; background: linear-gradient(90deg, transparent, var(--nd-amber), #ef4444, transparent); }
+    @keyframes ndBeam { from { background-position: 0% 50%; } to { background-position: 250% 50%; } }
+
+    .nd-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 13px; align-items: start; }
+    @media (max-width: 1150px) { .nd-grid { grid-template-columns: 1fr; } }
+    /* watashi v12.3.78dev: the two nodes share one row at the same shape, so
+       the card inside is a touch tighter everywhere (padding, type, tiles). */
+    .nd-grid.nd-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    @media (max-width: 1150px) { .nd-grid.nd-duo { grid-template-columns: 1fr; } }
+    .nd-duo > .nd-card { height: 100%; }
+    .nd-duo .nd-card-body { display: flex; flex-direction: column; gap: 9px; padding: 13px 14px; }
+    .nd-duo .nd-mark { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
+    .nd-duo .nd-name { font-size: 14px; }
+    .nd-duo .nd-sub { font-size: 10.5px; line-height: 1.6; min-height: 34px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .nd-duo .nd-path { margin: 0; }
+    .nd-duo .nd-hop { padding: 7px 9px; }
+    .nd-duo .nd-hop-k { font-size: 9px; }
+    .nd-duo .nd-hop-v { font-size: 11px; }
+    .nd-duo .nd-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .nd-duo .nd-tile { padding: 7px 9px; }
+    .nd-duo .nd-tile-k { font-size: 9.5px; }
+    .nd-duo .nd-tile-v { font-size: 11.5px; }
+    .nd-duo .nd-acts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+    .nd-duo .nd-act { font-size: 10.5px; padding: 8px 4px; }
+    .nd-duo .nd-job { display: flex; padding: 7px 9px; }
+    .nd-duo .nd-job-say { font-size: 10.5px; }
+    .nd-duo .nd-wg-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nd-duo .nd-wg-pick { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
+        border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-family: inherit; cursor: pointer; }
+    .nd-duo .nd-wg-pick.on { color: var(--text-main); border-color: rgb(var(--ws-b-400) / 0.55); background: rgb(var(--ws-b-400) / 0.10); }
+    .nd-duo .nd-wg-pick.off { text-decoration: line-through; opacity: 0.55; }
+    .nd-speed { display: none; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px;
+        border: 1px dashed var(--border-color); font-size: 10.5px; color: var(--text-muted); }
+    .nd-speed.nd-show { display: flex; }
+    .nd-speed b { color: var(--text-main); font-weight: 600; }
+    /* on a phone the two cards stack, so the tiles keep two columns and the
+       three actions go one under the other: a third of 390 px clipped both. */
+    @media (max-width: 560px) {
+        .nd-duo .nd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .nd-duo .nd-tile-v { font-size: 12px; }
+        .nd-duo .nd-acts { grid-template-columns: 1fr; }
+        .nd-duo .nd-act { font-size: 11.5px; padding: 9px 8px; }
+        .nd-duo .nd-job-say { white-space: normal; }
+    }
+
+    .nd-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border-color);
+        background: radial-gradient(120% 130% at 100% 0%, rgb(var(--ws-a-600) / 0.10), transparent 55%),
+            radial-gradient(90% 120% at 0% 100%, rgb(var(--ws-b-400) / 0.08), transparent 60%), var(--bg-card);
+        transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.45s ease, border-color 0.45s ease; }
+    .nd-card.nd-up { border-color: rgb(var(--ws-b-400) / 0.28); box-shadow: 0 16px 38px -26px rgb(var(--ws-b-400) / 0.55); }
+    .nd-card.nd-warn { border-color: rgba(245, 158, 11, 0.30); }
+    .nd-card:hover { transform: translateY(-2px); box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.55); }
+    .nd-card.nd-soon { border-style: dashed; background: var(--bg-card); opacity: 0.85; }
+    .nd-card.nd-soon:hover { transform: none; }
+    .nd-card-body { padding: 15px; }
+
+    .nd-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .nd-id { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .nd-mark { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center;
+        font-size: 16px; color: #e8fbff; background: linear-gradient(140deg, rgb(var(--ws-b-400) / 0.85), rgb(var(--ws-a-600) / 0.85));
+        box-shadow: 0 8px 20px -10px rgb(var(--ws-b-400) / 0.8); }
+    .nd-card.nd-soon .nd-mark { background: rgba(127, 127, 127, 0.14); color: var(--text-muted); box-shadow: none; }
+    .nd-name-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .nd-name { font-size: 15px; font-weight: 700; color: var(--text-main); letter-spacing: 0.2px; }
+    .nd-sub { font-size: 11px; color: var(--text-muted); line-height: 1.7; }
+
+    .nd-head-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .nd-badge { padding: 5px 11px; border-radius: 20px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;
+        white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; }
+    .nd-badge.up { background: rgba(16, 185, 129, 0.12); color: var(--nd-green); border-color: rgba(16, 185, 129, 0.3); }
+    .nd-badge.plus { background: rgb(var(--ws-a-600) / 0.14); color: rgb(var(--ws-a-400)); border-color: rgb(var(--ws-a-600) / 0.35); }
+    .nd-badge.warn { background: rgba(245, 158, 11, 0.12); color: var(--nd-amber); border-color: rgba(245, 158, 11, 0.3); }
+    .nd-badge.down { background: rgba(107, 114, 128, 0.12); color: #9ca3af; border-color: rgba(107, 114, 128, 0.28); }
+    .nd-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .nd-badge.up .nd-dot, .nd-badge.plus .nd-dot { animation: ndPulse 1.9s ease-in-out infinite; }
+    @keyframes ndPulse { 0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 50% { box-shadow: 0 0 0 5px rgba(127, 127, 127, 0); opacity: 0.5; } }
+
+    /* the path the traffic takes, drawn */
+    .nd-path { display: flex; align-items: stretch; gap: 0; margin-bottom: 11px; border: 1px solid var(--border-color);
+        border-radius: 12px; overflow: hidden; background: var(--bg-detail, rgba(127, 127, 127, 0.06)); }
+    .nd-hop { flex: 1; min-width: 0; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
+    .nd-hop-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-muted); opacity: 0.85; }
+    .nd-hop-v { font-size: 12px; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* watashi: on a phone the endpoint is wider than its third of the row, so
+       it wraps instead of being cut off with an ellipsis nobody can read. */
+    @media (max-width: 560px) {
+        .nd-hop-v { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+    }
+    .nd-hop.nd-hop-node { flex: 0 0 auto; align-items: center; justify-content: center; gap: 2px;
+        background: linear-gradient(180deg, rgb(var(--ws-b-400) / 0.10), rgb(var(--ws-a-600) / 0.10)); }
+    .nd-hop.nd-hop-node .nd-hop-v { color: var(--nd-cyan); }
+    .nd-arrow { display: grid; place-items: center; padding: 0 9px; color: var(--text-muted); font-size: 10px; opacity: 0.6; }
+    .nd-card.nd-up .nd-arrow { color: var(--nd-cyan); opacity: 1; animation: ndSlide 2.4s ease-in-out infinite; }
+    @keyframes ndSlide { 0%, 100% { transform: translateX(0); opacity: 0.45; } 50% { transform: translateX(-3px); opacity: 1; } }
+    /* watashi v12.3.44dev: right to left the arrows are mirrored, so they nudge the other way */
+    html[dir="rtl"] .nd-card.nd-up .nd-arrow { animation-name: ndSlideRtl; }
+    @keyframes ndSlideRtl { 0%, 100% { transform: translateX(0); opacity: 0.45; } 50% { transform: translateX(3px); opacity: 1; } }
+
+    /* every reading is a tile: the key above, the value below, never in one line */
+    .nd-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) { .nd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .nd-tile { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color);
+        background: var(--bg-detail, rgba(127, 127, 127, 0.06)); display: flex; flex-direction: column; gap: 4px;
+        min-width: 0; transition: border-color 0.25s ease, background 0.25s ease; }
+    .nd-tile:hover { border-color: rgb(var(--ws-b-400) / 0.3); }
+    .nd-tile-k { font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; color: var(--text-muted); opacity: 0.85;
+        display: flex; align-items: center; gap: 6px; }
+    .nd-tile-k i { font-size: 10px; opacity: 0.9; }
+    .nd-tile-v { font-size: 12.5px; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nd-tile.nd-wide { grid-column: 1 / -1; }
+    .nd-tile-v.nd-quiet, .nd-hop-v.nd-quiet { color: var(--text-muted); font-weight: 600; }
+
+    .nd-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%;
+        font-family: ui-monospace, "Liberation Mono", Menlo, Consolas, monospace; }
+    .nd-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 3px 9px;
+        border-radius: 7px; background: rgb(var(--ws-b-400) / 0.12); color: var(--nd-cyan); border: 1px solid rgb(var(--ws-b-400) / 0.28); }
+    .nd-pill.quiet { background: rgba(127, 127, 127, 0.1); color: var(--text-muted); border-color: var(--border-color); }
+
+    .nd-power { display: inline-flex; align-items: center; gap: 8px; }
+    .nd-power-word { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .nd-power.on .nd-power-word { color: var(--nd-green); }
+    .nd-power .toggle-switch { transform: scale(0.78); transform-origin: center; }
+
+    .nd-job { display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+        background: rgb(var(--ws-a-600) / 0.09); border: 1px solid rgb(var(--ws-a-600) / 0.24); font-size: 11.5px; color: var(--text-main); }
+    .nd-job.nd-busy { display: flex; }
+    .nd-job i.nd-spin { color: rgb(var(--ws-a-400)); animation: ndSpin 0.9s linear infinite; }
+    .nd-job-say { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+    @keyframes ndSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .nd-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 11px; }
+    .nd-act { padding: 8px 0; border-radius: 10px; border: 1px solid var(--border-color); cursor: pointer;
+        background: var(--bg-detail, rgba(127, 127, 127, 0.06)); color: var(--text-muted); font-size: 11.5px;
+        font-weight: 700; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px;
+        transition: all 0.25s ease; }
+    .nd-act:hover:not(:disabled) { color: #fff; border-color: transparent; transform: translateY(-2px); }
+    .nd-act.ip:hover:not(:disabled) { background: linear-gradient(135deg, rgb(var(--ws-b-400)), rgb(var(--ws-b-600))); box-shadow: 0 10px 22px -12px rgb(var(--ws-b-400) / 0.9); }
+    .nd-act.route:hover:not(:disabled) { background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-a-700))); box-shadow: 0 10px 22px -12px rgb(var(--ws-a-600) / 0.9); }
+    .nd-act.conf:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 10px 22px -12px rgba(59, 130, 246, 0.9); }
+    .nd-act:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nd-act.del:disabled { background: #39414f; color: #8b95a7; box-shadow: none; opacity: 1; }
+    .nd-act.speed:hover:not(:disabled) { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 10px 22px -12px rgba(16, 185, 129, 0.9); }
+    .nd-act.log:hover:not(:disabled) { background: linear-gradient(135deg, #64748b, #475569); box-shadow: 0 10px 22px -12px rgba(100, 116, 139, 0.9); }
+    .nd-act.del:hover:not(:disabled) { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 10px 22px -12px rgba(239, 68, 68, 0.9); }
+    .nd-act i.nd-spin { animation: ndSpin 0.9s linear infinite; }
+
+    
+    .nd-run { position: relative; overflow: hidden; cursor: progress; opacity: 1 !important; }
+    .nd-run::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(90deg, transparent 20%, rgb(var(--ws-b-400) / 0.22) 50%, transparent 80%);
+        background-size: 250% 100%; animation: ndSweep 1.15s linear infinite; }
+    @keyframes ndSweep { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+    .nd-done { border-color: var(--nd-green) !important; color: var(--nd-green) !important; }
+    .nd-card.nd-working { cursor: progress; }
+    .nd-card.nd-working .nd-beam { opacity: 1; animation: ndBeam 1.3s linear infinite;
+        background: linear-gradient(90deg, transparent, var(--nd-cyan), #e2f9ff, var(--nd-cyan), transparent);
+        background-size: 250% 100%; }
+    .nd-job-note { display: none; margin-top: 6px; font-size: 10.5px; line-height: 1.9; color: var(--text-muted); }
+    .nd-job-note.nd-show { display: block; }
+
+    .nd-soon-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .nd-soon-item { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 5px 11px; border-radius: 20px;
+        border: 1px dashed var(--border-color); }
+
+    .nd-apply { display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        background: radial-gradient(120% 200% at 100% 0%, rgba(245, 158, 11, 0.14), transparent 60%), var(--bg-card);
+        border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 14px; padding: 11px 15px; font-size: 12.5px; color: var(--text-main); }
+    .nd-apply.nd-show { display: flex; }
+    .nd-apply i { color: var(--nd-amber); }
+    .nd-apply form { margin: 0; }
+    .nd-apply-say { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .nd-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    @media (max-width: 700px) { .nd-mode-grid { grid-template-columns: 1fr; } }
+    .nd-pick { display: flex; flex-direction: column; gap: 5px; text-align: start; padding: 10px 12px;
+        border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-detail, rgba(127, 127, 127, 0.06));
+        cursor: pointer; font-family: inherit; transition: all 0.25s ease; }
+    .nd-pick:hover { border-color: var(--nd-violet); transform: translateY(-2px); }
+    .nd-pick.on { border-color: var(--nd-violet); background: rgb(var(--ws-a-600) / 0.12); }
+    .nd-pick-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .nd-pick-desc { font-size: 11px; color: var(--text-muted); line-height: 1.85; }
+
+    .nd-groups { display: flex; flex-direction: column; gap: 7px; }
+    .nd-group { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px;
+        border: 1px solid var(--border-color); border-radius: 11px; background: var(--bg-detail, rgba(127, 127, 127, 0.06));
+        transition: all 0.3s ease; }
+    .nd-group.on { border-color: rgb(var(--ws-b-400) / 0.4); background: rgb(var(--ws-b-400) / 0.08); }
+    .nd-group-in { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .nd-group-name { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .nd-group-name i { color: var(--nd-cyan); width: 16px; text-align: center; }
+    .nd-group-desc { font-size: 11px; color: var(--text-muted); line-height: 1.8; }
+    .nd-group .toggle-switch { transform: scale(0.85); flex-shrink: 0; }
+    .nd-groups.nd-dim { opacity: 0.45; pointer-events: none; }
+
+    .nd-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .nd-field > label { font-size: 12px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+    .nd-field .nd-hint { font-size: 11px; color: var(--text-muted); line-height: 1.85; }
+    .nd-field textarea { width: 100%; min-height: 110px; resize: vertical; direction: ltr; }
+    .nd-field input { width: 100%; direction: ltr; }
+
+    .nd-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nd-seg button { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border-color);
+        background: var(--bg-detail, rgba(127, 127, 127, 0.06)); color: var(--text-muted); font-size: 12px;
+        font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.25s ease; }
+    .nd-seg button:hover { border-color: #3b82f6; }
+    .nd-seg button.on { border-color: #3b82f6; background: rgba(59, 130, 246, 0.14); color: #60a5fa; }
+    .nd-seg.nd-lands button { min-width: 56px; text-align: center; }
+    .nd-lands-box { max-height: 168px; overflow-y: auto; padding: 4px; border: 1px solid var(--border-color); border-radius: 10px; }
+    .nd-hidden { display: none !important; }
+
+    .nd-log { direction: ltr; text-align: left; max-height: 260px; overflow: auto; font-size: 11.5px; line-height: 1.8;
+        white-space: pre-wrap; word-break: break-word; background: var(--bg-body); border: 1px solid var(--border-color);
+        border-radius: 10px; padding: 14px; color: var(--text-main); margin: 0; }
+    .nd-live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); animation: ndLivePulse 1.6s ease-in-out infinite; }
+    @keyframes ndLivePulse { 50% { opacity: 0.35; } }
+
+    /* watashi v12.3.77dev: the per-group site picker — same tokens as the
+       group cards above, just one step smaller. */
+    .nd-group { flex-direction: column; align-items: stretch; gap: 8px; }
+    .nd-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nd-group-side { display: flex; align-items: center; gap: 8px; }
+    .nd-group-open { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
+        border-radius: 8px; width: 26px; height: 26px; cursor: pointer; font-size: 10px;
+        display: inline-flex; align-items: center; justify-content: center; }
+    .nd-group-open:hover { color: var(--text-main); border-color: rgb(var(--ws-b-400) / 0.5); }
+    .nd-group-sites { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 2px 2px; border-top: 1px dashed var(--border-color); }
+    .nd-site { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 9px; cursor: pointer;
+        border: 1px solid var(--border-color); border-radius: 999px; color: var(--text-muted); user-select: none; }
+    .nd-site input { accent-color: var(--nd-cyan); margin: 0; }
+    .nd-site.in { color: var(--text-main); border-color: rgb(var(--ws-b-400) / 0.45); background: rgb(var(--ws-b-400) / 0.07); }
+    .nd-site em { font-style: normal; font-size: 9px; opacity: 0.65; border: 1px solid var(--border-color); border-radius: 6px; padding: 0 4px; }
+    .nd-site-wrap { display: inline-flex; align-items: center; gap: 4px; }
+    .nd-covers-open { border: 1px solid var(--border-color); background: transparent; color: var(--text-muted);
+        border-radius: 8px; width: 22px; height: 26px; cursor: pointer; font-size: 9px;
+        display: inline-flex; align-items: center; justify-content: center; }
+    .nd-covers-open:hover { color: var(--text-main); border-color: rgb(var(--ws-b-400) / 0.5); }
+    .nd-covers { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; width: 100%; padding: 6px 10px;
+        border: 1px dashed var(--border-color); border-radius: 10px; }
+    .nd-covers-note { font-size: 10px; color: var(--text-muted); }
+    .nd-cover { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; color: var(--text-main);
+        background: rgb(var(--ws-b-400) / 0.07); border: 1px solid rgb(var(--ws-b-400) / 0.25);
+        display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .nd-cover input { accent-color: var(--nd-cyan); margin: 0; width: 11px; height: 11px; }
+    .nd-cover input:disabled { cursor: not-allowed; }
+    .nd-cover.on { border-color: rgb(var(--ws-b-400) / 0.55); background: rgb(var(--ws-b-400) / 0.12); }
+    .nd-cover:not(.on) { opacity: 0.55; text-decoration: line-through; }
+
+    /* watashi v12.3.80dev: the add-node picker. Same shape and words as the
+       domain mode chooser (dm-mode-*), because the two do the same job. */
+    .nd-kind-find { position: relative; margin-bottom: 18px; }
+    .nd-kind-find input { width: 100%; padding-inline-start: 38px; }
+    .nd-kind-find > i { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted); pointer-events: none; }
+    .nd-kind-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .nd-kind-card { position: relative; display: flex; flex-direction: column; gap: 8px; text-align: start; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-detail, rgba(127, 127, 127, 0.07)); cursor: pointer; font-family: inherit; transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+    .nd-kind-card:hover { border-color: rgb(var(--ws-b-400) / 0.55); transform: translateY(-2px); box-shadow: 0 8px 20px rgb(0 0 0 / 0.12); }
+    .nd-kind-name { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .nd-kind-name > i { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: rgb(var(--ws-b-400) / 0.12); color: rgb(var(--ws-b-400)); font-size: 13px; flex-shrink: 0; }
+    .nd-kind-label { flex: 1 1 auto; min-width: 0; }
+    .nd-kind-desc { font-size: 11px; color: var(--text-muted); line-height: 1.85; padding-inline-start: 42px; }
+    .nd-kind-card.nd-hide { display: none; }
+    .nd-kind-soon { align-self: flex-start; margin-inline-start: 42px; font-size: 9px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+    @media (max-width: 900px) { .nd-kind-grid { grid-template-columns: 1fr; } .nd-kind-desc { padding-inline-start: 0; } }
+
+    /* watashi v12.3.62dev: the WireGuard popup is built like the Advanced Tools
+       sheet of the Users page: one modal, .ws-tabs, .ws-pane + .ws-section cards
+       and a modal-footer per tab. */
+    .nd-wg-drop { display: flex; align-items: center; justify-content: center; gap: 10px; flex-direction: column;
+        padding: 20px 12px; border: 1px dashed var(--border-color); border-radius: 12px; cursor: pointer;
+        color: var(--text-muted); font-size: 12px; background: rgba(127, 127, 127, .045);
+        transition: border-color .2s ease, color .2s ease; }
+    .nd-wg-drop:hover, .nd-wg-drop.over { border-color: rgb(var(--ws-b-400) / 0.7); color: var(--text-main); }
+    .nd-wg-drop > i { font-size: 20px; }
+    .nd-wg-or { text-align: center; font-size: 11px; color: var(--text-muted); margin: 10px 0; }
+    .nd-wg-summary { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .nd-wg-summary span { border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 8px; }
+    .nd-wg-summary span b { color: var(--text-main); font-weight: 600; }
+    .nd-wg-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nd-wg-role { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border-color);
+        border-radius: 10px; cursor: pointer; background: var(--bg-card, transparent); transition: border-color .2s ease; }
+    .nd-wg-role:has(input:checked) { border-color: rgb(var(--ws-b-400) / 0.6); }
+    .nd-wg-role input { margin-top: 3px; accent-color: rgb(var(--ws-b-400)); }
+    .nd-wg-role b { display: block; font-size: 12px; }
+    .nd-wg-role small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.8; margin-top: 2px; }
+    .nd-wg-cfgs { display: flex; flex-direction: column; gap: 8px; }
+    .nd-wg-cfg { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border-color);
+        border-radius: 10px; background: var(--bg-card, transparent); }
+    .nd-wg-cfg-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 600; }
+    .nd-wg-cfg-name small { display: block; font-weight: 400; font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .nd-wg-cfg .nd-act { padding: 5px 9px; }
+    .nd-wg-cfgform { display: flex; flex-direction: column; gap: 12px; }
+    .nd-wg-onrow { display: flex; align-items: center; gap: 10px; }
+    .nd-wg-formfoot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
+    .nd-wg-msg { margin: 4px 0 0; }
+    .nd-wg-modal .modal-body .ws-hint { margin-bottom: 14px; }
+    @media (max-width: 600px) { .nd-wg-roles { grid-template-columns: 1fr; } }
+</style>
+
+<div class="nd-wrap">
+    <div class="nd-banner animated-item">
+        <i class="fa-solid fa-circle-nodes nd-banner-icon"></i>
+        <span>نود یک خروجی است که این سرور می‌تواند ترافیک را از آن بیرون بفرستد. هیچ چیز پشت نود نمی‌رود مگر اینکه خودت همین‌جا بگویی؛ سایت‌های داخلی هم از درون نود باز می‌مانند تا نشانی اصلی سرور دیده نشود.</span>
+    </div>
+
+    
+
+    <div class="nd-apply" id="ndApply">
+        <span class="nd-apply-say"><i class="fa-solid fa-triangle-exclamation"></i> <span>برای اینکه این تغییر به کانفیگ‌های در حال اجرا برسد، تنظیمات را اعمال کن.</span></span>
+        <form method="post" action=wsApi('actions/apply_configs') id="ndApplyForm">
+            <input type="hidden" name="csrf_token" value="preview">
+            <button type="submit" class="btn btn-green" id="ndApplyBtn"><i class="fa-solid fa-play"></i> اعمال کن</button>
+        </form>
+    </div>
+
+    <div class="nd-grid nd-duo">
+        <div class="nd-card animated-item delay-2 nd-up" id="ndCard">
+            <div class="nd-beam"></div>
+            <div class="nd-card-body">
+                <div class="nd-card-head">
+                    <div class="nd-id">
+                        <span class="nd-mark"><i class="fa-solid fa-cloud-bolt"></i></span>
+                        <div class="nd-name-group">
+                            <div class="nd-name">WARP</div>
+                            
+                            <div class="nd-sub" id="ndSub">کلادفلر، با موتور وارپ‌پلاس</div>
+                        </div>
+                    </div>
+                    <div class="nd-head-side">
+                        <span class="nd-badge plus" id="ndBadge">
+                            <span class="nd-dot"></span>
+                            <span id="ndBadgeWord">وارپ‌پلاس کار می‌کند</span>
+                        </span>
+                        <span class="nd-power on" id="ndPower">
+                            <span class="nd-power-word" id="ndPowerWord">روشن</span>
+                            <label class="toggle-switch" title="ترافیک را از این نود بفرست">
+                                <input type="checkbox" id="ndPowerBox" checked onchange="ndPower(this.checked)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </span>
+                    </div>
+                </div>
+
+                
+                <div class="nd-path">
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">خود این سرور، بدون نود</span>
+                        <span class="nd-hop-v nd-ltr" id="ndServerIp">185.212.44.18</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop nd-hop-node">
+                        <span class="nd-hop-k">حالت موتور</span>
+                        <span class="nd-hop-v nd-ltr" id="ndModeSay">warp + scan</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">آی‌پی خروجی</span>
+                        <span class="nd-hop-v nd-ltr" id="ndIp">104.28.219.74</span>
+                    </div>
+                </div>
+
+                <div class="nd-tiles">
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
+                        <span class="nd-tile-v nd-ltr" id="ndWhere">DE / FRA / Frankfurt</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
+                        <span class="nd-tile-v nd-ltr" id="ndOrg">Cloudflare, Inc.</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
+                        <span class="nd-tile-v" id="ndRouteSay">5 گروه</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
+                        <span class="nd-tile-v nd-ltr" id="ndEngine">warp-plus 1.2.24</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-server"></i> سرویس</span>
+                        <span class="nd-tile-v nd-ltr" id="ndUnit">running</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
+                        <span class="nd-tile-v" id="ndCount">5</span>
+                    </div>
+                </div>
+
+                <div class="nd-job" id="ndJob" style="display: none;">
+                    <i class="fa-solid fa-circle-notch nd-spin"></i>
+                    <span class="nd-job-say nd-ltr" id="ndJobSay">در حال انجام...</span>
+                    
+                    <button type="button" class="nd-act" id="ndLogBtn" data-nd-keep="1" style="padding: 4px 10px;" onclick="ndLog()">نمایش لاگ</button>
+                </div>
+                
+                <div class="nd-job-note" id="ndJobNote">این کار معمولاً ۱۰ تا ۴۰ ثانیه طول می‌کشد.</div>
+
+                <div class="nd-acts">
+                    <button type="button" class="nd-act ip" id="ndIpBtn" onclick="ndChangeIp()"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
+                    <button type="button" class="nd-act route" onclick="ndOpenRoute()"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
+                    <button type="button" class="nd-act conf" onclick="ndOpenConf()"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
+                </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act speed" id="ndSpeedBtn" onclick="ndSpeed()"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
+                    <button type="button" class="nd-act log" id="ndLiveBtn" onclick="ndLiveOpen()"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
+                    
+                    <button type="button" class="nd-act del" id="ndDelBtn" disabled title="حذف وارپ هنوز فعال نیست."><i class="fa-solid fa-trash"></i> حذف</button>
+                </div>
+            </div>
+        </div>
+
+        
+        
+        
+        
+        
+        <div class="nd-card nd-wg-card animated-item delay-2 nd-up" data-node="frankfurt">
+            <div class="nd-beam"></div>
+            <div class="nd-card-body">
+                <div class="nd-card-head">
+                    <div class="nd-id">
+                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div class="nd-name-group">
+                            <div class="nd-name nd-ltr">frankfurt</div>
+                            <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
+                        </div>
+                    </div>
+                    <div class="nd-head-side">
+                        <span class="nd-badge up nd-wg-badge"><span class="nd-dot"></span>
+                            <span class="nd-wg-badge-word">کار می‌کند</span></span>
+                        <label class="toggle-switch" title="ترافیک را از این نود بفرست">
+                            <input type="checkbox" data-wg-toggle="1" data-node="frankfurt" onchange="ndWgPower('frankfurt', this.checked)" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="nd-path">
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">اندپوینت</span>
+                        <span class="nd-hop-v nd-ltr">198.51.100.7:51820</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop nd-hop-node">
+                        <span class="nd-hop-k">نشانی تونل</span>
+                        <span class="nd-hop-v nd-ltr">10.66.66.2/32</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">خروج</span>
+                        <span class="nd-hop-v nd-ltr">198.51.100.7</span>
+                    </div>
+                </div>
+                <div class="nd-tiles">
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="frankfurt">DE</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="frankfurt">Hetzner Online GmbH</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
+                        <span class="nd-tile-v nd-wg-route-say">خاموش</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
+                        <span class="nd-tile-v nd-ltr">xray</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
+                        <span class="nd-tile-v nd-wg-service">کار می‌کند</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
+                        <span class="nd-tile-v">0</span>
+                    </div>
+                </div>
+                <div class="nd-job" style="display: none;">
+                    <i class="fa-solid fa-circle-notch nd-spin"></i>
+                    <span class="nd-job-say nd-ltr"></span>
+                </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act ip" onclick="ndWgAct('frankfurt', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
+                    <button type="button" class="nd-act route" onclick="ndWgAct('frankfurt', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
+                    <button type="button" class="nd-act conf" onclick="ndWgAct('frankfurt', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
+                    <button type="button" class="nd-act speed" onclick="ndWgAct('frankfurt', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
+                    <button type="button" class="nd-act log" onclick="ndWgAct('frankfurt', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
+                    <button type="button" class="nd-act del" onclick="ndWgAct('frankfurt', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
+                </div>
+            </div>
+        </div>
+        
+        
+        
+        
+        <div class="nd-card nd-wg-card animated-item delay-3 nd-warn" data-node="amsterdam">
+            <div class="nd-beam"></div>
+            <div class="nd-card-body">
+                <div class="nd-card-head">
+                    <div class="nd-id">
+                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
+                        <div class="nd-name-group">
+                            <div class="nd-name nd-ltr">amsterdam</div>
+                            <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
+                        </div>
+                    </div>
+                    <div class="nd-head-side">
+                        <span class="nd-badge warn nd-wg-badge"><span class="nd-dot"></span>
+                            <span class="nd-wg-badge-word">جواب نمی‌دهد</span></span>
+                        <label class="toggle-switch" title="ترافیک را از این نود بفرست">
+                            <input type="checkbox" data-wg-toggle="1" data-node="amsterdam" onchange="ndWgPower('amsterdam', this.checked)" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="nd-path">
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">اندپوینت</span>
+                        <span class="nd-hop-v nd-ltr">203.0.113.24:51820</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop nd-hop-node">
+                        <span class="nd-hop-k">نشانی تونل</span>
+                        <span class="nd-hop-v nd-ltr">10.66.66.6/32</span>
+                    </div>
+                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+                    <div class="nd-hop">
+                        <span class="nd-hop-k">خروج</span>
+                        <span class="nd-hop-v nd-ltr">203.0.113.24</span>
+                    </div>
+                </div>
+                <div class="nd-tiles">
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="amsterdam">NL</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
+                        <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="amsterdam">DigitalOcean, LLC</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
+                        <span class="nd-tile-v nd-wg-route-say">خاموش</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
+                        <span class="nd-tile-v nd-ltr">xray</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
+                        <span class="nd-tile-v nd-wg-service">جواب نمی‌دهد</span>
+                    </div>
+                    <div class="nd-tile">
+                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
+                        <span class="nd-tile-v">0</span>
+                    </div>
+                </div>
+                <div class="nd-job" style="display: none;">
+                    <i class="fa-solid fa-circle-notch nd-spin"></i>
+                    <span class="nd-job-say nd-ltr"></span>
+                </div>
+                <div class="nd-acts">
+                    <button type="button" class="nd-act ip" onclick="ndWgAct('amsterdam', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
+                    <button type="button" class="nd-act route" onclick="ndWgAct('amsterdam', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
+                    <button type="button" class="nd-act conf" onclick="ndWgAct('amsterdam', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
+                    <button type="button" class="nd-act speed" onclick="ndWgAct('amsterdam', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
+                    <button type="button" class="nd-act log" onclick="ndWgAct('amsterdam', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
+                    <button type="button" class="nd-act del" onclick="ndWgAct('amsterdam', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
+                </div>
+            </div>
+        </div>
+        
+        
+    </div>
+
+    <div class="modal-overlay" id="ndWgModal">
+        <div class="modal-box nd-wg-modal" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-shield-halved"></i> <span id="ndWgTitle">افزودن نود وایرگارد</span></h3>
+                <button type="button" class="modal-close" onclick="ndHide('ndWgModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="ws-tabs" role="tablist">
+                <button type="button" class="ws-tab active" data-wg-tab="conf" role="tab" onclick="ndWgTab('conf')"><i class="fa-solid fa-file-shield"></i> پیکربندی نود</button>
+                <button type="button" class="ws-tab" data-wg-tab="settings" role="tab" onclick="ndWgTab('settings')"><i class="fa-solid fa-sliders"></i> تنظیمات</button>
+                <button type="button" class="ws-tab" data-wg-tab="configs" role="tab" onclick="ndWgTab('configs')"><i class="fa-solid fa-layer-group"></i> کانفیگ‌های چندلوکیشنی</button>
+            </div>
+
+            <form id="ndWgForm" class="ws-pane active" data-wg-pane="conf" onsubmit="return ndWgSave(event)">
+                <input type="hidden" name="csrf_token" value="preview">
+                <input type="hidden" id="ndWgOrig" value="">
+                <div class="modal-body">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-tag"></i> نام نود</span>
+                            <span class="ws-section-note">گزینهٔ خروج اینباندها</span>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgName"><i class="fa-solid fa-signature"></i> نام نود</label>
+                                <input class="form-input nd-ltr" id="ndWgName" name="name" required maxlength="32"
+                                       pattern="[a-z0-9][a-z0-9_-]{0,31}" placeholder="wg-provider-1">
+                                <span class="ws-hint" style="margin: 0;">حروف لاتین، رقم، - یا _. این نام، گزینه‌ی خروج اینباندها می‌شود.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-file-import"></i> فایل کانف</span>
+                            <span class="ws-section-note">جای‌گذاری یا بارگذاری</span>
+                        </div>
+                        <div class="nd-wg-drop" id="ndWgDrop" onclick="document.getElementById('ndWgFile').click()">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span id="ndWgDropSay">فایل .conf را همین‌جا رها کنید یا برای انتخاب کلیک کنید</span>
+                            <input type="file" id="ndWgFile" accept=".conf,.txt,text/plain" onchange="ndWgFilePicked(this)" style="display: none;">
+                        </div>
+                        <div class="nd-wg-or">یا اینجا جای‌گذاری کنید</div>
+                        <textarea class="form-input nd-ltr" id="ndWgConf" rows="9"
+                                  oninput="ndWgSummary()"
+                                  placeholder="[Interface]&#10;PrivateKey = ...&#10;Address = 10.x.x.x/32&#10;DNS = 1.1.1.1&#10;&#10;[Peer]&#10;PublicKey = ...&#10;AllowedIPs = 0.0.0.0/0&#10;Endpoint = host:port"></textarea>
+                        <div class="nd-wg-summary" id="ndWgSummary"></div>
+                    </div>
+                    <div class="ws-hint nd-wg-msg" id="ndWgMsg" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="ndHide('ndWgModal')">لغو</button>
+                    <button type="submit" class="btn btn-green" id="ndWgSaveBtn"><i class="fa-solid fa-floppy-disk"></i> ذخیره‌ی نود</button>
+                </div>
+            </form>
+
+            <form id="ndWgSetForm" class="ws-pane" data-wg-pane="settings" onsubmit="return ndWgSettingsSave(event)">
+                <div class="modal-body">
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-user-shield"></i> نقش‌های این نود</span>
+                            <span class="ws-section-note">ادمین تصمیم می‌گیرد</span>
+                        </div>
+                        <div class="nd-wg-roles">
+                            <label class="nd-wg-role"><input type="checkbox" id="ndWgRoleExit" checked>
+                                <span><b>خروج</b><small>سایت‌های انتخاب‌شده روی کارت از آدرس این نود خارج می‌شوند.</small></span></label>
+                            <label class="nd-wg-role"><input type="checkbox" id="ndWgRoleMulti">
+                                <span><b>چندلوکیشنی</b><small>برای این نود کانفیگ اختصاصی بسازید؛ هر کانفیگ همهٔ سایت‌ها یا فقط سایت‌های انتخاب‌شده را از این نود عبور می‌دهد.</small></span></label>
+                        </div>
+                    </div>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-sliders"></i> تانل</span>
+                            <span class="ws-section-note">دی‌ان‌اس، ام‌تی‌یو و کیپ‌الایو</span>
+                        </div>
+                        <div class="form-grid ws-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgDns"><i class="fa-solid fa-server"></i> دی‌ان‌اس</label>
+                                <input class="form-input nd-ltr" id="ndWgDns" placeholder="1.1.1.1, 8.8.8.8">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgMtu"><i class="fa-solid fa-ruler-horizontal"></i> ام‌تی‌یو</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgMtu" type="number" min="576" max="1500" value="1420">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgKeep"><i class="fa-solid fa-heart-pulse"></i> کیپ‌الایو (ثانیه)</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgKeep" type="number" min="0" max="65535" value="0">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label class="form-label" for="ndWgDomain"><i class="fa-solid fa-globe"></i> دامنهٔ این نود</label>
+                                <input class="form-input nd-ltr" id="ndWgDomain" placeholder="node1.example.com">
+                                <span class="ws-hint" style="margin: 0;">این دامنه در هیچ کانفیگ عادی نمی‌آید؛ صفحهٔ دامنه‌ها آن را با برچسب نودش نشان می‌دهد.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ws-hint nd-wg-msg" id="ndWgSetMsg" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="ndHide('ndWgModal')">لغو</button>
+                    <button type="submit" class="btn btn-green" id="ndWgSetBtn"><i class="fa-solid fa-floppy-disk"></i> ذخیره تنظیمات</button>
+                </div>
+            </form>
+
+            <div class="ws-pane" data-wg-pane="configs">
+                <div class="modal-body">
+                    <p class="ws-hint">هر کانفیگ یک آدرس جدا برای این نود است. روی دامنه و پورت همین نود ارائه می‌شود و صفحهٔ اینباندها آن را نشان نمی‌دهد.</p>
+                    <div class="ws-section">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-layer-group"></i> کانفیگ‌ها</span>
+                            <span class="ws-section-note" id="ndWgCfgCount"></span>
+                        </div>
+                        <div class="ws-hint" id="ndWgCfgEmpty">هنوز کانفیگی نیست. یکی اضافه کنید تا آدرسش روی دامنهٔ نود ارائه شود.</div>
+                        <div class="nd-wg-cfgs" id="ndWgCfgList"></div>
+                    </div>
+                    <div class="ws-section nd-wg-cfgform" id="ndWgCfgForm" style="display: none;">
+                        <div class="ws-section-head">
+                            <span class="ws-section-title"><i class="fa-solid fa-plus"></i> افزودن کانفیگ</span>
+                        </div>
+                        <input type="hidden" id="ndWgCfgId" value="">
+                        <div class="form-grid ws-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgRemark"><i class="fa-solid fa-signature"></i> نام</label>
+                                <input class="form-input" id="ndWgCfgRemark" maxlength="64">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgProto"><i class="fa-solid fa-code"></i> نوع کانفیگ</label>
+                                <select class="form-input nd-ltr" id="ndWgCfgProto"></select>
+                                <span class="ws-hint" style="margin: 0;">همان نوع‌هایی که پنل برای پروکسی‌های روشن می‌سازد. آدرس این کانفیگ همان دامنهٔ خود نود می‌ماند.</span>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ndWgCfgPort"><i class="fa-solid fa-plug"></i> پورت</label>
+                                <div class="number-input-group">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepDown()"><i class="fa-solid fa-minus"></i></button>
+                                    <input class="nd-ltr" id="ndWgCfgPort" type="number" min="1" max="65535">
+                                    <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label class="form-label" for="ndWgCfgSites"><i class="fa-solid fa-list-check"></i> سایت‌ها (خالی یعنی همه)</label>
+                                <input class="form-input nd-ltr" id="ndWgCfgSites" placeholder="example.com, chat.example.org">
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <div class="nd-wg-onrow">
+                                    <label class="toggle-switch" for="ndWgCfgEnable">
+                                        <input type="checkbox" id="ndWgCfgEnable" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <span class="ws-hint" style="margin: 0;">روشن</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ws-hint nd-wg-msg" id="ndWgCfgMsg" style="display: none;"></div>
+                        <div class="nd-wg-formfoot">
+                            <button type="button" class="btn btn-primary" onclick="ndWgCfgCancel()">لغو</button>
+                            <button type="button" class="btn btn-green" id="ndWgCfgSaveBtn" onclick="ndWgCfgSave()"><i class="fa-solid fa-floppy-disk"></i> ذخیره کانفیگ</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" id="ndWgCfgFoot">
+                    <button type="button" class="btn btn-green" id="ndWgCfgAddBtn" onclick="ndWgCfgNew()"><i class="fa-solid fa-plus"></i> افزودن کانفیگ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="modal-overlay" id="ndRouteModal">
+    <div class="modal-box" style="max-width: 720px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-route" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> چه چیزی از این نود عبور کند</div>
+            <button type="button" class="modal-close" onclick="ndHide('ndRouteModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="nd-mode-grid">
+                <button type="button" class="nd-pick on" id="ndPickCustom" onclick="ndPickMode('custom')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-hand-pointer"></i> فقط آنچه خودم انتخاب می‌کنم</span>
+                    <span class="nd-pick-desc">باقی ترافیک مستقیم از همین سرور بیرون می‌رود.</span>
+                </button>
+                <button type="button" class="nd-pick" id="ndPickAll" onclick="ndPickMode('all')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-globe"></i> همه چیز</span>
+                    <span class="nd-pick-desc">تمام اتصال‌های همه کاربران از این نود بیرون می‌روند.</span>
+                </button>
+            </div>
+
+            <div class="nd-groups" id="ndGroups">
+                
+                <div class="nd-group on" id="ndGroupir" data-group="ir">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-house-flag"></i> سایت‌های داخلی</span>
+                        <span class="nd-group-desc">سایت‌های ایرانی به‌عمد از درون نود باز می‌شوند تا نشانی اصلی این سرور هرگز به آن‌ها نخورد و فیلتر نشود. اگر خاموشش کنی این سایت‌ها رد می‌شوند، نه اینکه مستقیم از سرور باز شوند.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="ir" checked onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group on" id="ndGroupgoogle" data-group="google">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-brands fa-google"></i> گوگل</span>
+                        <span class="nd-group-desc">سرچ، پلی، یوتیوب و باقی سرویس‌های گوگل.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitesgoogle" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('google')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="google" checked onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitesgoogle">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapgoogle0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="google" value="google" checked onchange="ndSitePaint(this)"><span>google</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('google', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversgoogle0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:search" checked disabled onchange="ndCoverPaint(this)"><span>جستجو</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:youtube" onchange="ndCoverPaint(this)"><span>یوتیوب</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:gemini" checked onchange="ndCoverPaint(this)"><span>جمینی (Gemini)</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:gmail" checked onchange="ndCoverPaint(this)"><span>Gmail</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:drive" checked onchange="ndCoverPaint(this)"><span>Google Drive</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:play" checked onchange="ndCoverPaint(this)"><span>Google Play</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:maps" checked onchange="ndCoverPaint(this)"><span>Google Maps</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:photos" checked onchange="ndCoverPaint(this)"><span>Google Photos</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:cloud" checked onchange="ndCoverPaint(this)"><span>Google Cloud</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:android" checked onchange="ndCoverPaint(this)"><span>Android / Firebase</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="google" value="google:blogger" checked onchange="ndCoverPaint(this)"><span>Blogger</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group on" id="ndGroupai" data-group="ai">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-robot"></i> سرویس‌های هوش مصنوعی</span>
+                        <span class="nd-group-desc">اوپن‌ای‌آی و سایت‌های هم‌خانواده‌اش.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitesai" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('ai')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="ai" checked onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitesai">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapai0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="ai" value="openai" checked onchange="ndSitePaint(this)"><span>openai</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('ai', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversai0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="openai" value="openai:chatgpt" checked onchange="ndCoverPaint(this)"><span>ChatGPT</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="openai" value="openai:api" checked onchange="ndCoverPaint(this)"><span>API OpenAI</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="openai" value="openai:sora" checked onchange="ndCoverPaint(this)"><span>Sora</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="openai" value="openai:auth" checked onchange="ndCoverPaint(this)"><span>Auth OpenAI</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="ai" value="openai.com" checked onchange="ndSitePaint(this)"><span>openai.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="ai" value="ai.com" checked onchange="ndSitePaint(this)"><span>ai.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group on" id="ndGroupstreaming" data-group="streaming">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-film"></i> استریم و انیمه</span>
+                        <span class="nd-group-desc">نتفلیکس، اسپاتیفای، تیک‌تاک و سایت‌های انیمه.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitesstreaming" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('streaming')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="streaming" checked onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitesstreaming">
+                      
+                      
+                      
+                      <div class="nd-site-wrap" id="ndWrapstreaming0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="streaming" value="netflix" onchange="ndSitePaint(this)"><span>netflix</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('streaming', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversstreaming0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="netflix" value="netflix:app" checked disabled onchange="ndCoverPaint(this)"><span>Netflix وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapstreaming1">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="streaming" value="spotify" checked onchange="ndSitePaint(this)"><span>spotify</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('streaming', 1)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversstreaming1">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="spotify" value="spotify:app" checked disabled onchange="ndCoverPaint(this)"><span>Spotify وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapstreaming2">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="streaming" value="tiktok" checked onchange="ndSitePaint(this)"><span>tiktok</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('streaming', 2)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversstreaming2">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="tiktok" value="tiktok:app" checked disabled onchange="ndCoverPaint(this)"><span>TikTok وب</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapstreaming3">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="streaming" value="bytedance" checked onchange="ndSitePaint(this)"><span>bytedance</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('streaming', 3)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversstreaming3">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="bytedance" value="bytedance:capcut" checked disabled onchange="ndCoverPaint(this)"><span>CapCut</span></label>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="bytedance" value="bytedance:services" checked disabled onchange="ndCoverPaint(this)"><span>سرویس‌های ByteDance</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="lookmovie2.to" checked onchange="ndSitePaint(this)"><span>lookmovie2.to</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="9anime.me" checked onchange="ndSitePaint(this)"><span>9anime.me</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="livechart.me" checked onchange="ndSitePaint(this)"><span>livechart.me</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="myanimelist.net" checked onchange="ndSitePaint(this)"><span>myanimelist.net</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="tunetank.com" checked onchange="ndSitePaint(this)"><span>tunetank.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="streaming" value="kmplayer.com" checked onchange="ndSitePaint(this)"><span>kmplayer.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndGroupsocial" data-group="social">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-comments"></i> شبکه‌های اجتماعی</span>
+                        <span class="nd-group-desc">ردیت، اسنپ‌چت و سایت‌های اجتماعی کوچک‌تر.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitessocial" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('social')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="social" onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitessocial">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapsocial0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="social" value="reddit" checked onchange="ndSitePaint(this)"><span>reddit</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('social', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoverssocial0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="reddit" value="reddit:app" checked disabled onchange="ndCoverPaint(this)"><span>Reddit وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="social" value="snapchat.com" checked onchange="ndSitePaint(this)"><span>snapchat.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="social" value="clubhouse.com" checked onchange="ndSitePaint(this)"><span>clubhouse.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="social" value="omegle.com" checked onchange="ndSitePaint(this)"><span>omegle.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="social" value="behance.net" checked onchange="ndSitePaint(this)"><span>behance.net</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndGroupdev" data-group="dev">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-code"></i> توسعه‌دهنده‌ها و رام‌ها</span>
+                        <span class="nd-group-desc">سایت‌های برنامه‌نویسی، رام‌های سفارشی و ماد بازی.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitesdev" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('dev')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="dev" onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitesdev">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapdev0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="dev" value="nvidia" checked onchange="ndSitePaint(this)"><span>nvidia</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('dev', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversdev0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="nvidia" value="nvidia:app" checked disabled onchange="ndCoverPaint(this)"><span>NVIDIA (GeForce، درایور، CUDA)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWrapdev1">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="dev" value="unity" checked onchange="ndSitePaint(this)"><span>unity</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('dev', 1)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoversdev1">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="unity" value="unity:app" checked disabled onchange="ndCoverPaint(this)"><span>Unity (asset store، مجوزها)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="dev" value="developer.mozilla.org" checked onchange="ndSitePaint(this)"><span>developer.mozilla.org</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="dev" value="flutter.dev" checked onchange="ndSitePaint(this)"><span>flutter.dev</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="dev" value="xda-developers.com" checked onchange="ndSitePaint(this)"><span>xda-developers.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="dev" value="gamebanana.com" checked onchange="ndSitePaint(this)"><span>gamebanana.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group on" id="ndGrouptools" data-group="tools">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-screwdriver-wrench"></i> ابزار و طراحی</span>
+                        <span class="nd-group-desc">طراحی، فونت، تست سرعت و ابزارهای کوچک.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndSitestools" title="نمایش سایت‌های این گروه" onclick="ndToggleSites('tools')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="nd-group-box" value="tools" checked onchange="ndGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndSitestools">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWraptools0">
+                        <label class="nd-site"><input type="checkbox" class="nd-site-box" data-group="tools" value="speedtest" checked onchange="ndSitePaint(this)"><span>speedtest</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndToggleCovers('tools', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndCoverstools0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وارپ برود"><input type="checkbox" class="nd-cover-box" data-cgroup="speedtest" value="speedtest:app" checked disabled onchange="ndCoverPaint(this)"><span>Speedtest (Ookla)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="tools" value="ip.gs" checked onchange="ndSitePaint(this)"><span>ip.gs</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="tools" value="ipinfo.io" checked onchange="ndSitePaint(this)"><span>ipinfo.io</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="tools" value="freepik.com" checked onchange="ndSitePaint(this)"><span>freepik.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="tools" value="flaticon.com" checked onchange="ndSitePaint(this)"><span>flaticon.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="nd-site-box" data-group="tools" value="adobe.com" checked onchange="ndSitePaint(this)"><span>adobe.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+            </div>
+
+            <div class="nd-field">
+                <label for="ndSites"><i class="fa-solid fa-pen-to-square"></i> سایت‌هایی که دستی اضافه می‌کنی</label>
+                <textarea class="form-input" id="ndSites" rows="5" spellcheck="false" placeholder="example.com"></textarea>
+                <span class="nd-hint">هر خط یک دامنه. تمام زیردامنه‌هایش هم همراهش می‌آیند.</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ndHide('ndRouteModal')">لغو</button>
+            <button type="button" class="btn btn-green" id="ndRouteSave" onclick="ndSaveRoute()"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ndWgRouteModal">
+    <div class="modal-box" style="max-width: 720px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-route" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> چه چیزی از این نود وایرگارد رد شود</div>
+            <button type="button" class="modal-close" onclick="ndWgRouteHide()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="nd-mode-grid">
+                <button type="button" class="nd-pick on" id="ndWgPickCustom" onclick="ndWgMode('custom')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-hand-pointer"></i> فقط آنچه خودم انتخاب می‌کنم</span>
+                    <span class="nd-pick-desc">باقی ترافیک مستقیم از همین سرور بیرون می‌رود.</span>
+                </button>
+                <button type="button" class="nd-pick" id="ndWgPickAll" onclick="ndWgMode('all')">
+                    <span class="nd-pick-name"><i class="fa-solid fa-globe"></i> همه چیز</span>
+                    <span class="nd-pick-desc">تمام اتصال‌های همه کاربران از این نود بیرون می‌روند.</span>
+                </button>
+            </div>
+            <div class="nd-groups" id="ndWgGroups">
+                
+                <div class="nd-group" id="ndWgGroupir" data-group="ir">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-house-flag"></i> سایت‌های داخلی</span>
+                        <span class="nd-group-desc">سایت‌های ایرانی به‌عمد از درون نود باز می‌شوند تا نشانی اصلی این سرور هرگز به آن‌ها نخورد و فیلتر نشود. اگر خاموشش کنی این سایت‌ها رد می‌شوند، نه اینکه مستقیم از سرور باز شوند.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="ir" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGroupgoogle" data-group="google">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-brands fa-google"></i> گوگل</span>
+                        <span class="nd-group-desc">سرچ، پلی، یوتیوب و باقی سرویس‌های گوگل.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitesgoogle" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('google')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="google" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitesgoogle">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapgoogle0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="google" value="google" checked onchange="ndWgSitePaint(this)"><span>google</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('google', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversgoogle0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:search" checked disabled onchange="ndWgCoverPaint(this)"><span>جستجو</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:youtube" checked onchange="ndWgCoverPaint(this)"><span>یوتیوب</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:gemini" checked onchange="ndWgCoverPaint(this)"><span>جمینی (Gemini)</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:gmail" checked onchange="ndWgCoverPaint(this)"><span>Gmail</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:drive" checked onchange="ndWgCoverPaint(this)"><span>Google Drive</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:play" checked onchange="ndWgCoverPaint(this)"><span>Google Play</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:maps" checked onchange="ndWgCoverPaint(this)"><span>Google Maps</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:photos" checked onchange="ndWgCoverPaint(this)"><span>Google Photos</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:cloud" checked onchange="ndWgCoverPaint(this)"><span>Google Cloud</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:android" checked onchange="ndWgCoverPaint(this)"><span>Android / Firebase</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="google" value="google:blogger" checked onchange="ndWgCoverPaint(this)"><span>Blogger</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGroupai" data-group="ai">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-robot"></i> سرویس‌های هوش مصنوعی</span>
+                        <span class="nd-group-desc">اوپن‌ای‌آی و سایت‌های هم‌خانواده‌اش.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitesai" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('ai')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="ai" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitesai">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapai0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="ai" value="openai" checked onchange="ndWgSitePaint(this)"><span>openai</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('ai', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversai0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="openai" value="openai:chatgpt" checked onchange="ndWgCoverPaint(this)"><span>ChatGPT</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="openai" value="openai:api" checked onchange="ndWgCoverPaint(this)"><span>API OpenAI</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="openai" value="openai:sora" checked onchange="ndWgCoverPaint(this)"><span>Sora</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="openai" value="openai:auth" checked onchange="ndWgCoverPaint(this)"><span>Auth OpenAI</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="ai" value="openai.com" checked onchange="ndWgSitePaint(this)"><span>openai.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="ai" value="ai.com" checked onchange="ndWgSitePaint(this)"><span>ai.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGroupstreaming" data-group="streaming">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-film"></i> استریم و انیمه</span>
+                        <span class="nd-group-desc">نتفلیکس، اسپاتیفای، تیک‌تاک و سایت‌های انیمه.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitesstreaming" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('streaming')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="streaming" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitesstreaming">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapstreaming0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="netflix" checked onchange="ndWgSitePaint(this)"><span>netflix</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('streaming', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversstreaming0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="netflix" value="netflix:app" checked disabled onchange="ndWgCoverPaint(this)"><span>Netflix وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapstreaming1">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="spotify" checked onchange="ndWgSitePaint(this)"><span>spotify</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('streaming', 1)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversstreaming1">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="spotify" value="spotify:app" checked disabled onchange="ndWgCoverPaint(this)"><span>Spotify وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapstreaming2">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="tiktok" checked onchange="ndWgSitePaint(this)"><span>tiktok</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('streaming', 2)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversstreaming2">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="tiktok" value="tiktok:app" checked disabled onchange="ndWgCoverPaint(this)"><span>TikTok وب</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapstreaming3">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="bytedance" checked onchange="ndWgSitePaint(this)"><span>bytedance</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('streaming', 3)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversstreaming3">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="bytedance" value="bytedance:capcut" checked disabled onchange="ndWgCoverPaint(this)"><span>CapCut</span></label>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="bytedance" value="bytedance:services" checked disabled onchange="ndWgCoverPaint(this)"><span>سرویس‌های ByteDance</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="lookmovie2.to" checked onchange="ndWgSitePaint(this)"><span>lookmovie2.to</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="9anime.me" checked onchange="ndWgSitePaint(this)"><span>9anime.me</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="livechart.me" checked onchange="ndWgSitePaint(this)"><span>livechart.me</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="myanimelist.net" checked onchange="ndWgSitePaint(this)"><span>myanimelist.net</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="tunetank.com" checked onchange="ndWgSitePaint(this)"><span>tunetank.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="streaming" value="kmplayer.com" checked onchange="ndWgSitePaint(this)"><span>kmplayer.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGroupsocial" data-group="social">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-comments"></i> شبکه‌های اجتماعی</span>
+                        <span class="nd-group-desc">ردیت، اسنپ‌چت و سایت‌های اجتماعی کوچک‌تر.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitessocial" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('social')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="social" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitessocial">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapsocial0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="social" value="reddit" checked onchange="ndWgSitePaint(this)"><span>reddit</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('social', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoverssocial0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="reddit" value="reddit:app" checked disabled onchange="ndWgCoverPaint(this)"><span>Reddit وب و اپ</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="social" value="snapchat.com" checked onchange="ndWgSitePaint(this)"><span>snapchat.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="social" value="clubhouse.com" checked onchange="ndWgSitePaint(this)"><span>clubhouse.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="social" value="omegle.com" checked onchange="ndWgSitePaint(this)"><span>omegle.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="social" value="behance.net" checked onchange="ndWgSitePaint(this)"><span>behance.net</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGroupdev" data-group="dev">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-code"></i> توسعه‌دهنده‌ها و رام‌ها</span>
+                        <span class="nd-group-desc">سایت‌های برنامه‌نویسی، رام‌های سفارشی و ماد بازی.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitesdev" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('dev')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="dev" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitesdev">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapdev0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="nvidia" checked onchange="ndWgSitePaint(this)"><span>nvidia</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('dev', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversdev0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="nvidia" value="nvidia:app" checked disabled onchange="ndWgCoverPaint(this)"><span>NVIDIA (GeForce، درایور، CUDA)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWrapdev1">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="unity" checked onchange="ndWgSitePaint(this)"><span>unity</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('dev', 1)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoversdev1">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="unity" value="unity:app" checked disabled onchange="ndWgCoverPaint(this)"><span>Unity (asset store، مجوزها)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="developer.mozilla.org" checked onchange="ndWgSitePaint(this)"><span>developer.mozilla.org</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="flutter.dev" checked onchange="ndWgSitePaint(this)"><span>flutter.dev</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="xda-developers.com" checked onchange="ndWgSitePaint(this)"><span>xda-developers.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="dev" value="gamebanana.com" checked onchange="ndWgSitePaint(this)"><span>gamebanana.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+                <div class="nd-group" id="ndWgGrouptools" data-group="tools">
+                    <div class="nd-group-head">
+                    <span class="nd-group-in">
+                        <span class="nd-group-name"><i class="fa-solid fa-screwdriver-wrench"></i> ابزار و طراحی</span>
+                        <span class="nd-group-desc">طراحی، فونت، تست سرعت و ابزارهای کوچک.</span>
+                    </span>
+                    <span class="nd-group-side">
+                      
+                      <button type="button" class="nd-group-open" data-open="ndWgSitestools" title="نمایش سایت‌های این گروه" onclick="ndWgToggleSites('tools')"><i class="fa-solid fa-chevron-down"></i></button>
+                      
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="ndWg-group-box" value="tools" onchange="ndWgGroupPaint()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    </span>
+                    </div>
+                    
+                    <div class="nd-group-sites nd-hidden" id="ndWgSitestools">
+                      
+                      
+                      
+                      <div class="nd-site-wrap in" id="ndWgWraptools0">
+                        <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="speedtest" checked onchange="ndWgSitePaint(this)"><span>speedtest</span><em>مجموعه‌قاعده</em></label>
+                        <button type="button" class="nd-covers-open" onclick="ndWgToggleCovers('tools', 0)" title="این مجموعه‌قاعده چه چیزی را پوشش می‌دهد"><i class="fa-solid fa-chevron-down"></i></button>
+                      </div>
+                      <div class="nd-covers nd-hidden" id="ndWgCoverstools0">
+                        <span class="nd-covers-note">این مجموعه‌قاعده پوشش می‌دهد:</span>
+                        
+                        
+                        
+                        <label class="nd-cover on" title="تیک بزن چه چیزی پشت وایرگارد برود"><input type="checkbox" class="ndWg-cover-box" data-cgroup="speedtest" value="speedtest:app" checked disabled onchange="ndWgCoverPaint(this)"><span>Speedtest (Ookla)</span></label>
+                        
+                      </div>
+                      
+                      
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="ip.gs" checked onchange="ndWgSitePaint(this)"><span>ip.gs</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="ipinfo.io" checked onchange="ndWgSitePaint(this)"><span>ipinfo.io</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="freepik.com" checked onchange="ndWgSitePaint(this)"><span>freepik.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="flaticon.com" checked onchange="ndWgSitePaint(this)"><span>flaticon.com</span></label>
+                      
+                      <label class="nd-site in"><input type="checkbox" class="ndWg-site-box" data-group="tools" value="adobe.com" checked onchange="ndWgSitePaint(this)"><span>adobe.com</span></label>
+                      
+                    </div>
+                    
+                </div>
+                
+            </div>
+            <div class="nd-field">
+                <label for="ndWgSiteText"><i class="fa-solid fa-pen-to-square"></i> سایت‌هایی که دستی اضافه می‌کنی</label>
+                <textarea class="form-input" id="ndWgSiteText" rows="5" spellcheck="false" placeholder="example.com"></textarea>
+                <span class="nd-hint">هر خط یک دامنه. تمام زیردامنه‌هایش هم همراهش می‌آیند.</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ndWgRouteHide()">لغو</button>
+            <button type="button" class="btn btn-green" id="ndWgRouteSaveBtn" onclick="ndWgRouteSave()"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ndConfModal">
+    <div class="modal-box" style="max-width: 720px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-sliders" style="color: var(--primary-blue, #3b82f6);"></i> تنظیمات موتور این نود</div>
+            <button type="button" class="modal-close" onclick="ndHide('ndConfModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="nd-field" style="margin-top: 0;">
+                <label><i class="fa-solid fa-layer-group"></i> حالت کاربر</label>
+                <div class="nd-seg" id="ndSegMode">
+                    <button type="button" data-v="warp" onclick="ndSeg('MODE', 'warp')">وارپ ساده</button>
+                    <button type="button" data-v="gool" onclick="ndSeg('MODE', 'gool')">وارپ در وارپ (gool)</button>
+                    <button type="button" data-v="cfon" onclick="ndSeg('MODE', 'cfon')">سایفون (cfon)</button>
+                    <button type="button" data-v="masque" onclick="ndSeg('MODE', 'masque')">MASQUE (HTTP/3)</button>
+                </div>
+                <span class="nd-hint">وارپ در وارپ یک پرش بیشتر دارد و معمولاً پایدارتر از دو گزینه‌ی دیگر است. سایفون می‌گذارد کشور خروج ترافیک را خودت انتخاب کنی. MASQUE روی HTTP/3 و پورت ۴۴۳ کار می‌کند، سخت‌ترین گزینه برای بلاک شدن.</span>
+            </div>
+
+            <div class="nd-field nd-hidden" id="ndCountryField">
+                <label><i class="fa-solid fa-flag"></i> کشور خروجی</label>
+                <div class="nd-lands-box">
+                    <div class="nd-seg nd-lands" id="ndSegCountry">
+                        
+                        <button type="button" data-v="AT" onclick="ndSeg('COUNTRY', 'AT')">AT</button>
+                        
+                        <button type="button" data-v="AU" onclick="ndSeg('COUNTRY', 'AU')">AU</button>
+                        
+                        <button type="button" data-v="BE" onclick="ndSeg('COUNTRY', 'BE')">BE</button>
+                        
+                        <button type="button" data-v="BG" onclick="ndSeg('COUNTRY', 'BG')">BG</button>
+                        
+                        <button type="button" data-v="CA" onclick="ndSeg('COUNTRY', 'CA')">CA</button>
+                        
+                        <button type="button" data-v="CH" onclick="ndSeg('COUNTRY', 'CH')">CH</button>
+                        
+                        <button type="button" data-v="CZ" onclick="ndSeg('COUNTRY', 'CZ')">CZ</button>
+                        
+                        <button type="button" data-v="DE" onclick="ndSeg('COUNTRY', 'DE')">DE</button>
+                        
+                        <button type="button" data-v="DK" onclick="ndSeg('COUNTRY', 'DK')">DK</button>
+                        
+                        <button type="button" data-v="EE" onclick="ndSeg('COUNTRY', 'EE')">EE</button>
+                        
+                        <button type="button" data-v="ES" onclick="ndSeg('COUNTRY', 'ES')">ES</button>
+                        
+                        <button type="button" data-v="FI" onclick="ndSeg('COUNTRY', 'FI')">FI</button>
+                        
+                        <button type="button" data-v="FR" onclick="ndSeg('COUNTRY', 'FR')">FR</button>
+                        
+                        <button type="button" data-v="GB" onclick="ndSeg('COUNTRY', 'GB')">GB</button>
+                        
+                        <button type="button" data-v="HR" onclick="ndSeg('COUNTRY', 'HR')">HR</button>
+                        
+                        <button type="button" data-v="HU" onclick="ndSeg('COUNTRY', 'HU')">HU</button>
+                        
+                        <button type="button" data-v="IE" onclick="ndSeg('COUNTRY', 'IE')">IE</button>
+                        
+                        <button type="button" data-v="IN" onclick="ndSeg('COUNTRY', 'IN')">IN</button>
+                        
+                        <button type="button" data-v="IT" onclick="ndSeg('COUNTRY', 'IT')">IT</button>
+                        
+                        <button type="button" data-v="JP" onclick="ndSeg('COUNTRY', 'JP')">JP</button>
+                        
+                        <button type="button" data-v="LV" onclick="ndSeg('COUNTRY', 'LV')">LV</button>
+                        
+                        <button type="button" data-v="NL" onclick="ndSeg('COUNTRY', 'NL')">NL</button>
+                        
+                        <button type="button" data-v="NO" onclick="ndSeg('COUNTRY', 'NO')">NO</button>
+                        
+                        <button type="button" data-v="PL" onclick="ndSeg('COUNTRY', 'PL')">PL</button>
+                        
+                        <button type="button" data-v="PT" onclick="ndSeg('COUNTRY', 'PT')">PT</button>
+                        
+                        <button type="button" data-v="RO" onclick="ndSeg('COUNTRY', 'RO')">RO</button>
+                        
+                        <button type="button" data-v="RS" onclick="ndSeg('COUNTRY', 'RS')">RS</button>
+                        
+                        <button type="button" data-v="SE" onclick="ndSeg('COUNTRY', 'SE')">SE</button>
+                        
+                        <button type="button" data-v="SG" onclick="ndSeg('COUNTRY', 'SG')">SG</button>
+                        
+                        <button type="button" data-v="SK" onclick="ndSeg('COUNTRY', 'SK')">SK</button>
+                        
+                        <button type="button" data-v="US" onclick="ndSeg('COUNTRY', 'US')">US</button>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="nd-field">
+                <label><i class="fa-solid fa-network-wired"></i> نسخه آی‌پی</label>
+                <div class="nd-seg" id="ndSegIpv">
+                    <button type="button" data-v="auto" onclick="ndSeg('IPV', 'auto')">خودکار</button>
+                    <button type="button" data-v="4" onclick="ndSeg('IPV', '4')">IPv4</button>
+                    <button type="button" data-v="6" onclick="ndSeg('IPV', '6')">IPv6</button>
+                </div>
+                <span class="nd-hint">اگر آی‌پی‌ورژن ۶ این سرور کار نمی‌کند، نسخه ۴ را انتخاب کن.</span>
+            </div>
+
+            <div class="nd-field">
+                <label><i class="fa-solid fa-magnifying-glass-location"></i> پیدا کردن بهترین نقطه اتصال</label>
+                <div class="nd-seg" id="ndSegScan">
+                    <button type="button" data-v="1" onclick="ndSeg('SCAN', '1')">روشن</button>
+                    <button type="button" data-v="0" onclick="ndSeg('SCAN', '0')">خاموش</button>
+                </div>
+                <span class="nd-hint">با روشن بودن این گزینه، موتور در هر راه‌اندازی خودش یک آدرس قابل دسترس پیدا می‌کند؛ همین قابلیت است که تغییر IP خروجی را ممکن می‌کند.</span>
+            </div>
+
+            <div class="nd-field">
+                <label for="ndDns"><i class="fa-solid fa-signs-post"></i> دی‌ان‌اس موتور</label>
+                <input type="text" class="form-input" id="ndDns" spellcheck="false" placeholder="1.1.1.1" autocomplete="off">
+            </div>
+
+            <div class="nd-field">
+                <label for="ndTest"><i class="fa-solid fa-heart-pulse"></i> آدرس تست آماده‌بودن</label>
+                <input type="text" class="form-input" id="ndTest" spellcheck="false" placeholder="http://1.1.1.1" autocomplete="off">
+                <span class="nd-hint">باید یک آدرس http ساده و بهتر است یک IP باشد. روی همین پنل اندازه‌گیری شد: آدرس https اینجا باعث می‌شود نود هرگز بالا نیاید.</span>
+            </div>
+
+            <div class="nd-field">
+                <label for="ndKey"><i class="fa-solid fa-key"></i> کلید وارپ‌پلاس</label>
+                <input type="text" class="form-input" id="ndKey" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off">
+                <span class="nd-hint">اختیاری است. با کلید، نود به‌صورت WARP+ کار می‌کند که معمولاً سریع‌تر است. خالی بگذار تا به حساب رایگان برگردد.</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ndHide('ndConfModal')">لغو</button>
+            <button type="button" class="btn btn-green" id="ndConfSave" onclick="ndSaveConf()"><i class="fa-solid fa-floppy-disk"></i> ذخیره و راه‌اندازی دوباره نود</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ndLogModal">
+    <div class="modal-box" style="max-width: 760px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-file-lines" style="color: var(--primary-blue, #3b82f6);"></i> نود چه گفت</div>
+            <button type="button" class="modal-close" onclick="ndHide('ndLogModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <pre class="nd-log" id="ndLogText"></pre>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ndHide('ndLogModal')">بستن</button>
+        </div>
+    </div>
+</div>
+
+    <div class="modal-overlay" id="ndLiveModal">
+        <div class="modal-box" style="max-width: 760px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-terminal" style="color: var(--primary-blue, #3b82f6);"></i> <span id="ndLiveTitle">لاگ زندهٔ وارپ</span></div>
+                <button type="button" class="modal-close" onclick="ndLiveClose()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="overflow-x: hidden;">
+                <div class="ws-section">
+                    <div class="ws-section-head">
+                        <span class="ws-section-title"><span class="nd-live-dot"></span> <span id="ndLiveAt">زنده</span></span>
+                        <span class="ws-section-note">هر چند ثانیه یک‌بار، تا وقتی این پنجره باز است، به‌روز می‌شود</span>
+                    </div>
+                    <pre class="nd-log" id="ndLiveText">در حال خواندن لاگ...</pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="ndLiveClose()">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="ndKindModal">
+        <div class="modal-box" style="max-width: 780px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-layer-group" style="color: var(--primary-purple, rgb(var(--ws-a-600)));"></i> نوع نود را انتخاب کنید</div>
+                <button type="button" class="modal-close" onclick="ndKindClose()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="overflow-x: hidden;">
+                <div class="nd-kind-find">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" class="form-input" id="ndKindSearch" autocomplete="off" placeholder="جست‌وجوی نوع">
+                </div>
+                <div class="nd-kind-grid" id="ndKindGrid">
+                    
+                    
+                    
+                    <button type="button" class="nd-kind-card" data-kind="wg" data-state="ready" data-find="wireguard wg کانفیگ وایرگارد آماده را اینجا بگذارید؛ ادیتوری که باز می‌شود همان ادیتور همیشگی است." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-shield-halved"></i> <span class="nd-kind-label">WireGuard</span></span>
+                        <span class="nd-kind-desc">کانفیگ وایرگارد آماده را اینجا بگذارید؛ ادیتوری که باز می‌شود همان ادیتور همیشگی است.</span>
+                        
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="openvpn" data-state="soon" data-find="openvpn openvpn فایل .ovpn یا نام کاربری و رمز؛ خروجی tun محلی که به قواعد مسیریابی وصل می‌شود." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-lock"></i> <span class="nd-kind-label">OpenVPN</span></span>
+                        <span class="nd-kind-desc">فایل .ovpn یا نام کاربری و رمز؛ خروجی tun محلی که به قواعد مسیریابی وصل می‌شود.</span>
+                        <span class="nd-kind-soon">به‌زودی</span>
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="socks" data-state="ready" data-find="socks4 / socks5 socks پروکسی socks با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-plug"></i> <span class="nd-kind-label">SOCKS4 / SOCKS5</span></span>
+                        <span class="nd-kind-desc">پروکسی SOCKS با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد.</span>
+                        
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="http" data-state="ready" data-find="http / https http پروکسی http با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-globe"></i> <span class="nd-kind-label">HTTP / HTTPS</span></span>
+                        <span class="nd-kind-desc">پروکسی HTTP با میزبان، پورت و کاربر؛ هسته ترافیک را مستقیم از آن بیرون می‌فرستد.</span>
+                        
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="psiphon" data-state="soon" data-find="سایفون psiphon پروسهٔ مستقل سایفون با خروجی socks محلی؛ بدون کلید و فایل." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-cloud"></i> <span class="nd-kind-label">سایفون</span></span>
+                        <span class="nd-kind-desc">پروسهٔ مستقل سایفون با خروجی socks محلی؛ بدون کلید و فایل.</span>
+                        <span class="nd-kind-soon">به‌زودی</span>
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="tor" data-state="ready" data-find="تور tor پروسهٔ محلی تور با پورت socks اختصاصی؛ پل اختیاری است." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-user-secret"></i> <span class="nd-kind-label">تور</span></span>
+                        <span class="nd-kind-desc">پروسهٔ محلی تور با پورت socks اختصاصی؛ پل اختیاری است.</span>
+                        
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="provider" data-state="soon" data-find="اکانت‌های وی‌پی‌ان عمومی provider ویندسکرایب، سرف‌شارک و مانند آن‌ها: یک‌بار ورود، بعد برای هر لوکیشن یک نود وایرگارد." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-id-card"></i> <span class="nd-kind-label">اکانت‌های وی‌پی‌ان عمومی</span></span>
+                        <span class="nd-kind-desc">ویندسکرایب، سرف‌شارک و مانند آن‌ها: یک‌بار ورود، بعد برای هر لوکیشن یک نود وایرگارد.</span>
+                        <span class="nd-kind-soon">به‌زودی</span>
+                    </button>
+                    
+                    <button type="button" class="nd-kind-card" data-kind="ssh" data-state="soon" data-find="تونل ssh ssh خروجی socks روی ssh با میزبان، پورت و کلید؛ برای جایی که هیچ راه دیگری باز نیست." onclick="ndKindPick(this)">
+                        <span class="nd-kind-name"><i class="fa-solid fa-terminal"></i> <span class="nd-kind-label">تونل SSH</span></span>
+                        <span class="nd-kind-desc">خروجی socks روی ssh با میزبان، پورت و کلید؛ برای جایی که هیچ راه دیگری باز نیست.</span>
+                        <span class="nd-kind-soon">به‌زودی</span>
+                    </button>
+                    
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="ndKindClose()">لغو</button>
+            </div>
+        </div>
+    </div>
+
+
+
+<style>
+.page-head { display: flex; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+.page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.page-actions .btn { padding: 10px 18px; font-weight: 600; }
+@media (max-width: 768px) { .page-head { margin-bottom: 18px; } }
+</style>
+
+<style>
+/* the apply bar keeps its form but the strip never eats the page width */
+.nd-apply form { margin: 0; }
+.nd-wrap .nd-ltr { direction: ltr; unicode-bidi: isolate; }
+@media (max-width: 768px) {
+    .nd-apply { flex-direction: column; align-items: flex-start; }
+    .nd-apply form { width: 100%; }
+    .nd-apply .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nd-wrap *, .nd-wrap *::before, .nd-wrap *::after { animation: none !important; transition: none !important; }
+}
+</style>

@@ -1,0 +1,2766 @@
+<style>
+    .px-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    
+    .px-wrap { display: flex; flex-direction: column; gap: 24px; padding-bottom: 112px; }
+
+    
+    .st-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5500; padding: 14px 40px; background: rgba(11, 15, 25, .97); border-top: 1px solid var(--border-color, #2d3748); transform: translateY(120%); visibility: hidden; transition: transform .4s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .4s; }
+    [data-theme="light"] .st-bar { background: rgba(255, 255, 255, .88); }
+    .st-bar.st-show { transform: translateY(0); visibility: visible; transition: transform .4s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
+    .st-bar-in { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+    .st-bar-tx { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-main, #fff); }
+    .st-bar-tx i { color: var(--primary-orange, #f59e0b); }
+    .st-bar-tx small { font-weight: 500; color: var(--text-muted, #8b92a5); font-size: 12px; }
+
+    .st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease; }
+    .st-btn-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, .3); }
+    .st-btn-green:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, .42); }
+    .st-btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted, #8b92a5); }
+    .st-btn-ghost:hover { color: var(--primary-red, #ef4444); }
+    .st-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+    @media (max-width: 700px) { .st-bar { padding: 12px 16px; } .st-bar-tx small { display: none; } }
+
+    .px-master { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
+    .px-master-ic { width: 52px; height: 52px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 21px; background: linear-gradient(135deg, rgb(var(--ws-a-600) / 0.22), rgb(var(--ws-g) / 0.18)); color: rgb(var(--ws-a-400)); flex-shrink: 0; }
+    .px-master-txt { flex: 1; min-width: 190px; }
+    .px-master-txt h2 { font-size: 16px; font-weight: 600; margin: 0 0 5px; color: var(--text-main); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .px-master-txt p { font-size: 12px; margin: 0; color: var(--text-muted); line-height: 1.6; }
+    .px-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .px-pill-on { background: rgba(16, 185, 129, 0.14); color: #10b981; }
+    .px-pill-off { background: rgba(239, 68, 68, 0.14); color: #ef4444; }
+    .px-pill-mix { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+    .px-stats { display: flex; gap: 9px; flex-wrap: wrap; }
+    .px-hint { margin: 0 0 2px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+    /* Two families, side by side, with a glowing line telling them apart. */
+    .px-fams { display: grid; gap: 16px; }
+    .px-fams.px-two { position: relative; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+    .px-fams.px-two::before { content: ''; position: absolute; top: 6px; bottom: 6px; inset-inline-start: 50%; width: 2px; margin-inline-start: -1px; border-radius: 2px; pointer-events: none; background: linear-gradient(180deg, rgb(var(--ws-a-600) / 0) 0%, rgb(var(--ws-a-600) / 0.85) 22%, rgb(var(--ws-g) / 0.85) 78%, rgb(var(--ws-g) / 0) 100%); box-shadow: 0 0 14px rgb(var(--ws-a-600) / 0.55), 0 0 26px rgba(59, 130, 246, 0.3); }
+    .px-fams.px-two .px-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1100px) { .px-fams.px-two { grid-template-columns: 1fr; } .px-fams.px-two::before { display: none; } }
+    .px-stat { background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 12px; padding: 9px 13px; min-width: 90px; }
+    .px-stat b { display: block; font-size: 17px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .px-stat span { font-size: 11px; color: var(--text-muted); }
+
+    .px-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: var(--card-shadow); }
+    .px-find { position: relative; flex: 1 1 240px; min-width: 190px; }
+    .px-find input { width: 100%; background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 36px; color: var(--text-main); font-size: 13px; font-family: inherit; outline: none; }
+    .px-find input:focus { border-color: rgb(var(--ws-a-600) / 0.45); }
+    .px-find i { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 13px; color: var(--text-muted); font-size: 12px; pointer-events: none; }
+    .px-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .px-chip { background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 999px; padding: 6px 13px; font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.2s ease; }
+    .px-chip:hover { color: var(--text-main); }
+    .px-chip.px-pick { background: rgb(var(--ws-a-600) / 0.16); border-color: rgb(var(--ws-a-600) / 0.4); color: rgb(var(--ws-a-400)); }
+
+    .px-sec { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: var(--card-shadow); }
+    form > .px-sec + .px-sec { margin-top: 24px; }
+    .px-sec.px-gone { display: none; }
+    .px-head { display: flex; align-items: center; gap: 12px; padding: 15px 18px; cursor: pointer; user-select: none; border-bottom: 1px solid transparent; transition: background 0.2s ease, border-color 0.2s ease; }
+    .px-sec.px-open .px-head { border-bottom-color: var(--border-color); }
+    .px-head:hover { background: var(--bg-card-hover); }
+    .px-head-ic { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .px-head-t { flex: 1; min-width: 0; }
+    .px-head-t b { display: block; font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .px-head-t span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .px-num { font-size: 11px; color: var(--text-muted); background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .px-chev { color: var(--text-muted); font-size: 12px; transition: transform 0.25s ease; }
+    .px-sec.px-open .px-chev { transform: rotate(180deg); }
+    /* The very fold of the users page: a grid row that grows from 0fr to 1fr, so it slides instead of jumping. */
+    .px-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.35s ease-in-out, opacity 0.35s ease-in-out; }
+    .px-sec.px-open .px-body { grid-template-rows: 1fr; opacity: 1; }
+    .px-inner { overflow: hidden; min-height: 0; padding: 14px 18px 18px; }
+    .px-edit-btn { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border-color, #2d3748); background: transparent; color: var(--text-muted, #8b92a5); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+    .px-edit-btn:hover { color: var(--primary-purple, rgb(var(--ws-a-600))); border-color: var(--primary-purple, rgb(var(--ws-a-600))); background: rgb(var(--ws-a-600) / 0.12); }
+    .px-ov { position: fixed; inset: 0; z-index: 6000; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75)); backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+    .px-ov.px-show { opacity: 1; visibility: visible; }
+    .px-mod { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 20px; border-radius: 18px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-modal, var(--bg-card, #151a2a)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transform: translateY(14px) scale(0.98); transition: transform .25s ease; }
+    .px-ov.px-show .px-mod { transform: none; }
+    .px-mt { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: var(--text-main, #e5e7eb); }
+    .px-mh { margin: 0 0 16px; font-size: 0.8rem; line-height: 1.8; color: var(--text-muted, #8b92a5); }
+    .px-fg { margin: 0 0 14px; }
+    .px-fl { display: block; margin: 0 0 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted, #8b92a5); }
+    .px-in { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-detail, #0f131f); color: var(--text-main, #e5e7eb); font-size: 0.9rem; }
+    .px-in:focus { outline: none; border-color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .px-ta { min-height: 130px; font-family: ui-monospace, monospace; direction: ltr; text-align: left; }
+    .px-onoff { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-detail, #0f131f); font-size: 0.85rem; color: var(--text-main, #e5e7eb); }
+    .px-adv summary { cursor: pointer; margin: 0 0 8px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted, #8b92a5); }
+    .px-macts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+    /* A menu of our own, wearing what the rest of the panel wears. */
+    .px-hide { display: none !important; }
+    .px-pickr { position: relative; }
+    .px-trig { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color, #2d3748); background: var(--bg-detail, #0f131f); color: var(--text-main, #e5e7eb); font-size: 0.9rem; font-family: inherit; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .px-trig-t { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .px-trig:hover, .px-pickr.px-open .px-trig { border-color: rgb(var(--ws-a-600) / 0.55); }
+    .px-pickr.px-open .px-trig { box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / 0.12); }
+    .px-caret { font-size: 10px; color: var(--text-muted, #8b92a5); transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), color .2s ease; }
+    .px-pickr.px-open .px-caret { transform: rotate(180deg); color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .px-tools .px-trig { width: auto; padding: 8px 14px; font-size: 0.82rem; background: var(--bg-card, #151a2a); box-shadow: var(--card-shadow); }
+    /* In the search bar the tools button wears the chip's clothes, so it sits
+       in the same row as All / Only on / Only off without its own weight. */
+    .px-bar .px-tools .px-trig { padding: 6px 12px; gap: 6px; border-radius: 999px; font-size: 12px; background: var(--bg-detail, #0f131f); box-shadow: none; }
+    /* The list itself hangs on the window, so neither the modal nor the header can cut it off. */
+    .px-pop { position: fixed; top: 0; left: 0; right: auto; z-index: 6500; padding: 6px; max-width: calc(100vw - 16px); overflow-y: auto; border-radius: 12px; border: 1px solid rgb(var(--ws-a-600) / 0.45); background: var(--bg-card, #151a2a); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97); transform-origin: top center; transition: opacity .2s ease, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), visibility .2s ease; }
+    .px-pop.px-up { transform: translateY(8px) scale(0.97); transform-origin: bottom center; }
+    .px-pop.px-show { opacity: 1; visibility: visible; transform: none; }
+    .px-opt { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 9px; font-size: 0.85rem; color: var(--text-main, #e5e7eb); cursor: pointer; white-space: nowrap; transition: background .18s ease, color .18s ease; }
+    .px-opt:hover, .px-opt.px-hot { background: rgb(var(--ws-a-600) / 0.12); color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .px-opt.px-taken { font-weight: 600; color: var(--primary-purple, rgb(var(--ws-a-600))); }
+    .px-opt .px-opt-txt { flex: 1; }
+    .px-opt i { font-size: 11px; opacity: 0.9; }
+
+    .px-sub { display: flex; align-items: center; gap: 8px; margin: 14px 0 9px; }
+    .px-sub b { font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .px-sub i { font-size: 11px; }
+    .px-sub .px-line { flex: 1; height: 1px; background: var(--border-color); }
+
+    .px-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .px-row { background: var(--bg-detail, #0f131f); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; min-width: 0; transition: border-color 0.2s ease, background 0.2s ease; }
+    .px-row:hover { background: var(--bg-card-hover); }
+    .px-row.px-on { border-color: rgba(16, 185, 129, 0.3); }
+    .px-row.px-edit { border-color: rgba(245, 158, 11, 0.45); }
+    .px-row.px-gone { display: none; }
+    .px-ic { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+    .px-info { flex: 1; min-width: 0; }
+    .px-nm { font-size: 13px; font-weight: 600; color: var(--text-main); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .px-ds { font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 4px; line-height: 1.55; }
+    .px-tags { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .px-tag { font-size: 10.5px; color: var(--text-muted); background: rgba(148, 163, 184, 0.12); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+    .px-tag.px-ltr { direction: ltr; unicode-bidi: isolate; }
+
+    .px-sw { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+    .px-sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .px-sl { position: absolute; inset: 0; background: var(--switch-bg); border-radius: 999px; cursor: pointer; transition: background 0.25s ease; }
+    .px-sl:before { content: ''; position: absolute; width: 16px; height: 16px; top: 3px; inset-inline-start: 3px; background: #ffffff; border-radius: 50%; transition: inset-inline-start 0.25s ease; }
+    .px-sw input:checked + .px-sl { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .px-sw input:checked + .px-sl:before { inset-inline-start: 21px; }
+    .px-sw input:focus-visible + .px-sl { box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / 0.3); }
+
+    .px-big { position: relative; width: 58px; height: 30px; flex-shrink: 0; }
+    .px-big input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .px-big .px-sl:before { width: 22px; height: 22px; top: 4px; inset-inline-start: 4px; }
+    .px-big input:checked + .px-sl:before { inset-inline-start: 32px; }
+
+    .px-empty { display: none; text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 13px; background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: 16px; }
+    .px-empty i { display: block; font-size: 24px; margin-bottom: 10px; opacity: 0.5; }
+    .px-fallback { display: none; }
+    .px-note { font-size: 11px; color: var(--text-muted); margin: 0 0 12px; line-height: 1.6; }
+
+    @media (max-width: 992px) {
+        .px-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+        .px-master { padding: 15px; }
+        .px-stats { width: 100%; }
+        .px-stat { flex: 1; min-width: 78px; }
+        .px-acts .btn-text { display: none; }
+        .px-bar .px-tools .btn-text { display: none; }
+        .px-bar .px-tools .px-trig { padding: 6px 10px; }
+        .px-ds { display: none; }
+        .px-head { padding: 13px 14px; }
+        .px-inner { padding: 12px 14px 14px; }
+        .px-row { padding: 11px 12px; gap: 10px; }
+        .px-nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .px-bar { padding: 11px 12px; }
+    }
+</style>
+
+<div class="px-wrap">
+
+    
+    <div class="px-bar animated-item delay-1">
+        <div class="px-find">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="pxFind" placeholder="جست‌وجوی پروتکل یا پروکسی" oninput="pxPaint()" autocomplete="off">
+        </div>
+        
+        <div class="px-pickr px-tools" data-pop="pxToolsPop">
+            <button type="button" class="px-trig" onclick="pxPick(this)" aria-haspopup="true" aria-expanded="false"><span class="px-trig-t"><i class="fa-solid fa-sliders"></i> <span class="btn-text">ابزارها</span></span> <i class="fa-solid fa-chevron-down px-caret"></i></button>
+        </div>
+        <div class="px-chips">
+            <button type="button" class="px-chip px-pick" data-mode="all" onclick="pxMode(this)">همه</button>
+            <button type="button" class="px-chip" data-mode="on" onclick="pxMode(this)">فقط روشن</button>
+            <button type="button" class="px-chip" data-mode="off" onclick="pxMode(this)">فقط خاموش</button>
+        </div>
+        <div class="px-chips">
+            <button type="button" class="px-chip" onclick="pxFold(true)"><i class="fa-solid fa-chevron-down"></i> باز کردن همه</button>
+            <button type="button" class="px-chip" onclick="pxFold(false)"><i class="fa-solid fa-chevron-up"></i> بستن همه</button>
+        </div>
+    </div>
+
+    
+    <form method="post" action="" id="pxFormG" novalidate>
+        <input id="csrf_token" name="csrf_token" type="hidden" value="ImVjOGJkM2JiMGJhNjhmZjBmM2RjMDAwNGFkNDMxMjczYTM5YmM3NjIi.aw_1kg.lKA43gKn7Kd_UzOPfr_mor6-OSo">
+        
+            
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+            <div class="px-sec px-open animated-item delay-2" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(124, 58, 237, 0.14); color: rgb(124, 58, 237);"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="px-head-t"><b>پروتکل‌های اصلی</b></div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <div class="px-grid">
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🟣 vmess vmess_enable پروتکل قدیمی‌تر خانواده‌ی v2ray. کمی سنگین‌تر از vless است ولی اپ‌های قدیمی هم آن را می‌فهمند. برای کاربرانی که کلاینت به‌روز ندارند روشن بماند.">
+                            <div class="px-ic" style="background: rgba(59, 130, 246, 0.14); color: rgb(59, 130, 246);"><i class="fa-solid fa-shield"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🟣 VMess">🟣 VMess</span>
+                                <span class="px-ds">پروتکل قدیمی‌تر خانواده‌ی V2Ray. کمی سنگین‌تر از VLESS است ولی اپ‌های قدیمی هم آن را می‌فهمند. برای کاربرانی که کلاینت به‌روز ندارند روشن بماند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="vmess_enable" id="vmess_enable" data-kind="g" data-key="vmess_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="⚫️ vless vless_enable پروتکل اصلی و پرکاربرد امروز. سبک و سریع است و همه‌ی کلاینت‌های مدرن آن را می‌شناسند. اگر مطمئن نیستی، این یکی باید روشن باشد.">
+                            <div class="px-ic" style="background: rgba(124, 58, 237, 0.14); color: rgb(124, 58, 237);"><i class="fa-solid fa-bolt"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⚫️ VLess">⚫️ VLess</span>
+                                <span class="px-ds">پروتکل اصلی و پرکاربرد امروز. سبک و سریع است و همه‌ی کلاینت‌های مدرن آن را می‌شناسند. اگر مطمئن نیستی، این یکی باید روشن باشد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="vless_enable" id="vless_enable" data-kind="g" data-key="vless_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="🟤 trojan trojan_enable خودش را شبیه یک سایت https معمولی نشان می‌دهد. روی شبکه‌های سخت‌گیر خوب جواب می‌دهد و روشن ماندنش ضرری ندارد.">
+                            <div class="px-ic" style="background: rgba(16, 185, 129, 0.14); color: rgb(16, 185, 129);"><i class="fa-solid fa-mask"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🟤 Trojan">🟤 Trojan</span>
+                                <span class="px-ds">خودش را شبیه یک سایت HTTPS معمولی نشان می‌دهد. روی شبکه‌های سخت‌گیر خوب جواب می‌دهد و روشن ماندنش ضرری ندارد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="trojan_enable" id="trojan_enable" data-kind="g" data-key="trojan_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="🔴 reality reality_enable تازه‌ترین راه پنهان‌کاری. دست‌دادن tls را از یک سایت واقعی و بیرونی قرض می‌گیرد، پس شناسایی‌اش بسیار سخت است. اگر آی‌پی سرورت بسته نشده، بهترین انتخاب است.">
+                            <div class="px-ic" style="background: rgba(6, 182, 212, 0.14); color: rgb(6, 182, 212);"><i class="fa-solid fa-eye-slash"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🔴 Reality">🔴 Reality</span>
+                                <span class="px-ds">تازه‌ترین راه پنهان‌کاری. دست‌دادن TLS را از یک سایت واقعی و بیرونی قرض می‌گیرد، پس شناسایی‌اش بسیار سخت است. اگر آی‌پی سرورت بسته نشده، بهترین انتخاب است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="reality_enable" id="reality_enable" data-kind="g" data-key="reality_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                    </div>
+                </div></div>
+            </div>
+            
+        
+            
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+            <div class="px-sec px-open animated-item delay-2" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(59, 130, 246, 0.14); color: rgb(59, 130, 246);"><i class="fa-solid fa-arrows-left-right"></i></div>
+                    <div class="px-head-t"><b>لایه‌های انتقال</b></div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <div class="px-grid">
+                        
+                        
+                        
+                        <div class="px-row " data-find="🔰 websocket ws_enable مسیر websocket. سازگارترین گزینه‌ای که داری؛ از پس هر cdn و هر کلاینتی می‌گذرد. اگر ترافیک را از cdn رد می‌کنی روشن باشد.">
+                            <div class="px-ic" style="background: rgba(16, 185, 129, 0.14); color: rgb(16, 185, 129);"><i class="fa-solid fa-plug"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🔰 Websocket">🔰 Websocket</span>
+                                <span class="px-ds">مسیر WebSocket. سازگارترین گزینه‌ای که داری؛ از پس هر CDN و هر کلاینتی می‌گذرد. اگر ترافیک را از CDN رد می‌کنی روشن باشد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="ws_enable" id="ws_enable" data-kind="g" data-key="ws_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="➿ grpc grpc_enable مسیری روی http/2. روی خطوط پرافت پایدارتر از websocket است، ولی همه‌ی cdnها آن را رد نمی‌کنند.">
+                            <div class="px-ic" style="background: rgba(245, 158, 11, 0.14); color: rgb(245, 158, 11);"><i class="fa-solid fa-code-branch"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="➿ gRPC">➿ gRPC</span>
+                                <span class="px-ds">مسیری روی HTTP/2. روی خطوط پرافت پایدارتر از WebSocket است، ولی همه‌ی CDNها آن را رد نمی‌کنند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="grpc_enable" id="grpc_enable" data-kind="g" data-key="grpc_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🆙 httpupgrade httpupgrade_enable مسیر http upgrade. از websocket سبک‌تر است و باز هم از پس بیشتر cdnها می‌گذرد. اگر کاربرانت واتاشی یا سینگ‌باکس دارند روشن کن؛ کلاینت‌های xray آن را نمی‌شناسند.">
+                            <div class="px-ic" style="background: rgba(168, 85, 247, 0.14); color: rgb(168, 85, 247);"><i class="fa-solid fa-arrow-up-right-dots"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🆙 HTTPUpgrade">🆙 HTTPUpgrade</span>
+                                <span class="px-ds">مسیر HTTP Upgrade. از WebSocket سبک‌تر است و باز هم از پس بیشتر CDNها می‌گذرد. اگر کاربرانت واتاشی یا سینگ‌باکس دارند روشن کن؛ کلاینت‌های Xray آن را نمی‌شناسند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="httpupgrade_enable" id="httpupgrade_enable" data-kind="g" data-key="httpupgrade_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🈁 xhttp xhttp_enable مسیر تازه که ترافیک را میان چند درخواست http پخش می‌کند. روی شبکه‌های شکننده و پرقطعی خوب جواب می‌دهد، ولی کلاینت به‌روز می‌خواهد.">
+                            <div class="px-ic" style="background: rgba(236, 72, 153, 0.14); color: rgb(236, 72, 153);"><i class="fa-solid fa-diagram-project"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🈁 XHTTP">🈁 XHTTP</span>
+                                <span class="px-ds">مسیر تازه که ترافیک را میان چند درخواست HTTP پخش می‌کند. روی شبکه‌های شکننده و پرقطعی خوب جواب می‌دهد، ولی کلاینت به‌روز می‌خواهد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="xhttp_enable" id="xhttp_enable" data-kind="g" data-key="xhttp_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🟠 tcp tcp_enable اتصال ساده‌ی بی‌پوشش. سریع‌ترین حالت است، اما بدون پوشش راحت شناسایی می‌شود. تنها همراه reality پیشنهاد می‌شود.">
+                            <div class="px-ic" style="background: rgba(99, 102, 241, 0.14); color: rgb(99, 102, 241);"><i class="fa-solid fa-arrows-left-right"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🟠 TCP">🟠 TCP</span>
+                                <span class="px-ds">اتصال ساده‌ی بی‌پوشش. سریع‌ترین حالت است، اما بدون پوشش راحت شناسایی می‌شود. تنها همراه Reality پیشنهاد می‌شود.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="tcp_enable" id="tcp_enable" data-kind="g" data-key="tcp_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🟡 quic quic_enable روی udp و http/3 کار می‌کند و تأخیر را پایین می‌آورد. جایی که اپراتور udp را نبسته باشد سرعت خوبی می‌دهد.">
+                            <div class="px-ic" style="background: rgba(14, 165, 233, 0.14); color: rgb(14, 165, 233);"><i class="fa-solid fa-gauge-high"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🟡 QUIC">🟡 QUIC</span>
+                                <span class="px-ds">روی UDP و HTTP/3 کار می‌کند و تأخیر را پایین می‌آورد. جایی که اپراتور UDP را نبسته باشد سرعت خوبی می‌دهد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="quic_enable" id="quic_enable" data-kind="g" data-key="quic_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🔵 h2 h2_enable مسیر http/2. در این پنل تنها همراه reality معنا پیدا می‌کند و به‌تنهایی کاری از پیش نمی‌برد.">
+                            <div class="px-ic" style="background: rgba(20, 184, 166, 0.14); color: rgb(20, 184, 166);"><i class="fa-solid fa-layer-group"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🔵 h2">🔵 h2</span>
+                                <span class="px-ds">مسیر HTTP/2. در این پنل تنها همراه Reality معنا پیدا می‌کند و به‌تنهایی کاری از پیش نمی‌برد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="h2_enable" id="h2_enable" data-kind="g" data-key="h2_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                    </div>
+                </div></div>
+            </div>
+            
+        
+            
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+            <div class="px-sec px-open animated-item delay-2" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(16, 185, 129, 0.14); color: rgb(16, 185, 129);"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="px-head-t"><b>پروتکل‌های افزوده</b></div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <div class="px-grid">
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="🐉 وایرگارد wireguard_enable تونل vpn سبک و سریع در سطح سیستم. امضای شناخته‌شده‌ای دارد و روی خطوط سخت‌گیر زیاد بسته می‌شود.">
+                            <div class="px-ic" style="background: rgba(251, 146, 60, 0.14); color: rgb(251, 146, 60);"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🐉 وایرگارد">🐉 وایرگارد</span>
+                                <span class="px-ds">تونل VPN سبک و سریع در سطح سیستم. امضای شناخته‌شده‌ای دارد و روی خطوط سخت‌گیر زیاد بسته می‌شود.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="wireguard_enable" id="wireguard_enable" data-kind="g" data-key="wireguard_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="✔️ پروکسی ssh ssh_server_enable تونل ssh. همه‌جا هست و ساده وصل می‌شود، ولی کند است؛ آخرین راه برای وقتی که هیچ‌چیز دیگری بالا نمی‌آید.">
+                            <div class="px-ic" style="background: rgba(100, 116, 139, 0.14); color: rgb(100, 116, 139);"><i class="fa-solid fa-terminal"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="✔️ پروکسی SSH">✔️ پروکسی SSH</span>
+                                <span class="px-ds">تونل SSH. همه‌جا هست و ساده وصل می‌شود، ولی کند است؛ آخرین راه برای وقتی که هیچ‌چیز دیگری بالا نمی‌آید.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="ssh_server_enable" id="ssh_server_enable" data-kind="g" data-key="ssh_server_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="☑️ اجازه اتصال http http_proxy_enable یک پروکسی http ساده و بدون رمزنگاری. تنها برای شبکه‌ی داخلی و آزمایش. روی اینترنت باز روشنش نکن.">
+                            <div class="px-ic" style="background: rgba(234, 179, 8, 0.14); color: rgb(234, 179, 8);"><i class="fa-solid fa-globe"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="☑️ اجازه اتصال HTTP">☑️ اجازه اتصال HTTP</span>
+                                <span class="px-ds">یک پروکسی HTTP ساده و بدون رمزنگاری. تنها برای شبکه‌ی داخلی و آزمایش. روی اینترنت باز روشنش نکن.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="http_proxy_enable" id="http_proxy_enable" data-kind="g" data-key="http_proxy_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="✔️ فعال کردن پروکسی تلگرام (mtproto) telegram_enable پروکسی mtproto مخصوص تلگرام. تنها تلگرام را رد می‌کند، نه کل اینترنت کاربر را.">
+                            <div class="px-ic" style="background: rgba(14, 165, 233, 0.14); color: rgb(14, 165, 233);"><i class="fa-solid fa-paper-plane"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="✔️ فعال کردن پروکسی تلگرام (MTProto)">✔️ فعال کردن پروکسی تلگرام (MTProto)</span>
+                                <span class="px-ds">پروکسی MTProto مخصوص تلگرام. تنها تلگرام را رد می‌کند، نه کل اینترنت کاربر را.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="telegram_enable" id="telegram_enable" data-kind="g" data-key="telegram_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="⚫️ tuic tuic_enable روی quic سوار است، سریع و کم‌تأخیر. جایی که udp باز باشد گزینه‌ی خوبی است.">
+                            <div class="px-ic" style="background: rgba(244, 63, 94, 0.14); color: rgb(244, 63, 94);"><i class="fa-solid fa-rocket"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⚫️ TUIC">⚫️ TUIC</span>
+                                <span class="px-ds">روی QUIC سوار است، سریع و کم‌تأخیر. جایی که UDP باز باشد گزینه‌ی خوبی است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="tuic_enable" id="tuic_enable" data-kind="g" data-key="tuic_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="⚪️ هیستریا hysteria_enable روی udp کار می‌کند و برای خطوط پرافت و پرتأخیر ساخته شده. سرعت را محسوس بالا می‌برد ولی پهنای باند بیشتری مصرف می‌کند.">
+                            <div class="px-ic" style="background: rgba(34, 197, 94, 0.14); color: rgb(34, 197, 94);"><i class="fa-solid fa-wind"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⚪️ هیستریا">⚪️ هیستریا</span>
+                                <span class="px-ds">روی UDP کار می‌کند و برای خطوط پرافت و پرتأخیر ساخته شده. سرعت را محسوس بالا می‌برد ولی پهنای باند بیشتری مصرف می‌کند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="hysteria_enable" id="hysteria_enable" data-kind="g" data-key="hysteria_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="پرش پورت udp port_hop_enable به جای یک پورت ثابت، برنامهٔ کاربر بسته‌هایش را روی یک بازهٔ کامل از پورت‌های udp پخش می‌کند و سرور همهٔ آن‌ها را به پورت واقعی هیستریا۲ برمی‌گرداند. با این کار بستن یک پورت دیگر برای از کار انداختن کانفیگ کافی نیست. فقط روی هیستریا۲ اثر دارد و پشتیبانی از آن به برنامهٔ کاربر بستگی دارد.">
+                            <div class="px-ic" style="background: rgba(234, 88, 12, 0.14); color: rgb(234, 88, 12);"><i class="fa-solid fa-shuffle"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="پرش پورت UDP">پرش پورت UDP</span>
+                                <span class="px-ds">به جای یک پورت ثابت، برنامهٔ کاربر بسته‌هایش را روی یک بازهٔ کامل از پورت‌های UDP پخش می‌کند و سرور همهٔ آن‌ها را به پورت واقعی هیستریا۲ برمی‌گرداند. با این کار بستن یک پورت دیگر برای از کار انداختن کانفیگ کافی نیست. فقط روی هیستریا۲ اثر دارد و پشتیبانی از آن به برنامهٔ کاربر بستگی دارد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="port_hop_enable" id="port_hop_enable" data-kind="g" data-key="port_hop_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="mieru mieru_enable پروتکلی که تمام تمرکزش روی پنهان ماندن و مقاومت در برابر تحلیل ترافیک است. در عوض کلاینت‌های کمی آن را دارند.">
+                            <div class="px-ic" style="background: rgba(249, 115, 22, 0.14); color: rgb(249, 115, 22);"><i class="fa-solid fa-feather"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="Mieru">Mieru</span>
+                                <span class="px-ds">پروتکلی که تمام تمرکزش روی پنهان ماندن و مقاومت در برابر تحلیل ترافیک است. در عوض کلاینت‌های کمی آن را دارند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="mieru_enable" id="mieru_enable" data-kind="g" data-key="mieru_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="فعال کردن anytls anytls_enable anytls درون یک نشست tls عادی پنهان می‌شود">
+                            <div class="px-ic" style="background: rgba(13, 148, 136, 0.14); color: rgb(13, 148, 136);"><i class="fa-solid fa-shuffle"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="فعال کردن AnyTLS">فعال کردن AnyTLS</span>
+                                <span class="px-ds">AnyTLS درون یک نشست TLS عادی پنهان می‌شود</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="anytls_enable" id="anytls_enable" data-kind="g" data-key="anytls_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="فعال کردن snell snell_enable snell نسخه 6 فقط در برنامه‌های مبتنی بر sing-box کار می‌کند">
+                            <div class="px-ic" style="background: rgba(2, 132, 199, 0.14); color: rgb(2, 132, 199);"><i class="fa-solid fa-snowflake"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="فعال کردن Snell">فعال کردن Snell</span>
+                                <span class="px-ds">Snell نسخه 6 فقط در برنامه‌های مبتنی بر sing-box کار می‌کند</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="snell_enable" id="snell_enable" data-kind="g" data-key="snell_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="naiveproxy naive_enable ترافیک را در قالب یک مرورگر کروم واقعی می‌پیچد و تشخیصش بسیار سخت است. در عوض سنگین‌تر از بقیه است.">
+                            <div class="px-ic" style="background: rgba(132, 204, 22, 0.14); color: rgb(132, 204, 22);"><i class="fa-solid fa-feather-pointed"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="NaiveProxy">NaiveProxy</span>
+                                <span class="px-ds">ترافیک را در قالب یک مرورگر کروم واقعی می‌پیچد و تشخیصش بسیار سخت است. در عوض سنگین‌تر از بقیه است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="naive_enable" id="naive_enable" data-kind="g" data-key="naive_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="amneziawg amnezia_enable نسخه‌ی دستکاری‌شده‌ی wireguard که امضای همیشگی wireguard را پنهان می‌کند. جایی که wireguard ساده بسته شده به‌کار می‌آید.">
+                            <div class="px-ic" style="background: rgba(217, 70, 239, 0.14); color: rgb(217, 70, 239);"><i class="fa-solid fa-user-secret"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="AmneziaWG">AmneziaWG</span>
+                                <span class="px-ds">نسخه‌ی دستکاری‌شده‌ی WireGuard که امضای همیشگی WireGuard را پنهان می‌کند. جایی که WireGuard ساده بسته شده به‌کار می‌آید.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="amnezia_enable" id="amnezia_enable" data-kind="g" data-key="amnezia_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="⭕️ shadowsocks 2022 shadowsocks2022_enable نسخه‌ی تازه و امن shadowsocks. سبک است و برای کاربر ساده، اما کلاینت نسبتاً نو می‌خواهد.">
+                            <div class="px-ic" style="background: rgba(45, 212, 191, 0.14); color: rgb(45, 212, 191);"><i class="fa-solid fa-key"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⭕️ Shadowsocks 2022">⭕️ Shadowsocks 2022</span>
+                                <span class="px-ds">نسخه‌ی تازه و امن Shadowsocks. سبک است و برای کاربر ساده، اما کلاینت نسبتاً نو می‌خواهد.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="shadowsocks2022_enable" id="shadowsocks2022_enable" data-kind="g" data-key="shadowsocks2022_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="shadowsocks faketls (obfs ساده) ssfaketls_enable shadowsocks زیر یک پوشش tls تقلبی. راهی قدیمی است که هنوز جایی که چیز دیگری وصل نمی‌شود به‌کار می‌آید.">
+                            <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-mask"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="Shadowsocks FakeTLS (OBFS ساده)">Shadowsocks FakeTLS (OBFS ساده)</span>
+                                <span class="px-ds">Shadowsocks زیر یک پوشش TLS تقلبی. راهی قدیمی است که هنوز جایی که چیز دیگری وصل نمی‌شود به‌کار می‌آید.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="ssfaketls_enable" id="ssfaketls_enable" data-kind="g" data-key="ssfaketls_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="☑️ shadowtls shadowtls_enable ترافیک shadowsocks را زیر دست‌دادن tls یک سایت واقعی پنهان می‌کند. کاری شبیه reality، برای خانواده‌ی shadowsocks.">
+                            <div class="px-ic" style="background: rgba(96, 165, 250, 0.14); color: rgb(96, 165, 250);"><i class="fa-solid fa-clone"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="☑️ ShadowTLS">☑️ ShadowTLS</span>
+                                <span class="px-ds">ترافیک Shadowsocks را زیر دست‌دادن TLS یک سایت واقعی پنهان می‌کند. کاری شبیه Reality، برای خانواده‌ی Shadowsocks.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="shadowtls_enable" id="shadowtls_enable" data-kind="g" data-key="shadowtls_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                    </div>
+                </div></div>
+            </div>
+            
+        
+            
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+            <div class="px-sec px-open animated-item delay-2" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(245, 158, 11, 0.14); color: rgb(245, 158, 11);"><i class="fa-solid fa-sliders"></i></div>
+                    <div class="px-head-t"><b>امکانات پنل</b></div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <div class="px-grid">
+                        
+                        
+                        
+                        <div class="px-row " data-find="⏯ tls fragment tls_fragment_enable بسته‌ی اول tls را تکه‌تکه می‌فرستد تا دستگاه فیلترکننده نام دامنه را یکجا نبیند. اگر کاربرانت در همان وصل شدن اول گیر می‌کنند روشن کن.">
+                            <div class="px-ic" style="background: rgba(6, 182, 212, 0.14); color: rgb(6, 182, 212);"><i class="fa-solid fa-scissors"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⏯ TLS Fragment">⏯ TLS Fragment</span>
+                                <span class="px-ds">بسته‌ی اول TLS را تکه‌تکه می‌فرستد تا دستگاه فیلترکننده نام دامنه را یکجا نبیند. اگر کاربرانت در همان وصل شدن اول گیر می‌کنند روشن کن.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="tls_fragment_enable" id="tls_fragment_enable" data-kind="g" data-key="tls_fragment_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="♒️ tls padding tls_padding_enable به بسته‌ها چند بایت بی‌مصرف اضافه می‌کند تا اندازه‌ی آن‌ها الگوی قابل شناسایی نسازد. هزینه‌اش کمی پهنای باند است.">
+                            <div class="px-ic" style="background: rgba(139, 92, 246, 0.14); color: rgb(139, 92, 246);"><i class="fa-solid fa-braille"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="♒️ TLS Padding">♒️ TLS Padding</span>
+                                <span class="px-ds">به بسته‌ها چند بایت بی‌مصرف اضافه می‌کند تا اندازه‌ی آن‌ها الگوی قابل شناسایی نسازد. هزینه‌اش کمی پهنای باند است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="tls_padding_enable" id="tls_padding_enable" data-kind="g" data-key="tls_padding_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="🔐 فعال کردن ech ech_enable نام دامنه را داخل دست‌دادن tls رمز می‌کند، پس شبکه نمی‌بیند کاربر سراغ چه دامنه‌ای رفته است. بسیار مؤثر است ولی کلاینت‌های کمی آن را بلدند.">
+                            <div class="px-ic" style="background: rgba(16, 185, 129, 0.14); color: rgb(16, 185, 129);"><i class="fa-solid fa-lock"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="🔐 فعال کردن ECH">🔐 فعال کردن ECH</span>
+                                <span class="px-ds">نام دامنه را داخل دست‌دادن TLS رمز می‌کند، پس شبکه نمی‌بیند کاربر سراغ چه دامنه‌ای رفته است. بسیار مؤثر است ولی کلاینت‌های کمی آن را بلدند.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="ech_enable" id="ech_enable" data-kind="g" data-key="ech_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row " data-find="ⓜ️ mux (⚠️ ناسازگار با برخی نرم افزارها) mux_enable چند اتصال را در یک کانال جمع می‌کند، پس دست‌دادن‌های تازه کم می‌شود و سایت‌ها سریع‌تر باز می‌شوند. برای بیشتر کاربران انتخاب خوبی است.">
+                            <div class="px-ic" style="background: rgba(245, 158, 11, 0.14); color: rgb(245, 158, 11);"><i class="fa-solid fa-code-merge"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="Ⓜ️ MUX (⚠️ ناسازگار با برخی نرم افزارها)">Ⓜ️ MUX (⚠️ ناسازگار با برخی نرم افزارها)</span>
+                                <span class="px-ds">چند اتصال را در یک کانال جمع می‌کند، پس دست‌دادن‌های تازه کم می‌شود و سایت‌ها سریع‌تر باز می‌شوند. برای بیشتر کاربران انتخاب خوبی است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="mux_enable" id="mux_enable" data-kind="g" data-key="mux_enable" data-was="0"  onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                        
+                        
+                        <div class="px-row px-on" data-find="⚙️ لینک پیکربندی کامل xray sub_full_xray_json_enable به کاربر فایل اشتراک json مخصوص xray می‌دهد. برای کلاینت‌های xray دقیق‌تر از لینک ساده است.">
+                            <div class="px-ic" style="background: rgba(59, 130, 246, 0.14); color: rgb(59, 130, 246);"><i class="fa-solid fa-file-code"></i></div>
+                            <div class="px-info">
+                                <span class="px-nm" title="⚙️ لینک پیکربندی کامل XRay">⚙️ لینک پیکربندی کامل XRay</span>
+                                <span class="px-ds">به کاربر فایل اشتراک JSON مخصوص Xray می‌دهد. برای کلاینت‌های Xray دقیق‌تر از لینک ساده است.</span>
+                            </div>
+                            <label class="px-sw">
+                                <input type="checkbox" name="sub_full_xray_json_enable" id="sub_full_xray_json_enable" data-kind="g" data-key="sub_full_xray_json_enable" data-was="1" checked onchange="pxTouch(this)">
+                                <span class="px-sl"></span>
+                            </label>
+                        </div>
+                        
+                    </div>
+                </div></div>
+            </div>
+            
+        
+            
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+                
+            
+            
+        
+        <button type="submit" name="submit_global" value="y" class="btn btn-green px-fallback">ذخیره‌ی تغییرات</button>
+    </form>
+
+    
+    <div class="px-master animated-item delay-3">
+        <div class="px-master-ic"><i class="fa-solid fa-power-off"></i></div>
+        <div class="px-master-txt">
+            <h2>کنترل یک‌جای همه‌ی پروکسی‌ها <span class="px-pill px-pill-mix" id="pxPill">...</span></h2>
+            <p>یک ضربه به این کلید، همه‌ی پروکسی‌های پایین را روشن می‌کند و ضربه‌ی بعدی همه را خاموش. بعد از آن، تغییرات را ذخیره کن.</p>
+        </div>
+        <div class="px-stats">
+            <div class="px-stat"><b id="pxSwOn">19</b><span>پروتکل روشن</span></div>
+            <div class="px-stat"><b id="pxPxOn">60</b><span>پروکسی روشن</span></div>
+            <div class="px-stat"><b id="pxWait">0</b><span>ذخیره نشده</span></div>
+        </div>
+        <label class="px-sw px-big" title="روشن یا خاموش کردن همه‌ی پروکسی‌ها">
+            <input type="checkbox" id="pxMaster" onchange="pxMaster(this)">
+            <span class="px-sl"></span>
+        </label>
+    </div>
+
+    
+    <form method="post" action="" id="pxFormD" novalidate>
+        <input id="csrf_token" name="csrf_token" type="hidden" value="ImVjOGJkM2JiMGJhNjhmZjBmM2RjMDAwNGFkNDMxMjczYTM5YmM3NjIi.aw_1kg.lKA43gKn7Kd_UzOPfr_mor6-OSo">
+        <p class="px-hint">پروکسی‌هایی که مستقیم از سرور بیرون می‌روند در یک ستون هستند و آن‌هایی که از CDN رد می‌شوند در ستون دیگر.</p>
+        <div class="px-fams px-two">
+        
+            
+            
+            <div class="px-sec px-open animated-item delay-3" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(59, 130, 246, 0.14); color: rgb(59, 130, 246);"><i class="fa-solid fa-cloud"></i></div>
+                    <div class="px-head-t">
+                        <b>CDN</b>
+                        <span>پروکسی‌های این دسته</span>
+                    </div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <p class="px-note">پروکسی خاموش از همه‌ی لینک‌های اشتراک بیرون می‌ماند.</p>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>vless</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vless dl=h1 l3:tls_h2 transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vless dl=h1">tls_h2 xhttp CDN vless dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="45" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_45" id="CDN-vless-p_45" data-kind="p" data-key="45" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vless dl=h2 l3:tls_h2 transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vless dl=h2">tls_h2 xhttp CDN vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="46" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_46" id="CDN-vless-p_46" data-kind="p" data-key="46" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vless dl=h3 l3:tls_h2 transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vless dl=h3">tls_h2 xhttp CDN vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="47" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_47" id="CDN-vless-p_47" data-kind="p" data-key="47" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 grpc cdn vless l3:tls_h2 transport:grpc cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 grpc CDN vless">tls_h2 grpc CDN vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="51" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_51" id="CDN-vless-p_51" data-kind="p" data-key="51" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls httpupgrade cdn vless l3:tls transport:httpupgrade cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls httpupgrade CDN vless">tls httpupgrade CDN vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="96" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_96" id="CDN-vless-p_96" data-kind="p" data-key="96" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vless dl=h1 l3:tls transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vless dl=h1">tls xhttp CDN vless dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="98" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_98" id="CDN-vless-p_98" data-kind="p" data-key="98" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vless dl=h2 l3:tls transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vless dl=h2">tls xhttp CDN vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="99" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_99" id="CDN-vless-p_99" data-kind="p" data-key="99" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vless dl=h3 l3:tls transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vless dl=h3">tls xhttp CDN vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="100" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_100" id="CDN-vless-p_100" data-kind="p" data-key="100" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls grpc cdn vless l3:tls transport:grpc cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls grpc CDN vless">tls grpc CDN vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="104" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_104" id="CDN-vless-p_104" data-kind="p" data-key="104" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http httpupgrade cdn vless l3:http transport:httpupgrade cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http httpupgrade CDN vless">http httpupgrade CDN vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="128" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_128" id="CDN-vless-p_128" data-kind="p" data-key="128" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http xhttp cdn vless l3:http transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http xhttp CDN vless">http xhttp CDN vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="130" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_130" id="CDN-vless-p_130" data-kind="p" data-key="130" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vless dl=h1 l3:h3_quic transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vless dl=h1">h3_quic xhttp CDN vless dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="170" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_170" id="CDN-vless-p_170" data-kind="p" data-key="170" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vless dl=h2 l3:h3_quic transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vless dl=h2">h3_quic xhttp CDN vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="171" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_171" id="CDN-vless-p_171" data-kind="p" data-key="171" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vless dl=h3 l3:h3_quic transport:xhttp cdn cdn-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vless dl=h3">h3_quic xhttp CDN vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="172" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vless-p_172" id="CDN-vless-p_172" data-kind="p" data-key="172" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>vmess</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vmess dl=h1 l3:tls_h2 transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vmess dl=h1">tls_h2 xhttp CDN vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="48" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_48" id="CDN-vmess-p_48" data-kind="p" data-key="48" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vmess dl=h2 l3:tls_h2 transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vmess dl=h2">tls_h2 xhttp CDN vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="49" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_49" id="CDN-vmess-p_49" data-kind="p" data-key="49" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp cdn vmess dl=h3 l3:tls_h2 transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp CDN vmess dl=h3">tls_h2 xhttp CDN vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="50" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_50" id="CDN-vmess-p_50" data-kind="p" data-key="50" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 grpc cdn vmess l3:tls_h2 transport:grpc cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 grpc CDN vmess">tls_h2 grpc CDN vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="53" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_53" id="CDN-vmess-p_53" data-kind="p" data-key="53" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls httpupgrade cdn vmess l3:tls transport:httpupgrade cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls httpupgrade CDN vmess">tls httpupgrade CDN vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="97" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_97" id="CDN-vmess-p_97" data-kind="p" data-key="97" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vmess dl=h1 l3:tls transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vmess dl=h1">tls xhttp CDN vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="101" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_101" id="CDN-vmess-p_101" data-kind="p" data-key="101" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vmess dl=h2 l3:tls transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vmess dl=h2">tls xhttp CDN vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="102" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_102" id="CDN-vmess-p_102" data-kind="p" data-key="102" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp cdn vmess dl=h3 l3:tls transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp CDN vmess dl=h3">tls xhttp CDN vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="103" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_103" id="CDN-vmess-p_103" data-kind="p" data-key="103" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls grpc cdn vmess l3:tls transport:grpc cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls grpc CDN vmess">tls grpc CDN vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="106" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_106" id="CDN-vmess-p_106" data-kind="p" data-key="106" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="http httpupgrade cdn vmess l3:http transport:httpupgrade cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http httpupgrade CDN vmess">http httpupgrade CDN vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="129" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_129" id="CDN-vmess-p_129" data-kind="p" data-key="129" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="http xhttp cdn vmess l3:http transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http xhttp CDN vmess">http xhttp CDN vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="131" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_131" id="CDN-vmess-p_131" data-kind="p" data-key="131" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vmess dl=h1 l3:h3_quic transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vmess dl=h1">h3_quic xhttp CDN vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="173" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_173" id="CDN-vmess-p_173" data-kind="p" data-key="173" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vmess dl=h2 l3:h3_quic transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vmess dl=h2">h3_quic xhttp CDN vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="174" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_174" id="CDN-vmess-p_174" data-kind="p" data-key="174" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp cdn vmess dl=h3 l3:h3_quic transport:xhttp cdn cdn-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp CDN vmess dl=h3">h3_quic xhttp CDN vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="175" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="CDN-vmess-p_175" id="CDN-vmess-p_175" data-kind="p" data-key="175" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                </div></div>
+            </div>
+        
+            
+            
+            <div class="px-sec px-open animated-item delay-3" data-sec="1">
+                <div class="px-head" onclick="pxSec(this)">
+                    <div class="px-head-ic" style="background: rgba(16, 185, 129, 0.14); color: rgb(16, 185, 129);"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="px-head-t">
+                        <b>direct</b>
+                        <span>پروکسی‌های این دسته</span>
+                    </div>
+                    <span class="px-num" data-num="1">0</span>
+                    <i class="fa-solid fa-chevron-down px-chev"></i>
+                </div>
+                <div class="px-body"><div class="px-inner">
+                    <p class="px-note">پروکسی خاموش از همه‌ی لینک‌های اشتراک بیرون می‌ماند.</p>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>amnezia</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="amneziawg l3:tls transport:custom direct direct-amnezia">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="AmneziaWG">AmneziaWG</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="184" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-amnezia-p_184" id="direct-amnezia-p_184" data-kind="p" data-key="184" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>anytls</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="anytls l3:tls transport:custom direct direct-anytls">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="AnyTLS">AnyTLS</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="188" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-anytls-p_188" id="direct-anytls-p_188" data-kind="p" data-key="188" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>mieru</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="mieru l3:tls transport:custom direct direct-mieru">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="Mieru">Mieru</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="180" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-mieru-p_180" id="direct-mieru-p_180" data-kind="p" data-key="180" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>naive</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="naiveproxy l3:tls transport:custom direct direct-naive">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="NaiveProxy">NaiveProxy</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="182" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-naive-p_182" id="direct-naive-p_182" data-kind="p" data-key="182" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>other</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="ssh l3:ssh transport:ssh direct direct-other">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="SSH">SSH</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: ssh</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: ssh</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="139" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-other-p_139" id="direct-other-p_139" data-kind="p" data-key="139" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="wireguard l3:udp transport:custom direct direct-other">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="WireGuard">WireGuard</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: udp</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="145" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-other-p_145" id="direct-other-p_145" data-kind="p" data-key="145" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tuic l3:tls transport:custom direct direct-other">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="TUIC">TUIC</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="176" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-other-p_176" id="direct-other-p_176" data-kind="p" data-key="176" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="hysteria2 l3:tls transport:custom direct direct-other">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="Hysteria2">Hysteria2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="177" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-other-p_177" id="direct-other-p_177" data-kind="p" data-key="177" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>snell</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="snell l3:custom transport:custom direct direct-snell">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="Snell">Snell</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: custom</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: custom</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="190" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-snell-p_190" id="direct-snell-p_190" data-kind="p" data-key="190" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>vless</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row " data-find=" l3:tls_h2 transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title=""></span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="19" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_19" id="direct-vless-p_19" data-kind="p" data-key="19" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp direct vless dl=h2 l3:tls_h2 transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp direct vless dl=h2">tls_h2 xhttp direct vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="20" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_20" id="direct-vless-p_20" data-kind="p" data-key="20" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp direct vless dl=h3 l3:tls_h2 transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp direct vless dl=h3">tls_h2 xhttp direct vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="21" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_21" id="direct-vless-p_21" data-kind="p" data-key="21" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="tls_h2 tcp direct vless l3:tls_h2 transport:tcp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 tcp direct vless">tls_h2 tcp direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="25" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_25" id="direct-vless-p_25" data-kind="p" data-key="25" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 grpc direct vless l3:tls_h2 transport:grpc direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 grpc direct vless">tls_h2 grpc direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="28" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_28" id="direct-vless-p_28" data-kind="p" data-key="28" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls httpupgrade direct vless l3:tls transport:httpupgrade direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls httpupgrade direct vless">tls httpupgrade direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="57" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_57" id="direct-vless-p_57" data-kind="p" data-key="57" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vless dl=h1 l3:tls transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vless dl=h1">tls xhttp direct vless dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="59" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_59" id="direct-vless-p_59" data-kind="p" data-key="59" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vless dl=h2 l3:tls transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vless dl=h2">tls xhttp direct vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="60" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_60" id="direct-vless-p_60" data-kind="p" data-key="60" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vless dl=h3 l3:tls transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vless dl=h3">tls xhttp direct vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="61" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_61" id="direct-vless-p_61" data-kind="p" data-key="61" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="tls tcp direct vless l3:tls transport:tcp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls tcp direct vless">tls tcp direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="65" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_65" id="direct-vless-p_65" data-kind="p" data-key="65" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls grpc direct vless l3:tls transport:grpc direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls grpc direct vless">tls grpc direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="68" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_68" id="direct-vless-p_68" data-kind="p" data-key="68" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http httpupgrade direct vless l3:http transport:httpupgrade direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http httpupgrade direct vless">http httpupgrade direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="109" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_109" id="direct-vless-p_109" data-kind="p" data-key="109" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http xhttp direct vless l3:http transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http xhttp direct vless">http xhttp direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="111" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_111" id="direct-vless-p_111" data-kind="p" data-key="111" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http tcp direct vless l3:http transport:tcp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http tcp direct vless">http tcp direct vless</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="113" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_113" id="direct-vless-p_113" data-kind="p" data-key="113" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vless dl=h1 l3:h3_quic transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vless dl=h1">h3_quic xhttp direct vless dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="158" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_158" id="direct-vless-p_158" data-kind="p" data-key="158" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vless dl=h2 l3:h3_quic transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vless dl=h2">h3_quic xhttp direct vless dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="159" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_159" id="direct-vless-p_159" data-kind="p" data-key="159" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vless dl=h3 l3:h3_quic transport:xhttp direct direct-vless">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vless dl=h3">h3_quic xhttp direct vless dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="160" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vless-p_160" id="direct-vless-p_160" data-kind="p" data-key="160" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                        
+                        
+                        <div class="px-sub" data-sub="1">
+                            <i class="fa-solid fa-layer-group" style="color: rgb(148, 163, 184);"></i>
+                            <b>vmess</b>
+                            <span class="px-line"></span>
+                            <span class="px-num" data-subnum="1">0</span>
+                        </div>
+                        <div class="px-grid">
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp direct vmess dl=h1 l3:tls_h2 transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp direct vmess dl=h1">tls_h2 xhttp direct vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="22" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_22" id="direct-vmess-p_22" data-kind="p" data-key="22" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp direct vmess dl=h2 l3:tls_h2 transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp direct vmess dl=h2">tls_h2 xhttp direct vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="23" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_23" id="direct-vmess-p_23" data-kind="p" data-key="23" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 xhttp direct vmess dl=h3 l3:tls_h2 transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 xhttp direct vmess dl=h3">tls_h2 xhttp direct vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="24" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_24" id="direct-vmess-p_24" data-kind="p" data-key="24" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="tls_h2 tcp direct vmess l3:tls_h2 transport:tcp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 tcp direct vmess">tls_h2 tcp direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="27" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_27" id="direct-vmess-p_27" data-kind="p" data-key="27" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls_h2 grpc direct vmess l3:tls_h2 transport:grpc direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls_h2 grpc direct vmess">tls_h2 grpc direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls_h2</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="30" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_30" id="direct-vmess-p_30" data-kind="p" data-key="30" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls httpupgrade direct vmess l3:tls transport:httpupgrade direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls httpupgrade direct vmess">tls httpupgrade direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="58" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_58" id="direct-vmess-p_58" data-kind="p" data-key="58" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vmess dl=h1 l3:tls transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vmess dl=h1">tls xhttp direct vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="62" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_62" id="direct-vmess-p_62" data-kind="p" data-key="62" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vmess dl=h2 l3:tls transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vmess dl=h2">tls xhttp direct vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="63" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_63" id="direct-vmess-p_63" data-kind="p" data-key="63" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls xhttp direct vmess dl=h3 l3:tls transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls xhttp direct vmess dl=h3">tls xhttp direct vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="64" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_64" id="direct-vmess-p_64" data-kind="p" data-key="64" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="tls tcp direct vmess l3:tls transport:tcp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls tcp direct vmess">tls tcp direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="67" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_67" id="direct-vmess-p_67" data-kind="p" data-key="67" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="tls grpc direct vmess l3:tls transport:grpc direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="tls grpc direct vmess">tls grpc direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: tls</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: grpc</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="70" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_70" id="direct-vmess-p_70" data-kind="p" data-key="70" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="http httpupgrade direct vmess l3:http transport:httpupgrade direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http httpupgrade direct vmess">http httpupgrade direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: httpupgrade</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="110" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_110" id="direct-vmess-p_110" data-kind="p" data-key="110" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="http xhttp direct vmess l3:http transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http xhttp direct vmess">http xhttp direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="112" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_112" id="direct-vmess-p_112" data-kind="p" data-key="112" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row " data-find="http tcp direct vmess l3:http transport:tcp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="http tcp direct vmess">http tcp direct vmess</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: http</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: tcp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="114" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_114" id="direct-vmess-p_114" data-kind="p" data-key="114" data-was="0"  onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vmess dl=h1 l3:h3_quic transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vmess dl=h1">h3_quic xhttp direct vmess dl=h1</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="161" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_161" id="direct-vmess-p_161" data-kind="p" data-key="161" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vmess dl=h2 l3:h3_quic transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vmess dl=h2">h3_quic xhttp direct vmess dl=h2</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="162" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_162" id="direct-vmess-p_162" data-kind="p" data-key="162" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                            
+                            <div class="px-row px-on" data-find="h3_quic xhttp direct vmess dl=h3 l3:h3_quic transport:xhttp direct direct-vmess">
+                                <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="px-info">
+                                    <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="h3_quic xhttp direct vmess dl=h3">h3_quic xhttp direct vmess dl=h3</span>
+                                    <div class="px-tags">
+                                        
+                                            <span class="px-tag px-ltr">لایه: h3_quic</span>
+                                            
+                                        
+                                            <span class="px-tag px-ltr">بستر: xhttp</span>
+                                        
+                                    </div>
+                                </div>
+                                <button type="button" class="px-edit-btn" data-id="163" title="ویرایش این پروکسی" aria-label="ویرایش این پروکسی" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
+                                <label class="px-sw">
+                                    <input type="checkbox" name="direct-vmess-p_163" id="direct-vmess-p_163" data-kind="p" data-key="163" data-was="1" checked onchange="pxTouch(this)">
+                                    <span class="px-sl"></span>
+                                </label>
+                            </div>
+                            
+                        </div>
+                    
+                </div></div>
+            </div>
+        
+        </div>
+        <button type="submit" name="submit_detail" value="y" class="btn btn-green px-fallback">ذخیره‌ی تغییرات</button>
+    </form>
+
+    <div class="px-empty" id="pxEmpty">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        چیزی با آنچه نوشتید نمی‌خواند.
+    </div>
+
+</div>
+
+
+<div class="st-bar" id="pxBar">
+    <div class="st-bar-in">
+        <div class="st-bar-tx">
+            <i class="fa-solid fa-circle-dot"></i>
+            <span id="pxBarTx"></span>
+            <small>تا زمانی که ثبت نکنید، چیزی روی سرور نوشته نمی‌شود.</small>
+        </div>
+        <button type="button" class="st-btn st-btn-ghost" onclick="pxUndoAll()">بازگرداندن تغییرات</button>
+        <button type="button" class="st-btn st-btn-green" id="pxSaveBtn" onclick="pxSave()" disabled>
+            <i class="fa-solid fa-floppy-disk"></i><span>ذخیره تغییرات</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="px-pop" id="pxToolsPop" role="menu">
+    <div class="px-opt" role="menuitem" onclick="pxTool('on')"><i class="fa-solid fa-check-double"></i> <span class="px-opt-txt">روشن کردن همه‌ی پروتکل‌ها</span></div>
+    <div class="px-opt" role="menuitem" onclick="pxTool('off')"><i class="fa-solid fa-ban"></i> <span class="px-opt-txt">خاموش کردن همه‌ی پروتکل‌ها</span></div>
+    <div class="px-opt" role="menuitem" onclick="pxTool('reset')"><i class="fa-solid fa-rotate-left"></i> <span class="px-opt-txt">بازگرداندن پروکسی‌های پیش‌فرض</span></div>
+</div>
+<div class="px-pop" id="pxL3Pop" role="listbox"></div>
+
+<div class="px-ov" id="pxEditOv" onclick="pxEditBack(event)">
+    <div class="px-mod" role="dialog" aria-modal="true" aria-labelledby="pxEditTitle">
+        <h3 class="px-mt" id="pxEditTitle"><i class="fa-solid fa-pen-to-square"></i> <span>ویرایش این پروکسی</span></h3>
+        <p class="px-mh">پروتکل، بستر و خانواده‌ی یک پروکسی ثابت هستند. تنها بخش‌های زیر را می‌توان عوض کرد.</p>
+        <div class="px-tags" id="pxEditChips" style="margin: 0 0 16px;"></div>
+        <div class="px-fg">
+            <label class="px-fl" for="pxEditName">نامی که کاربران می‌بینند</label>
+            <input type="text" class="px-in px-ltr" id="pxEditName" dir="ltr" autocomplete="off" spellcheck="false">
+            <p class="px-mh" style="margin: 6px 0 0;">همین نام است که در اپ کاربر، کنار کانفیگ نوشته می‌شود.</p>
+        </div>
+        <div class="px-fg">
+            <label class="px-fl" for="pxEditL3">لایه‌ی امنیت</label>
+            
+            <select class="px-in px-ltr px-hide" id="pxEditL3" dir="ltr" tabindex="-1" aria-hidden="true"></select>
+            <div class="px-pickr" data-pop="pxL3Pop">
+                <button type="button" class="px-trig" onclick="pxPick(this)" aria-haspopup="listbox" aria-expanded="false"><span class="px-trig-t px-ltr" id="pxL3Txt">&mdash;</span> <i class="fa-solid fa-chevron-down px-caret"></i></button>
+            </div>
+        </div>
+        <div class="px-onoff">
+            <span>برای کاربران روشن باشد</span>
+            <label class="px-sw"><input type="checkbox" id="pxEditOn"><span class="px-sl"></span></label>
+        </div>
+        <details class="px-adv">
+            <summary>پارامترهای پیشرفته</summary>
+            <p class="px-mh">تا وقتی نمی‌دانی هر کلید چه کاری می‌کند، دستش نزن. این باید JSON درست باشد.</p>
+            <textarea class="px-in px-ta" id="pxEditParams" dir="ltr" spellcheck="false"></textarea>
+        </details>
+        <div class="px-macts">
+            <button type="button" class="btn" onclick="pxEditClose()">لغو</button>
+            <button type="button" class="btn btn-green" id="pxEditSaveBtn" onclick="pxEditSave()">ذخیره</button>
+        </div>
+    </div>
+</div>
+
+<div class="px-ov" id="pxResetOv" onclick="pxResetBack(event)">
+    <div class="px-mod" style="max-width: 460px;" role="dialog" aria-modal="true" aria-labelledby="pxResetTitle">
+        <h3 class="px-mt" id="pxResetTitle"><i class="fa-solid fa-rotate-left"></i> <span>بازگرداندن پروکسی‌های پیش‌فرض</span></h3>
+        <p class="px-mh">این کار هر پروکسی‌ای که پنل با خودش دارد و پاک یا تغییرنام شده را برمی‌گرداند. روشن و خاموش بودن‌ها دست‌نخورده می‌ماند.</p>
+        <div class="px-macts">
+            <button type="button" class="btn" onclick="pxResetClose()">لغو</button>
+            <button type="button" class="btn btn-primary" id="pxResetGoBtn" onclick="pxResetGo()">برگردان</button>
+        </div>
+    </div>
+</div>
+
+<noscript><style>.px-fallback { display: flex; margin: 8px 0 0; } .px-body { grid-template-rows: 1fr !important; opacity: 1 !important; }</style></noscript>

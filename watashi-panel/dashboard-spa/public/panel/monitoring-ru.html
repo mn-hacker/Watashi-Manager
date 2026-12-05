@@ -1,0 +1,600 @@
+<style>
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        @keyframes pulseOrange { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+        @keyframes glowPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        @keyframes counterUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes liveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .animated-item { opacity: 0; animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; } .delay-5 { animation-delay: 0.5s; } .delay-6 { animation-delay: 0.6s; }
+        .delay-7 { animation-delay: 0.7s; }
+        .page-body { padding: 30px 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+        /* --- Live Header Bar --- */
+        .live-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+        .live-header-left { display: flex; align-items: center; gap: 16px; }
+        .live-header-left h1 { font-size: 24px; font-weight: 600; }
+        .live-indicator { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--primary-green); background: rgba(16, 185, 129, 0.08); padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-green); animation: pulse 2s infinite; }
+        .last-updated { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .last-updated i { font-size: 10px; }
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        /* --- Stats Cards --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px; }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease, border-color 0.5s ease, background-color 0.5s ease;
+        }
+        .stat-card:hover { transform: translateY(-6px); border-color: var(--primary-purple); }
+        [data-theme="light"] .stat-card:hover { box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); }
+
+        .stat-card .glow-bar {
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            border-radius: 14px 14px 0 0;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        .stat-card .stat-icon {
+            width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; margin-bottom: 14px;
+        }
+        .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+        .stat-card .stat-value { font-size: 28px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
+        .stat-card .stat-value .stat-sub { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+        .stat-card .stat-value { position: relative; z-index: 1; max-width: calc(100% - 86px); }
+        .stat-card .stat-footer { margin-top: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+        /* Ring chart for online users */
+        .ring-chart { position: absolute; top: 50%; transform: translateY(-50%); opacity: .92; } .ring-chart:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { right: 18px; } .ring-chart:where(:root[dir="rtl"], :root[dir="rtl"] *) { left: 18px; }
+        .ring-chart svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+        .ring-chart .ring-bg { fill: none; stroke: var(--border-color); stroke-width: 5; }
+        .ring-chart .ring-fg { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .ring-chart .ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: 600; }
+
+        .stat-card.green .glow-bar { background: linear-gradient(90deg, #10b981, #34d399); }
+        .stat-card.green .stat-icon { background: rgba(16, 185, 129, 0.12); color: var(--primary-green); }
+        .stat-card.green .stat-value { color: var(--primary-green); }
+
+        .stat-card.blue .glow-bar { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .stat-card.blue .stat-icon { background: rgba(59, 130, 246, 0.12); color: var(--primary-blue); }
+        .stat-card.blue .stat-value { color: var(--primary-blue); }
+
+        .stat-card.orange .glow-bar { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .stat-card.orange .stat-icon { background: rgba(245, 158, 11, 0.12); color: var(--primary-orange); }
+        .stat-card.orange .stat-value { color: var(--primary-orange); }
+
+        .stat-card.teal .glow-bar { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+        .stat-card.teal .stat-icon { background: rgba(20, 184, 166, 0.12); color: #14b8a6; }
+
+        /* Pulsing online dot */
+        .online-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary-green); display: inline-block; animation: pulse 2s infinite; }
+
+        /* Badge */
+        .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-green { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25); }
+        .badge-orange { background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.25); }
+        .badge-red { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); }
+
+        /* --- Connections Table --- */
+        .table-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 28px;
+            transition: border-color 0.5s ease, background-color 0.5s ease;
+        }
+        .table-card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 24px; border-bottom: 1px solid var(--border-color);
+        }
+        .table-card-header h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .table-card-header .live-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(16, 185, 129, 0.1); color: var(--primary-green); font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+        .table-card-header .live-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary-green); animation: liveDot 1.5s ease-in-out infinite; }
+
+        .conn-table { width: 100%; border-collapse: collapse; }
+        .conn-table thead th {
+            padding: 14px 18px; text-align: center; font-size: 11px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color); background: var(--bg-detail);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        .conn-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .conn-table tbody tr:not(.detail-panel):hover { background-color: var(--bg-card-hover); }
+        .conn-table tbody tr:last-child { border-bottom: none; }
+        .conn-table tbody td {
+            padding: 14px 18px; font-size: 13px; vertical-align: middle; text-align: center;
+            transition: color 0.5s ease;
+        }
+
+        /* Over-limit border */
+        .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.over-limit { border-left: 3px solid var(--primary-red); } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.over-limit { border-right: 3px solid var(--primary-red); }
+        .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.at-limit { border-left: 3px solid var(--primary-orange); } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.at-limit { border-right: 3px solid var(--primary-orange); }
+
+        .user-cell { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .user-avatar-sm { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; }
+
+        .conn-count { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .conn-bar { width: 50px; height: 6px; border-radius: 3px; background: var(--border-color); overflow: hidden; }
+        .conn-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+        .device-list-preview { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .device-tag { font-size: 11px; padding: 2px 8px; background: var(--bg-detail); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); font-family: 'JetBrains Mono', 'Consolas', monospace; transition: background-color 0.5s ease, border-color 0.5s ease; }
+        .device-more { font-size: 11px; color: var(--primary-purple); cursor: pointer; }
+
+        .status-cell { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 500; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .status-dot.green { background: var(--primary-green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+        .status-dot.yellow { background: var(--primary-orange); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+
+        .actions-cell { display: flex; justify-content: center; gap: 6px; }
+
+        /* Expand icon */
+        .expand-icon { font-size: 12px; color: var(--text-muted); transition: transform 0.3s ease, color 0.3s ease; }
+        .conn-table tbody tr.expanded .expand-icon { transform: rotate(180deg); color: var(--primary-purple); }
+
+        /* --- Expanded Detail Panel --- */
+        .detail-panel {
+            display: none;
+            background: var(--bg-detail);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.5s ease;
+        }
+        
+        .detail-panel td { padding: 0 !important; }
+        
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+        /* watashi v12.3.63dev: the expanded row now mirrors the users-page
+           modal: titled cards with real frames, each card header carrying a
+           bottom divider line like .modal-header there, and equal columns
+           that fill the row — no more centered floating list beside a
+           right-hugged usage card with dead space between them. */
+        /* watashi v12.3.64dev: three cards in one row — devices, status and
+           total usage, and the 7-day wave chart — the modal row stays short
+           and grows only when the device list really needs the room. */
+        .detail-grid.detail-grid-3 { grid-template-columns: 1.5fr 0.9fr 1.2fr; align-items: stretch; }
+        .detail-grid.detail-grid-3 .detail-section h4 { justify-content: flex-start; }
+        .detail-grid.detail-grid-3 .device-detail-list { align-items: stretch; }
+        /* watashi v12.3.68dev: four flat zones split by hairlines, no card
+           frames — the look is a ruled spec sheet: one surface, vertical
+           dividers between the zones, dashed rule under each zone title. */
+        .detail-grid.detail-grid-4 { grid-template-columns: 1.5fr 1fr 1.3fr 1.3fr; align-items: stretch; gap: 0; }
+        .detail-zone { padding: 12px 16px; border-inline-start: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 0; }
+        .detail-zone:first-child { border-inline-start: 0; }
+        .detail-zone > h4 { margin: 0 0 10px; padding: 0 0 8px; border-bottom: 1px dashed var(--border-color); font-size: 12px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .detail-zone > h4 i { color: var(--primary-color, #8b5cf6); font-size: 11px; }
+        .detail-zone .zone-body { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .kv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,.07); }
+        .kv-row:last-child { border-bottom: 0; }
+        .kv-row .kv-label { color: var(--text-muted); }
+        .kv-row .kv-val { color: var(--text-main); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; direction: ltr; }
+        .kv-row .kv-val.warn { color: var(--primary-red); }
+        .usage-hero { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 8px; border-bottom: 1px solid rgba(148,163,184,.07); }
+        .usage-hero .usage-hero-num { font-size: 20px; font-weight: 700; color: var(--text-main); direction: ltr; text-align: end; }
+        .usage-hero .usage-hero-label { font-size: 10px; color: var(--text-muted); }
+        .usage-split { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; min-height: 0; }
+        .usage-split-row { display: grid; grid-template-columns: minmax(90px, auto) 1fr auto; align-items: center; gap: 8px; font-size: 11px; }
+        .usage-split-row .usage-split-name { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .usage-split-row .usage-split-bar { height: 4px; border-radius: 999px; background: rgba(148,163,184,.14); overflow: hidden; }
+        .usage-split-row .usage-split-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary-purple), var(--primary-blue)); }
+        .usage-split-row .usage-split-val { color: var(--text-main); font-weight: 600; direction: ltr; }
+        .detail-grid.detail-grid-4 .device-detail-list { align-items: stretch; }
+        .detail-grid.detail-grid-4 .device-detail-item { background: transparent; border: 0; border-bottom: 1px solid rgba(148,163,184,.07); border-radius: 0; padding: 8px 2px; }
+        .detail-grid.detail-grid-4 .device-detail-item:last-child { border-bottom: 0; }
+        /* the card: same anatomy as the users-page modal — frame + header
+           strip divided by a border line, body below */
+        .detail-section { background: var(--bg-detail, rgba(148,163,184,.04)); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+        .detail-section > h4 { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--border-color); background: transparent; font-size: 12px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .detail-section > h4 i { color: var(--primary-color, #8b5cf6); font-size: 11px; }
+        .detail-section .section-body { padding: 10px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .device-detail-list { list-style: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+        .device-detail-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 8px 10px; background: var(--bg-secondary, rgba(148,163,184,.05)); border: 1px solid var(--border-color); border-radius: 10px; }
+        .device-detail-item .device-name { font-family: 'JetBrains Mono', 'Consolas', monospace; color: var(--text-main); font-size: 12px; }
+        /* watashi v12.3.50dev: the app and the carrier of a device, inline under the name */
+        .device-detail-item .device-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+        .device-detail-item .device-meta-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); background: var(--bg-secondary, rgba(148,163,184,.1)); border: 1px solid var(--border-color); border-radius: 999px; padding: 2px 8px; }
+        /* watashi v12.3.63dev: per-device online chip — green/gray dot inside
+           a pill, so with two devices on one subscription it is clear which
+           one is live and which one is gone. */
+        .device-detail-item .device-online { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 9px; }
+        .device-detail-item .device-online.on { color: var(--primary-green); background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.35); }
+        .device-detail-item .device-online.off { color: var(--text-muted); background: rgba(148,163,184,.08); border: 1px solid var(--border-color); }
+        .device-detail-item .first-seen { display: block; color: var(--text-muted); font-size: 10px; margin-top: 5px; }
+        .device-kick-btn { align-self: flex-start; }
+        /* the status/usage card: one stat under the other, label over value */
+        .detail-section .traffic-stats { font-size: 22px; font-weight: 700; color: var(--text-main); }
+
+        .traffic-stats { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .traffic-item { display: flex; align-items: center; gap: 10px; }
+        .traffic-item i { font-size: 14px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .traffic-item .upload-icon { background: rgba(59, 130, 246, 0.1); color: var(--primary-blue); }
+        .traffic-item .download-icon { background: rgba(16, 185, 129, 0.1); color: var(--primary-green); }
+        .traffic-item span { font-size: 13px; font-weight: 500; }
+        .traffic-item .traffic-label { font-size: 11px; color: var(--text-muted); }
+
+        /* watashi v12.3.67dev: the 7-day daily usage as an analytic-style
+           area chart — smooth line, soft fill, gridlines, peak marker */
+        .usage-wave-wrap { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+        .usage-wave-host { width: 100%; position: relative; }
+        .usage-wave { width: 100%; height: 110px; display: block; }
+        .usage-wave .grid-line { stroke: rgba(148,163,184,.12); stroke-width: 1; stroke-dasharray: 3 4; }
+        .usage-wave .area-fill { opacity: .28; }
+        .usage-wave .line-path { fill: none; stroke: var(--primary-purple); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 6px rgba(139,92,246,.45)); }
+        .usage-wave .point-dot { fill: var(--bg-detail, #141a2a); stroke: var(--primary-purple); stroke-width: 2; transition: r .12s ease; }
+        .usage-wave .point-dot.hot { fill: var(--primary-purple); }
+        .usage-wave .point-dot:hover { r: 5; }
+        .usage-wave-days { display: flex; justify-content: space-between; margin-top: 6px; padding: 0 2px; }
+        .usage-wave-days span { font-size: 8px; color: var(--text-muted); text-align: center; flex: 1; letter-spacing: .3px; }
+        .usage-wave-days span.peak { color: var(--primary-purple); font-weight: 700; }
+        .usage-bubble { position: absolute; pointer-events: none; background: var(--bg-detail, #141a2a); border: 1px solid var(--border-color, #2d3748); color: var(--text-main, #fff); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; transform: translate(-50%, -8px); transition: opacity .12s ease; z-index: 5; }
+
+        .dest-list { list-style: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .dest-item { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .dest-item .dest-domain { color: var(--text-main); font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 11px; }
+
+        /* Mini bar chart */
+        .mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 50px; padding-top: 5px; }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--ws-modal-backdrop, rgba(0, 0, 0, 0.75));
+            z-index: 6000; display: flex; align-items: center; justify-content: center;
+            visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-overlay { backdrop-filter: var(--ws-modal-blur, blur(5px)); -webkit-backdrop-filter: var(--ws-modal-blur, blur(5px)); }
+        .modal-box {
+            background-color: var(--bg-modal); width: 90%; max-width: 600px;
+            border-radius: 16px; border: 1px solid var(--border-color);
+            position: relative; z-index: 1;
+            transform: scale(0.95) translateY(20px); opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            max-height: 90vh; display: flex; flex-direction: column;
+        }
+        .modal-overlay.show .modal-box { transform: scale(1) translateY(0); opacity: 1; }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 16px; font-weight: 600; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+        .modal-close:hover { background: var(--border-color); color: var(--text-main); }
+        .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+
+        /* Log entries */
+        .log-entry { font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; background: var(--bg-detail); color: var(--text-muted); display: flex; gap: 10px; } .log-entry:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { border-left: 3px solid var(--primary-purple); } .log-entry:where(:root[dir="rtl"], :root[dir="rtl"] *) { border-right: 3px solid var(--primary-purple); }
+        .log-entry .log-time { color: var(--primary-blue); min-width: 75px; }
+        .log-entry .log-msg { color: var(--text-main); }
+
+        /* --- Responsive --- */
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .detail-grid { grid-template-columns: 1fr 1fr; }
+            .detail-grid.detail-grid-3 { grid-template-columns: 1fr 1fr; }
+            .detail-grid.detail-grid-3 .detail-section:first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 768px) {
+            .header { padding: 15px 20px; }
+            .page-body { padding: 15px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-grid.detail-grid-3 { grid-template-columns: 1fr; }
+            .detail-grid.detail-grid-4 { grid-template-columns: 1fr; }
+            .detail-grid.detail-grid-4 .detail-zone { border-inline-start: 0; border-top: 1px solid var(--border-color); }
+            .detail-grid.detail-grid-4 .detail-zone:first-child { border-top: 0; }
+            .detail-grid.detail-grid-3 .detail-section:first-child { grid-column: auto; }
+            .live-header { flex-direction: column; align-items: flex-start; }
+            .user-profile { font-size: 0; }
+            .header-actions { width: 100%; }
+
+            /* Responsive table -> stacked cards */
+            .table-scroll { overflow-x: visible; }
+            .conn-table, .conn-table tbody { display: block; width: 100%; }
+            .conn-table { min-width: 0; }
+            .conn-table thead { display: none; }
+            .conn-table tbody tr.conn-row { display: block; margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-detail); overflow: hidden; }
+            .conn-table tbody tr.conn-row:hover { background: var(--bg-detail); }
+            .conn-table tbody tr.conn-row > td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; border: none; border-bottom: 1px solid var(--border-color); } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.conn-row > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.conn-row > td { text-align: left; }
+            .conn-table tbody tr.conn-row > td:last-child { border-bottom: none; }
+            .conn-table tbody tr.conn-row > td::before { content: attr(data-label); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; flex-shrink: 0; }
+            .conn-table tbody tr.conn-row > td:first-child { justify-content: center; padding: 8px; background: var(--bg-card-hover); }
+            .conn-table tbody tr.conn-row > td:first-child::before { display: none; }
+            .conn-table tbody tr.detail-panel { display: block !important; border: none; margin-bottom: 12px; }
+            .conn-table tbody tr.detail-panel > td { display: block !important; padding: 0; } .conn-table:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) tbody tr.detail-panel > td { text-align: right; } .conn-table:where(:root[dir="rtl"], :root[dir="rtl"] *) tbody tr.detail-panel > td { text-align: left; }
+            .table-card-header { align-items: stretch; }
+            .search-box { flex: 1 1 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .header-actions .btn span.btn-label { display: none; }
+            .live-header-left { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+    
+        /* --- Premium Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); } :where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *)::-webkit-scrollbar-track { border-left: 1px solid var(--border-color); } :where(:root[dir="rtl"], :root[dir="rtl"] *)::-webkit-scrollbar-track { border-right: 1px solid var(--border-color); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary-purple) 0%, rgb(var(--ws-g)) 100%); border-radius: 10px; border: 2px solid var(--bg-body); }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgb(var(--ws-g)) 0%, var(--primary-purple) 100%); }
+        /* --- Enhanced Modals --- */
+        .modal-box {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgb(var(--ws-a-600) / 0.3) !important;
+            background: linear-gradient(145deg, var(--bg-modal), var(--bg-card)) !important;
+        }
+
+
+        /* --- Search & Pagination --- */
+        .search-box { position: relative; display: flex; align-items: center; flex: 0 1 260px; min-width: 170px; }
+        .search-box i { position: absolute; color: var(--text-muted); font-size: 12px; pointer-events: none; } .search-box:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) i { right: 12px; left: auto; } .search-box:where(:root[dir="rtl"], :root[dir="rtl"] *) i { left: 12px; right: auto; }
+        .search-box input { width: 100%; background: var(--bg-detail); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-size: 12px; direction: rtl; text-align: right; transition: border-color 0.3s ease, box-shadow 0.3s ease; } .search-box:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) input { padding: 8px 34px 8px 14px; } .search-box:where(:root[dir="rtl"], :root[dir="rtl"] *) input { padding: 8px 14px 8px 34px; }
+        .search-box input:focus { border-color: var(--primary-purple); box-shadow: 0 0 0 2px rgb(var(--ws-i) / 0.1); outline: none; }
+        
+        .pagination { display: flex; align-items: center; justify-content: space-between; padding: 15px 24px; border-top: 1px solid var(--border-color); background: var(--bg-card); border-radius: 0 0 14px 14px; }
+        .pagination-info { font-size: 12px; color: var(--text-muted); }
+        .pagination-controls { display: flex; align-items: center; gap: 8px; }
+        .page-btn { background: var(--bg-detail); border: 1px solid var(--border-color); color: var(--text-main); width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; font-size: 12px; }
+        .page-btn:hover:not(:disabled) { background: var(--primary-purple); color: white; border-color: var(--primary-purple); }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-numbers { display: flex; gap: 4px; }
+        .page-num { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 6px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+        .page-num.active { background: rgb(var(--ws-i) / 0.1); color: var(--primary-purple); font-weight: 600; }
+        .page-num:hover:not(.active) { background: var(--bg-detail); color: var(--text-main); }
+
+    
+        .detail-wrapper { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.35s ease-in-out, opacity 0.35s ease-in-out; }
+        .detail-wrapper.open { grid-template-rows: 1fr; opacity: 1; }
+        .detail-inner { overflow: hidden; }
+        .detail-inner > .detail-grid { padding: 14px 24px; }
+
+    
+        .status-badge.badge-green{background:rgba(16,185,129,.12);color:var(--primary-green);border:1px solid rgba(16,185,129,.25);}
+        .status-badge.badge-red{background:rgba(239,68,68,.12);color:var(--primary-red);border:1px solid rgba(239,68,68,.25);}
+        .status-badge.badge-orange{background:rgba(245,158,11,.12);color:var(--primary-orange);border:1px solid rgba(245,158,11,.25);}
+        .status-dot.gray{background:var(--text-muted);box-shadow:none;}
+        .page-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-muted);cursor:pointer;transition:all .2s ease;}
+        .page-btn:hover:not(:disabled){border-color:var(--primary-purple);color:var(--primary-purple);transform:translateY(-1px);}
+        .page-btn:disabled{opacity:.4;cursor:not-allowed;}
+        /* watashi v12.3.44dev: these two arrows were drawn for right to left (back points right), so they are the one pair the mirroring leaves alone */
+        html[dir="rtl"] #activePrev i, html[dir="rtl"] #activeNext i { transform: none; }
+        /* --- Filter chips --- */
+        .filter-chips{width:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+        .filter-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s ease;font-family:inherit;}
+        .filter-chip:hover{border-color:var(--primary-purple);color:var(--primary-purple);transform:translateY(-1px);}
+        .filter-chip.active{background:#5b21b6;border-color:#5b21b6;color:#fff;}
+        /* --- Per-device kick button --- */
+        .device-detail-item{display:flex;align-items:center;justify-content:center;gap:10px;}
+        .device-detail-info{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;}
+        .device-kick-btn{flex-shrink:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.08);color:var(--primary-red);cursor:pointer;transition:all .2s ease;}
+        .device-kick-btn:hover{background:var(--primary-red);color:#fff;transform:scale(1.05);}
+        .device-kick-btn:disabled{opacity:.5;cursor:not-allowed;}
+        /* --- Logs feed + detail states --- */
+        .logs-feed{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;}
+        .log-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;background:var(--bg-card-hover);font-size:12.5px;}
+        .log-ico{flex-shrink:0;width:22px;text-align:center;color:var(--primary-purple);}
+        .log-time{flex-shrink:0;color:var(--text-muted);font-variant-numeric:tabular-nums;min-width:62px;}
+        .log-msg{color:var(--text-main);word-break:break-word;}
+        .log-error .log-ico{color:var(--primary-red);}
+        .log-access .log-ico{color:var(--primary-green);}
+        .log-traffic .log-ico{color:#3b82f6;}
+        .logs-loading,.logs-empty,.detail-loading{color:var(--text-muted);font-size:12px;padding:10px;text-align:center;}
+
+        /* --- Device Analytics (charts + spike + bulk) --- */
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+        .chart-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: var(--card-shadow); }
+        .chart-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .chart-card-head h3 { font-size: 15px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--text-main); }
+        .chart-canvas-wrap { position: relative; width: 100%; height: 250px; display: flex; flex-direction: column; }
+        /* watashi v12.3.57dev: the doughnut keeps its height, the legend gets
+           the rest and scrolls — a long list can no longer overflow the card */
+        .chart-canvas-wrap canvas { flex: 1 1 auto; min-height: 0; }
+        .ws-dist-chart { position: relative; height: 190px; flex: 0 0 auto; }
+        /* watashi v12.3.58dev: the legend flows into as many columns as fit the
+           card (min 150px each) and the whole box scrolls as one */
+        .ws-dist-legend { flex: 0 0 auto; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; margin-top: 10px; padding-inline-end: 4px; scrollbar-width: thin; scrollbar-color: rgb(var(--ws-a-600) / 0.4) transparent; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); column-gap: 18px; align-content: start; }
+        .ws-dist-legend-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; font-size: 12px; color: var(--text-main); }
+        .ws-dist-legend-row:hover { background: rgb(var(--ws-a-600) / 0.08); }
+        .ws-dist-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+        .ws-dist-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ws-dist-val { flex: 0 0 auto; color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+        .spike-alert { display: flex; align-items: center; gap: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: var(--text-main); padding: 13px 18px; border-radius: 12px; margin-bottom: 22px; font-size: 13px; line-height: 1.6; }
+        .spike-alert i { color: var(--primary-orange); font-size: 20px; flex-shrink: 0; }
+        .bulk-reset-btn { display: none; }
+        @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+            </style>
+<style>
+html[data-theme="light"] .stat-card.green .stat-value { color: #047857 !important; }
+html[data-theme="light"] .stat-card.orange .stat-value { color: #b45309 !important; }
+html[data-theme="light"] .stat-card.blue .stat-value { color: #1d4ed8 !important; }
+html[data-theme="light"] .live-indicator { color: #065f46 !important; }
+</style>
+<div class="page-body">
+
+            <!-- Live Stats Bar -->
+            <div class="live-header animated-item delay-1">
+                <div class="live-header-left">
+                    <h1>اتصالات زنده</h1>
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        LIVE
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid animated-item delay-2">
+                <!-- Online Users -->
+                <div class="stat-card green">
+                    <div class="glow-bar"></div>
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-label">کاربران آنلاین</div>
+                    <div class="stat-value">
+                        <span id="statOnlineUsers">12</span> <span class="stat-sub">کاربران</span>
+                    </div>
+                    <div class="stat-footer"><span class="online-dot"></span> هم‌اکنون متصل</div>
+                    <div class="ring-chart">
+                        <svg viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="15.9" />
+                            <circle class="ring-fg" cx="18" cy="18" r="15.9"
+                                stroke="#10b981"
+                                stroke-dasharray="100"
+                                stroke-dashoffset="96.7" id="onlineRing" />
+                        </svg>
+                        <div class="ring-label" id="onlineRingLabel" style="color: var(--primary-green);">0%</div>
+                    </div>
+                </div>
+
+                <!-- Total Connections -->
+                <div class="stat-card blue">
+                    <div class="glow-bar"></div>
+                    <div class="stat-icon"><i class="fa-solid fa-link"></i></div>
+                    <div class="stat-label">کل اتصالات</div>
+                    <div class="stat-value" id="totalConnections" style="animation: counterUp 0.8s ease forwards;">
+                        24
+                    </div>
+                    <div class="stat-footer"><i class="fa-solid fa-mobile-screen" style="color: #3b82f6;"></i> دستگاه‌های فعال همه‌ی کاربران</div>
+                </div>
+
+                <!-- Users Over Limit -->
+                <div class="stat-card orange">
+                    <div class="glow-bar"></div>
+                    <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-label">کاربران فراتر از حد</div>
+                    <div class="stat-value"><span id="statOverLimit">2</span></div>
+                    <div class="stat-footer"><i class="fa-solid fa-circle-exclamation" style="color: var(--primary-orange);"></i> نیازمند توجه</div>
+                </div>
+
+                <!-- Device Limit -->
+                <div class="stat-card teal">
+                    <div class="glow-bar"></div>
+                    <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="stat-label">محدودیت دستگاه</div>
+                    <div class="stat-value" style="color: var(--text-main);">
+                        
+                        <span class="status-badge badge-green"><i class="fa-solid fa-check"></i> فعال</span>
+                        
+                    </div>
+                    <div class="stat-footer"><i class="fa-solid fa-lock" style="color: #14b8a6;"></i> اعمال محدودیت به‌ازای هر کاربر</div>
+                </div>
+            </div>
+
+            
+
+            <!-- Device Analytics -->
+            
+            <div class="charts-row animated-item delay-3">
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-chart-line" style="color: var(--primary-purple);"></i> دستگاه‌های جدید (30 روز اخیر)</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="deviceTrendChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-mobile-screen" style="color: var(--primary-blue);"></i> توزیع سیستم‌عامل دستگاه‌ها</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="osDistChart"></canvas></div>
+                </div>
+            </div>
+            <div class="charts-row animated-item delay-3">
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-window-restore" style="color: var(--primary-green);"></i> توزیع برنامه‌ها</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="appDistChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-tower-cell" style="color: var(--primary-orange);"></i> توزیع اپراتورها</h3></div>
+                    <div class="chart-canvas-wrap"><canvas id="opDistChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Active Connections Table -->
+            <div class="table-card animated-item delay-3">
+                <div class="table-card-header" style="flex-wrap: wrap; gap: 15px;">
+                    <h3 style="margin: 0;">
+                        <i class="fa-solid fa-satellite-dish" style="color: var(--primary-purple);"></i>
+                        اتصالات فعال
+                        <div class="live-badge"><div class="dot"></div> LIVE</div>
+                    </h3>
+                    <div class="header-actions" style="display: flex; align-items: center; gap: 15px;">
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="activeConnSearch" placeholder="جستجوی کاربر یا دستگاه...">
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted);"><span id="activeConnCount">12</span> کاربر ردیابی‌شده</div>
+                    </div>
+                    <button type="button" id="bulkResetBtn" class="btn btn-sm btn-danger bulk-reset-btn"><i class="fa-solid fa-users-slash"></i> <span id="bulkResetLabel">ریست همه‌ی کاربران بیش از حد</span></button>
+                    <div class="filter-chips">
+                        <button class="filter-chip active" data-filter="all">همه</button>
+                        <button class="filter-chip" data-filter="online">آنلاین</button>
+                        <button class="filter-chip" data-filter="over">بیش از حد</button>
+                        <button class="filter-chip" data-filter="enforced">محدودیت دستگاه فعال</button>
+                        <button class="filter-chip" data-filter="regular">بدون محدودیت دستگاه</button>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="conn-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;"></th>
+                                <th>کاربر</th>
+                                <th>وضعیت</th>
+                                <th>مصرف دستگاه</th>
+                                <th>دستگاه‌ها</th>
+                                <th>بیش از حد</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="connTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="activePagination">
+                    <div class="pagination-info">نمایش <span id="activeStart">1</span> تا <span id="activeEnd">5</span> از <span id="activeTotal">6</span> مورد</div>
+                    <div class="pagination-controls">
+                        <button class="page-btn" id="activePrev" disabled><i class="fa-solid fa-chevron-right"></i></button>
+                        <div class="page-numbers" id="activePageNumbers"></div>
+                        <button class="page-btn" id="activeNext"><i class="fa-solid fa-chevron-left"></i></button>
+                    </div>
+                </div>
+    
+            </div>
+
+        </div>
+    
+
+            <!-- Logs Modal -->
+            <div class="modal-overlay" id="logsModal">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <h3><i class="fa-solid fa-file-lines"></i> گزارش اتصالات: <span id="logsUser"></span></h3>
+                        <button class="modal-close" onclick="closeModal('logsModal')"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="logsBody" class="logs-feed"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-ghost btn-sm" onclick="closeModal('logsModal')">بستن</button>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+<style>
+html[data-theme="light"] .stat-card.green .stat-value { color: #047857 !important; }
+html[data-theme="light"] .stat-card.orange .stat-value { color: #b45309 !important; }
+html[data-theme="light"] .stat-card.blue .stat-value { color: #1d4ed8 !important; }
+html[data-theme="light"] .live-indicator { color: #065f46 !important; }
+</style>
