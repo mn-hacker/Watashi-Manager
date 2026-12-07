@@ -537,6 +537,9 @@ export default function App() {
       scope: null,
       token: 0,
     };
+    // a route asked for before the shell is in place (a hash change while the
+    // boot is still fetching it) is kept and used once #ws-page exists
+    let pending: { key: PageKey; search: string } | null = null;
     let gone = false;
 
     installStyles();
@@ -828,28 +831,38 @@ export default function App() {
 
     /** Where each page lives on this panel. null means there is no panel behind
      *  this build (it was opened as a folder), and the saved fragments are all
-     *  there is. */
+     *  there is. A panel that did not answer is not remembered, so the next
+     *  visit asks again instead of settling on the saved rows. */
     let panelPages: Record<string, string> | null | undefined;
     async function panelRoutes(): Promise<Record<string, string> | null> {
       if (panelPages !== undefined) return panelPages;
-      panelPages = null;
-      if (PANEL_BASE) {
-        try {
-          const res = await fetch(PANEL_BASE + 'spa/routes.json', { cache: 'no-store', credentials: 'same-origin' });
-          const json = res.ok ? await res.json() : null;
-          if (json && json.pages) {
-            panelPages = json.pages as Record<string, string>;
-            applyCaps(json.caps || {});
-          }
-        } catch { /* no panel behind the build */ }
+      if (!PANEL_BASE) {
+        panelPages = null;
+        return null;
       }
-      return panelPages;
+      try {
+        const res = await fetch(PANEL_BASE + 'spa/routes.json', { cache: 'no-store', credentials: 'same-origin' });
+        const json = res.ok ? await res.json() : null;
+        if (json && json.pages) {
+          panelPages = json.pages as Record<string, string>;
+          applyCaps(json.caps || {});
+          return panelPages;
+        }
+      } catch { /* the panel stayed silent: retry on the next visit */ }
+      return null;
     }
 
     /** The name, picture and menu doors of the admin who is signed in, from the
      *  panel itself: the shell markup only carries the ones from build time. */
     async function applyShell() {
       if (!PANEL_BASE) return;
+      // the build carries a stand-in name; on a real panel it must never be
+      // read as the signed-in admin, so it goes blank until the panel answers
+      document.querySelectorAll('#ws-root .ws-prof-name, #ws-root .ws-prof-head-name').forEach((el) => {
+        el.textContent = '…';
+      });
+      const seed = document.querySelector('#ws-root .ws-prof-head-note');
+      if (seed) seed.textContent = '';
       try {
         const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
         if (!res.ok) return;
@@ -924,12 +937,22 @@ export default function App() {
       // is no page: the saved fragment is the safer thing to draw
       if (html.indexOf('ws-spa-body') < 0) return null;
       const doc = new DOMParser().parseFromString(html, 'text/html');
+      // routes.json holds url_for() paths (``/<proxy>/admin/users/``), not full
+      // addresses: a path cannot be a URL base, so resolve the page address
+      // against the origin first and use that as the base for its assets
+      let pageUrl: URL;
+      try { pageUrl = new URL(url, location.origin); } catch { return null; }
+      const assetUrl = (ref: string): URL | null => {
+        try { return new URL(ref, pageUrl.href); } catch { return null; }
+      };
       const scripts: string[] = [];
       const srcs: string[] = [];
       doc.body.querySelectorAll('script').forEach((s) => {
         const src = s.getAttribute('src');
-        if (src) srcs.push(new URL(src, url).href.replace(/^https?:\/\/[^/]+/, ''));
-        else if ((s.textContent || '').trim()) scripts.push(s.textContent as string);
+        if (src) {
+          const u = assetUrl(src);
+          if (u) srcs.push(u.pathname + u.search);
+        } else if ((s.textContent || '').trim()) scripts.push(s.textContent as string);
         s.remove();
       });
       const links: string[] = [];
@@ -938,11 +961,12 @@ export default function App() {
         if (el.tagName === 'STYLE') styles.push(el.textContent || '');
         else {
           const href = (el as HTMLLinkElement).getAttribute('href') || '';
-          if (href) links.push(new URL(href, url).pathname + new URL(href, url).search);
+          const u = href ? assetUrl(href) : null;
+          if (u) links.push(u.pathname + u.search);
         }
         el.remove();
       });
-      return { html: doc.body.innerHTML, path: new URL(url, location.origin).pathname, scripts, srcs, links, styles };
+      return { html: doc.body.innerHTML, path: pageUrl.pathname, scripts, srcs, links, styles };
     }
 
     function installPageAssets(links: string[], styles: string[]) {
@@ -977,7 +1001,7 @@ export default function App() {
 
     async function renderPage(key: PageKey, force = false, search = '') {
       const container = document.getElementById('ws-page');
-      if (!container) return;
+      if (!container) { pending = { key, search }; return; }
       if (router.key === key && router.search === search && !force) { syncChrome(key); return; }
       const token = ++router.token;
       const startedAt = performance.now();
@@ -1014,16 +1038,21 @@ export default function App() {
       const fragPath = langPath(PAGES[key].fragment, lang);
       // the panel answers with its own page for this server, rows and numbers
       // included; the saved fragment is only for a build with no panel behind it
-      const real = await realPage(key, search);
-      if (!real && panelPages && panelPages[key]) {
+      // (a page that cannot be parsed falls back the same way instead of
+      // leaving the frame empty)
+      let real: RealPage | null = null;
+      try { real = await realPage(key, search); } catch (err) { console.warn('page fetch', err); }
+      if (!real && PANEL_BASE) {
         // a real panel that did not answer: say so rather than draw rows that
-        // would be mistaken for this server's own
+        // would be mistaken for this server's own (the saved fragments carry
+        // build-time rows and are only for a build opened as a folder)
+        const where = (panelPages && panelPages[key]) || (location.pathname + PAGES[key].links[0]);
         teardown();
         container.classList.remove('ws-entering');
-        container.innerHTML = failedMarkup(panelPages[key]);
+        container.innerHTML = failedMarkup(where);
         router.key = key;
         router.search = search;
-        router.path = new URL(panelPages[key], location.origin).pathname;
+        router.path = panelPages && panelPages[key] ? new URL(panelPages[key], location.origin).pathname : '';
         syncChrome(key);
         return;
       }
@@ -1175,7 +1204,6 @@ export default function App() {
     // same button (the two used to fight over `expanded` on every click).
 
     (async () => {
-      const initial: PageKey = ROUTES[location.hash] || (document.body.dataset.page === 'monitoring' ? 'monitoring' : 'dashboard');
       const [shell, shellJs, ui, selectJs] = await Promise.all([
         text('panel/shell.html'),
         text('panel/js/watashi-shell.js'),
@@ -1207,11 +1235,16 @@ export default function App() {
         try { new Function(code).call(window); } catch (e) { console.warn('panel script', e); }
       }
 
-      if (!hashKey(location.hash).key) history.replaceState(null, '', '#' + initial);
+      // the hash may have changed while the shell was being fetched, so the
+      // route is read here, not at the top of the boot
+      const start = pending || hashKey(location.hash);
+      const initial: PageKey = start.key || (document.body.dataset.page === 'monitoring' ? 'monitoring' : 'dashboard');
+      pending = null;
+      if (!start.key) history.replaceState(null, '', '#' + initial);
       // the real admin behind this session replaces the name and picture that
       // were saved into the shell while the build was made
       void applyShell();
-      await renderPage(initial, false, hashKey(location.hash).search);
+      await renderPage(initial, false, start.search);
       if (gone) return;
 
       // boot the shell exactly once: inside the SPA the document is already
