@@ -27,6 +27,25 @@ function langPath(path: string, lang: Lang): string {
   return path.replace(/\.html$/, `-${lang}.html`);
 }
 
+/** The address the panel serves this build from (…/admin/), or '' when the
+ *  build was opened on its own with no panel behind it. */
+const PANEL_BASE = (() => {
+  const at = location.pathname.indexOf('/admin');
+  if (at < 0) return '';
+  const base = location.pathname.slice(0, at + 6);
+  return base.endsWith('/') ? base : base + '/';
+})();
+
+/** One page as this server renders it right now. */
+interface RealPage {
+  html: string;
+  path: string;
+  scripts: string[];
+  srcs: string[];
+  links: string[];
+  styles: string[];
+}
+
 const PAGES: Record<PageKey, PageDef> = {
   dashboard: { fragment: 'panel/dashboard.html', live: 'panel/dashboard-live.js', title: 'داشبورد', links: ['#dashboard'] },
   monitoring: { fragment: 'panel/monitoring.html', live: 'panel/monitoring-live.js', title: 'مانیتورینگ', links: ['#monitoring'] },
@@ -56,6 +75,7 @@ interface PageScope {
   timeouts: Set<number>;
   listeners: { target: EventTarget; type: string; fn: any; opts?: any }[];
   ready: ((this: Document, ev: Event) => void)[];
+  load: ((this: Window, ev: Event) => void)[];
   bodyNodes: Set<Element>;
   bodyOverflow: string;
 }
@@ -189,6 +209,9 @@ function demoStats() {
 const DEMO_HOSTS = /(^|\.)(vercel\.run|vercel\.app|localhost|127\.0\.0\.1)$/;
 
 function demoAllowed() {
+  // a panel behind this build serves the real pages: nothing is made up here,
+  // whatever the host looks like
+  if (PANEL_BASE) return false;
   return DEMO_HOSTS.test(window.location.hostname) || window.location.search.includes('ws-demo=1');
 }
 
@@ -453,6 +476,30 @@ const LOADER_MARKUP = `
   <div class="ws-loader-bar" aria-hidden="true"></div>
   <span>${LOADER_TEXT[currentLang()]}</span>`;
 
+const FAILED_TEXT: Record<Lang, { title: string; body: string; retry: string }> = {
+  fa: { title: 'این صفحه از پنل نیامد', body: 'پنل در این لحظه جواب این صفحه را نداد. داده‌ای جایگزین نمایش داده نمی‌شود، چون عدد ساختگی با عدد واقعی اشتباه می‌شود.', retry: 'تلاش دوباره' },
+  en: { title: 'The panel did not send this page', body: 'The panel did not answer for this page just now. No stand-in data is shown, because a made up number reads like a real one.', retry: 'Try again' },
+  ru: { title: 'Панель не прислала эту страницу', body: 'Панель сейчас не ответила на запрос этой страницы. Заменяющие данные не показываются: выдуманное число читается как настоящее.', retry: 'Повторить' },
+  zh: { title: '面板没有返回此页面', body: '面板此刻没有响应此页面。这里不显示替代数据，因为编造的数字看起来和真实数字一样。', retry: '重试' },
+};
+
+/** The page on a real panel that could not be fetched: say so, never fake it. */
+function failedMarkup(path: string) {
+  const t = FAILED_TEXT[currentLang()];
+  const safe = path.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return `
+  <div class="ws-missing" role="alert" dir="${currentLang() === 'fa' ? 'rtl' : 'ltr'}"
+       style="max-width:560px;margin:12vh auto 0;padding:22px 24px;border-radius:16px;
+              border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);text-align:center">
+    <div style="font-size:15px;font-weight:600;margin-block-end:8px;color:var(--text-main,#e5e7eb)">${t.title}</div>
+    <div style="font-size:13px;color:var(--text-muted,#8b92a5);margin-block-end:10px">${t.body}</div>
+    <code style="display:block;direction:ltr;text-align:center;font-size:12px;color:var(--text-main,#e5e7eb);overflow-wrap:anywhere;margin-block-end:14px">${safe}</code>
+    <button type="button" data-ws-retry style="cursor:pointer;border:1px solid var(--border-color,#2d3748);
+            background:var(--bg-card,#151a2a);color:var(--text-main,#e5e7eb);border-radius:10px;
+            padding:8px 16px;font-size:13px">${t.retry}</button>
+  </div>`;
+}
+
 function missingMarkup(path: string) {
   const t = MISSING_TEXT[currentLang()];
   const safe = path.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -483,8 +530,10 @@ function installProgress() {
 export default function App() {
   useEffect(() => {
     const root = document.getElementById('ws-root')!;
-    const router: { key: PageKey | null; scope: PageScope | null; token: number } = {
+    const router: { key: PageKey | null; search: string; path: string; scope: PageScope | null; token: number } = {
       key: null,
+      search: '',
+      path: '',
       scope: null,
       token: 0,
     };
@@ -532,9 +581,44 @@ export default function App() {
 
     /** Runs the page script in global scope (its markup calls showLogs() and
      *  friends through inline onclick) while recording everything it leaves
-     *  running, so leaving the page stops it. */
-    function runPage(live: string, markup: string) {
-      const scope: PageScope = { timers: new Set(), timeouts: new Set(), listeners: [], ready: [], bodyNodes: new Set(Array.from(document.body.children)), bodyOverflow: document.body.style.overflow };
+     *  running, so leaving the page stops it. A page that ships more than one
+     *  script block passes the same scope in again. */
+    function newScope(): PageScope {
+      const scope: PageScope = { timers: new Set(), timeouts: new Set(), listeners: [], ready: [], load: [], bodyNodes: new Set(Array.from(document.body.children)), bodyOverflow: document.body.style.overflow };
+      router.scope = scope;
+      return scope;
+    }
+
+    /** `location.reload()` after a save used to throw the visitor out of the SPA
+     *  and back to the dashboard on a full load; inside a page it redraws that
+     *  page instead, which is what the save meant. The page also sees its own
+     *  address (…/admin/monitoring-admin/), because the panel's scripts build
+     *  their API base from location.pathname. */
+    function pageLocation(): Location {
+      const real = window.location;
+      return new Proxy(real, {
+        get(target, prop) {
+          if (prop === 'reload') {
+            return () => {
+              const key = router.key;
+              if (key) void renderPage(key, true);
+              else target.reload();
+            };
+          }
+          if (prop === 'pathname') return router.path || target.pathname;
+          if (prop === 'search') return router.search || '';
+          const value = (target as any)[prop];
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+        set(target, prop, value) {
+          try { (target as any)[prop] = value; } catch { /* a read only part of the address */ }
+          return true;
+        },
+      }) as Location;
+    }
+
+    function runPage(live: string, markup: string, reuse?: PageScope, boot = true) {
+      const scope: PageScope = reuse || newScope();
       router.scope = scope;
       const w = window as any;
       const setI = w.setInterval;
@@ -562,6 +646,9 @@ export default function App() {
       };
       w.addEventListener = function (type: string, fn: any, opts?: any) {
         if (type === 'DOMContentLoaded') { scope.ready.push(fn); return; }
+        // the load event already happened on this document; a page that places
+        // its bar on window load would otherwise wait for it forever
+        if (type === 'load') { scope.load.push(fn); return; }
         scope.listeners.push({ target: window, type, fn, opts });
         return winAdd.call(window, type, fn, opts);
       };
@@ -571,7 +658,7 @@ export default function App() {
         const tail = names.length
           ? '\n;return {' + names.map((n) => JSON.stringify(n) + ": typeof " + n + " !== 'undefined' ? " + n + ' : undefined').join(',') + '};'
           : '';
-        const exported = new Function(live + tail).call(window) || {};
+        const exported = new Function('location', live + tail).call(window, pageLocation()) || {};
         Object.keys(exported).forEach((name) => {
           if (exported[name] === undefined) return;
           // window.top, window.self and friends are read-only accessors: a page
@@ -587,9 +674,17 @@ export default function App() {
         w.addEventListener = winAdd;
       }
 
+      if (boot) bootScope(scope);
+    }
+
+    function bootScope(scope: PageScope) {
       const boot = new Event('DOMContentLoaded');
       scope.ready.forEach((fn) => {
         try { fn.call(document, boot); } catch (e) { console.warn('page init', e); }
+      });
+      const loaded = new Event('load');
+      scope.load.forEach((fn) => {
+        try { fn.call(window, loaded); } catch (e) { console.warn('page load', e); }
       });
     }
 
@@ -731,10 +826,159 @@ export default function App() {
       }
     }
 
-    async function renderPage(key: PageKey, force = false) {
+    /** Where each page lives on this panel. null means there is no panel behind
+     *  this build (it was opened as a folder), and the saved fragments are all
+     *  there is. */
+    let panelPages: Record<string, string> | null | undefined;
+    async function panelRoutes(): Promise<Record<string, string> | null> {
+      if (panelPages !== undefined) return panelPages;
+      panelPages = null;
+      if (PANEL_BASE) {
+        try {
+          const res = await fetch(PANEL_BASE + 'spa/routes.json', { cache: 'no-store', credentials: 'same-origin' });
+          const json = res.ok ? await res.json() : null;
+          if (json && json.pages) {
+            panelPages = json.pages as Record<string, string>;
+            applyCaps(json.caps || {});
+          }
+        } catch { /* no panel behind the build */ }
+      }
+      return panelPages;
+    }
+
+    /** The name, picture and menu doors of the admin who is signed in, from the
+     *  panel itself: the shell markup only carries the ones from build time. */
+    async function applyShell() {
+      if (!PANEL_BASE) return;
+      try {
+        const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
+        if (!res.ok) return;
+        const info = await res.json();
+        const name = String(info.name || info.username || '');
+        if (!name) return;
+        document.querySelectorAll('#ws-root .ws-prof-name, #ws-root .ws-prof-head-name').forEach((el) => {
+          el.textContent = name;
+        });
+        const note = document.querySelector('#ws-root .ws-prof-head-note');
+        if (note && info.username) note.textContent = '@' + String(info.username);
+        const btn = document.querySelector('#ws-root .ws-prof-btn');
+        if (!btn) return;
+        const img = btn.querySelector('img');
+        const letter = btn.querySelector('.ws-prof-letter, .avatar-letter, .av-initial');
+        if (info.photo) {
+          if (img) img.setAttribute('src', String(info.photo));
+          else if (letter) {
+            const el = document.createElement('img');
+            el.className = 'ws-prof-img';
+            el.src = String(info.photo);
+            el.alt = name;
+            letter.replaceWith(el);
+          }
+        } else if (letter) {
+          letter.textContent = String(info.letter || name.slice(0, 1).toUpperCase());
+          if (typeof info.avatar === 'number') {
+            letter.className = (letter.className || '').replace(/\bav-\d+\b/g, '').trim() + ' av-' + info.avatar;
+          }
+        }
+      } catch { /* keep the shell as it came */ }
+    }
+
+    /** A menu door the signed in admin may not open is hidden, exactly as the
+     *  panel's own menu would hide it. */
+    function applyCaps(caps: Record<string, boolean>) {
+      Object.keys(caps).forEach((key) => {
+        if (caps[key]) return;
+        const def = PAGES[key as PageKey];
+        if (!def) return;
+        def.links.forEach((hash) => {
+          document.querySelectorAll('#sidebar a[href="' + hash + '"]').forEach((el) => {
+            (el as HTMLElement).style.display = 'none';
+          });
+        });
+      });
+      document.querySelectorAll('#sidebar .nav-accordion').forEach((group) => {
+        const items = group.querySelectorAll('a[href^="#"]');
+        const shown = Array.from(items).filter((el) => (el as HTMLElement).style.display !== 'none');
+        if (items.length && !shown.length) (group as HTMLElement).style.display = 'none';
+      });
+    }
+
+    /** The page as the server renders it now, with this server's own rows. */
+    async function realPage(key: PageKey, search: string): Promise<RealPage | null> {
+      const routes = await panelRoutes();
+      const url = routes && routes[key];
+      if (!url) return null;
+      const query = new URLSearchParams(search.replace(/^\?/, ''));
+      query.set('ws_spa', '1');
+      query.set('lang', currentLang());
+      let res: Response;
+      try {
+        res = await fetch(url + (url.includes('?') ? '&' : '?') + query.toString(), {
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+      } catch { return null; }
+      if (!res.ok) return null;
+      const html = await res.text();
+      // an answer that is not the bare page (a sign in redirect, an error page)
+      // is no page: the saved fragment is the safer thing to draw
+      if (html.indexOf('ws-spa-body') < 0) return null;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const scripts: string[] = [];
+      const srcs: string[] = [];
+      doc.body.querySelectorAll('script').forEach((s) => {
+        const src = s.getAttribute('src');
+        if (src) srcs.push(new URL(src, url).href.replace(/^https?:\/\/[^/]+/, ''));
+        else if ((s.textContent || '').trim()) scripts.push(s.textContent as string);
+        s.remove();
+      });
+      const links: string[] = [];
+      const styles: string[] = [];
+      doc.querySelectorAll('link[rel="stylesheet"], style').forEach((el) => {
+        if (el.tagName === 'STYLE') styles.push(el.textContent || '');
+        else {
+          const href = (el as HTMLLinkElement).getAttribute('href') || '';
+          if (href) links.push(new URL(href, url).pathname + new URL(href, url).search);
+        }
+        el.remove();
+      });
+      return { html: doc.body.innerHTML, path: new URL(url, location.origin).pathname, scripts, srcs, links, styles };
+    }
+
+    function installPageAssets(links: string[], styles: string[]) {
+      document.querySelectorAll('head [data-ws-page]').forEach((el) => el.remove());
+      links.forEach((href) => {
+        const el = document.createElement('link');
+        el.rel = 'stylesheet';
+        el.href = href;
+        el.dataset.wsPage = '1';
+        document.head.appendChild(el);
+      });
+      styles.forEach((css) => {
+        const el = document.createElement('style');
+        el.textContent = css;
+        el.dataset.wsPage = '1';
+        document.head.appendChild(el);
+      });
+    }
+
+    const loadedSrc = new Set<string>();
+    function loadScriptSrc(src: string): Promise<void> {
+      if (loadedSrc.has(src)) return Promise.resolve();
+      loadedSrc.add(src);
+      return new Promise((resolve) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.onload = () => resolve();
+        el.onerror = () => resolve();
+        document.head.appendChild(el);
+      });
+    }
+
+    async function renderPage(key: PageKey, force = false, search = '') {
       const container = document.getElementById('ws-page');
       if (!container) return;
-      if (router.key === key && !force) { syncChrome(key); return; }
+      if (router.key === key && router.search === search && !force) { syncChrome(key); return; }
       const token = ++router.token;
       const startedAt = performance.now();
       let loaderShownAt = 0;
@@ -768,7 +1012,26 @@ export default function App() {
       }
       const lang = currentLang();
       const fragPath = langPath(PAGES[key].fragment, lang);
-      const [frag, live] = await Promise.all([text(fragPath), text(langPath(PAGES[key].live, lang))]);
+      // the panel answers with its own page for this server, rows and numbers
+      // included; the saved fragment is only for a build with no panel behind it
+      const real = await realPage(key, search);
+      if (!real && panelPages && panelPages[key]) {
+        // a real panel that did not answer: say so rather than draw rows that
+        // would be mistaken for this server's own
+        teardown();
+        container.classList.remove('ws-entering');
+        container.innerHTML = failedMarkup(panelPages[key]);
+        router.key = key;
+        router.search = search;
+        router.path = new URL(panelPages[key], location.origin).pathname;
+        syncChrome(key);
+        return;
+      }
+      let frag = '';
+      let live = '';
+      router.path = real ? real.path : '';
+      if (real) frag = real.html;
+      else [frag, live] = await Promise.all([text(fragPath), text(langPath(PAGES[key].live, lang))]);
       await hideLoader();
       if (token !== router.token || gone) return;
       if (!frag.trim()) {
@@ -783,12 +1046,28 @@ export default function App() {
       container.classList.add('ws-entering');
       container.innerHTML = frag;
       router.key = key;
+      router.search = search;
       syncChrome(key);
       container.scrollTop = 0;
       // scheduled before the page script runs: a script that throws must not
       // leave the page at the entering opacity, which reads as a blank frame
       requestAnimationFrame(() => { if (!gone) container.classList.remove('ws-entering'); });
-      try { runPage(live, frag); } catch (err) { console.warn('page script', err); }
+      if (real) {
+        installPageAssets(real.links, real.styles);
+        for (const src of real.srcs) await loadScriptSrc(src);
+        if (token !== router.token || gone) return;
+        const scope = newScope();
+        if (real.scripts.length) {
+          real.scripts.forEach((code) => {
+            try { runPage(code, frag, scope, false); } catch (err) { console.warn('page script', err); }
+          });
+          bootScope(scope);
+        } else {
+          runPage('', frag, scope);
+        }
+      } else {
+        try { runPage(live, frag); } catch (err) { console.warn('page script', err); }
+      }
       const main = root.querySelector('.main-content') as HTMLElement | null;
       if (main) main.scrollTop = 0;
       window.scrollTo(0, 0);
@@ -810,12 +1089,34 @@ export default function App() {
       if (ov) ov.classList.remove('active');
     }
 
+    /** #users?page_size=10 → the users page with that filter. */
+    function hashKey(hash: string): { key: PageKey | null; search: string } {
+      const at = hash.indexOf('?');
+      const path = at >= 0 ? hash.slice(0, at) : hash;
+      return { key: ROUTES[path] || null, search: at >= 0 ? hash.slice(at) : '' };
+    }
+
+    /** The page a real panel address belongs to, if the SPA has that page. */
+    function pageForUrl(url: URL): PageKey | null {
+      if (!panelPages) return null;
+      const path = url.pathname.replace(/\/+$/, '');
+      let best: PageKey | null = null;
+      let bestLen = -1;
+      (Object.keys(panelPages) as PageKey[]).forEach((key) => {
+        const target = panelPages![key];
+        if (!target) return;
+        const own = new URL(target, location.origin).pathname.replace(/\/+$/, '');
+        if (own === path && own.length > bestLen) { best = key; bestLen = own.length; }
+      });
+      return best as PageKey | null;
+    }
+
     function go(hash: string) {
       if (location.hash !== hash) history.pushState(null, '', hash);
       closeDrawer();
       watchTries = 0;
-      const key = ROUTES[hash];
-      if (key) void renderPage(key);
+      const { key, search } = hashKey(hash);
+      if (key) void renderPage(key, false, search);
     }
 
     const onClick = (ev: MouseEvent) => {
@@ -824,13 +1125,29 @@ export default function App() {
       if (retry) {
         ev.preventDefault();
         textCache.clear();
-        void renderPage(ROUTES[location.hash] || 'dashboard', true);
+        const here = hashKey(location.hash);
+        void renderPage(here.key || 'dashboard', true, here.search);
         return;
       }
       const a = target && target.closest ? (target.closest('a') as HTMLAnchorElement | null) : null;
       if (!a || !root.contains(a)) return;
       const href = a.getAttribute('href') || '';
-      if (!href.startsWith('#')) return;
+      if (!href.startsWith('#')) {
+        // a page rendered by the panel links to real panel addresses (a page
+        // number, a filter, another page). Keep the visitor inside the SPA.
+        if (!panelPages) return;
+        if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-no-spa')) return;
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+        let url: URL;
+        try { url = new URL(href, location.href); } catch { return; }
+        if (url.origin !== location.origin) return;
+        const page = pageForUrl(url);
+        if (!page) return;
+        ev.preventDefault();
+        if (page === router.key) void renderPage(page, true, url.search);
+        else go('#' + (PAGES[page].links[0] || '#' + page) + url.search);
+        return;
+      }
       // menu links are routes; pages that are not ported yet do nothing
       ev.preventDefault();
       const key = ROUTES[href];
@@ -838,15 +1155,15 @@ export default function App() {
     };
 
     const onLocation = () => {
-      const key = ROUTES[location.hash];
-      if (key) { watchTries = 0; void renderPage(key); }
+      const { key, search } = hashKey(location.hash);
+      if (key) { watchTries = 0; void renderPage(key, false, search); }
     };
     (window as any).__wsReturnHash = location.hash || '#dashboard';
     // the shell's language picker calls this to re-render the current page in
     // the newly chosen language (the hash itself did not change)
     (window as any).__wsRerender = () => {
-      const key = ROUTES[location.hash];
-      if (key) { watchTries = 0; void renderPage(key, true); }
+      const { key, search } = hashKey(location.hash);
+      if (key) { watchTries = 0; void renderPage(key, true, search); }
     };
 
     document.addEventListener('click', onClick);
@@ -890,8 +1207,11 @@ export default function App() {
         try { new Function(code).call(window); } catch (e) { console.warn('panel script', e); }
       }
 
-      if (!ROUTES[location.hash]) history.replaceState(null, '', '#' + initial);
-      await renderPage(initial);
+      if (!hashKey(location.hash).key) history.replaceState(null, '', '#' + initial);
+      // the real admin behind this session replaces the name and picture that
+      // were saved into the shell while the build was made
+      void applyShell();
+      await renderPage(initial, false, hashKey(location.hash).search);
       if (gone) return;
 
       // boot the shell exactly once: inside the SPA the document is already
