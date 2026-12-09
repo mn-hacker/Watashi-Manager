@@ -859,6 +859,18 @@ export default function App() {
 
     /** The name, picture and menu doors of the admin who is signed in, from the
      *  panel itself: the shell markup only carries the ones from build time. */
+    let shellInfo: any;
+    async function readShellInfo(): Promise<any> {
+      if (shellInfo !== undefined) return shellInfo;
+      shellInfo = null;
+      if (!PANEL_BASE) return null;
+      try {
+        const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
+        if (res.ok) shellInfo = await res.json();
+      } catch { /* keep the shell as it came */ }
+      return shellInfo;
+    }
+
     async function applyShell() {
       if (!PANEL_BASE) return;
       // the build carries a stand-in name; on a real panel it must never be
@@ -869,9 +881,8 @@ export default function App() {
       const seed = document.querySelector('#ws-root .ws-prof-head-note');
       if (seed) seed.textContent = '';
       try {
-        const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
-        if (!res.ok) return;
-        const info = await res.json();
+        const info = await readShellInfo();
+        if (!info) return;
         const name = String(info.name || info.username || '');
         if (!name) return;
         document.querySelectorAll('#ws-root .ws-prof-name, #ws-root .ws-prof-head-name').forEach((el) => {
@@ -1435,6 +1446,13 @@ export default function App() {
         try { new Function(code).call(window); } catch (e) { console.warn('panel script', e); }
       }
 
+      // a panel whose first setup was never finished opens the wizard: the
+      // panel's own page can no longer redirect to it (that redirect came back
+      // to this URL and the browser gave up with ERR_TOO_MANY_REDIRECTS)
+      const info = await readShellInfo();
+      if (info && info.setup && (!location.hash || location.hash === '#dashboard')) {
+        history.replaceState(null, '', '#quicksetup');
+      }
       // the hash may have changed while the shell was being fetched, so the
       // route is read here, not at the top of the boot
       const start = pending || hashKey(location.hash);
