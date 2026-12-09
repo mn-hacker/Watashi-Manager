@@ -6,7 +6,7 @@
        load as well. */
     (function wsKeepListPlace() {
         function fill(root) {
-            var here = window.location.search || '';
+            var here = window.__wsPageSearch || window.location.search || '';
             var boxes = (root || document).querySelectorAll('input.ws-return');
             Array.prototype.forEach.call(boxes, function (box) { box.value = here; });
         }
@@ -107,7 +107,7 @@
                     if (!d || !d.ok) throw new Error((d && d.error) || "Save failed");
                     box.setAttribute('data-saved', value);
                     syncRow(box, value);
-                    setStatus(box, "Saved", 'saved');
+                    setStatus(box, "\u5df2\u4fdd\u5b58", 'saved');
                     if (window.wsToast) window.wsToast("Note saved", 'success');
                     setTimeout(function () {
                         setStatus(box, '', '');
@@ -590,7 +590,7 @@
                     return r.json();
                 }).then(function (data) {
                     if (data && data.ok) {
-                        setStatus(box, "Saved", 'saved');
+                        setStatus(box, "\u5df2\u4fdd\u5b58", 'saved');
                         setTimeout(function () {
                             setStatus(box, '', '');
                         }, 1800);

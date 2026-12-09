@@ -1076,6 +1076,7 @@ export default function App() {
       container.innerHTML = frag;
       router.key = key;
       router.search = search;
+      (window as any).__wsPageSearch = search;
       syncChrome(key);
       container.scrollTop = 0;
       // scheduled before the page script runs: a script that throws must not
@@ -1140,6 +1141,178 @@ export default function App() {
       return best as PageKey | null;
     }
 
+    /** The panel address of the page on screen, which is the base every
+     *  relative address of that page (a form action, a pager link) belongs to.
+     *  The SPA document sits at ``/<proxy>/admin/``, so the browser's own base
+     *  would answer for the wrong page. */
+    function pageAddress(): string {
+      if (!router.path) return location.origin + '/';
+      try { return new URL(router.path + router.search, location.origin).href; } catch { return location.href; }
+    }
+
+    function panelBase(): string {
+      const at = location.pathname.indexOf('/admin/');
+      return location.origin + (at >= 0 ? location.pathname.slice(0, at + '/admin/'.length) : '/admin/');
+    }
+
+    /** The notes the panel flashed are written into the old page it answers with;
+     *  the SPA has no other way to read them, so the script is replayed here. */
+    function replayFlash(html: string) {
+      let doc: Document;
+      try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch { return; }
+      doc.querySelectorAll('script#watashi-flash').forEach((node) => {
+        try { new Function(node.textContent || '').call(window); } catch { /* a note is not worth a page */ }
+      });
+    }
+
+    const posting = new WeakSet<HTMLFormElement>();
+
+    /** A page submits its own form (save, delete, search, an action) with a plain
+     *  post, and the panel answers with a redirect to a real panel page — which
+     *  used to load the old template over the SPA. The post is made here instead
+     *  and the page is drawn again inside the SPA, with the panel's own note. */
+    async function submitInSpa(form: HTMLFormElement): Promise<void> {
+      if (posting.has(form)) return;
+      let url: URL | null = null;
+      try { url = new URL((form.getAttribute('action') || '').trim() || pageAddress(), pageAddress()); } catch { url = null; }
+      if (!url || url.origin !== location.origin) return;
+      const here = router.key;
+      const method = ((form.getAttribute('method') || 'get') + '').toUpperCase();
+
+      if (method !== 'POST') {
+        const params = new URLSearchParams();
+        new FormData(form).forEach((value, key) => {
+          if (typeof value === 'string') params.append(key, value);
+        });
+        const search = params.toString() ? '?' + params.toString() : '';
+        const page = pageForUrl(url);
+        // a page the SPA does not have (inbounds, outbounds, routing) still opens
+        if (!page) { window.location.href = url.href; return; }
+        if (page === here) void renderPage(page, true, search);
+        else go((PAGES[page].links[0] || '#' + page) + search);
+        return;
+      }
+
+      posting.add(form);
+      form.classList.add('ws-posting');
+      try {
+        const res = await fetch(url.href, {
+          method: 'POST',
+          body: new FormData(form),
+          credentials: 'same-origin',
+          redirect: 'follow',
+        });
+        const disposition = res.headers.get('Content-Disposition') || '';
+        if (/attachment/i.test(disposition)) {
+          // a file answer (a backup, a key, a log): hand it to the browser
+          const blob = await res.blob();
+          const found = /filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(disposition);
+          const link = document.createElement('a');
+          const href = URL.createObjectURL(blob);
+          link.href = href;
+          link.download = found ? decodeURIComponent(found[1]) : 'download';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(href), 4000);
+          return;
+        }
+        const type = (res.headers.get('Content-Type') || '').toLowerCase();
+        let html = '';
+        if (type.includes('html')) html = await res.text();
+        else if (type.includes('json')) {
+          const data = await res.json().catch(() => null) as any;
+          const toast = (window as any).wsToast;
+          // a job answers with what it did; that belongs on the page, not over it
+          const said = data && (data.log || data.text || data.html);
+          if (said) {
+            const over = document.getElementById('ac-res');
+            const box = document.getElementById('ac-res-b');
+            if (over && box) {
+              box.innerHTML = '';
+              const line = document.createElement('div');
+              line.className = 'ac-busy';
+              line.textContent = String(said);
+              box.appendChild(line);
+              over.classList.add('ac-show');
+              return;
+            }
+          }
+          const note = data && (data.message || data.msg || data.error);
+          if (note && typeof toast === 'function') toast(String(note), data.error ? 'error' : 'success');
+        }
+        if (html) replayFlash(html);
+        // where the panel wanted to send the admin next, when it said so
+        let page: PageKey | null = null;
+        let search = '';
+        if (res.redirected && res.url) {
+          try {
+            const final = new URL(res.url);
+            page = pageForUrl(final);
+            search = final.search;
+            if (!page && final.hash) {
+              const read = hashKey(final.hash.replace(/^#/, ''));
+              page = read.key;
+              search = read.search;
+            }
+          } catch { page = null; }
+        }
+        if (!page) { page = pageForUrl(url) || here; search = ''; }
+        const key = page || here;
+        if (!key) return;
+        if (key === here) void renderPage(key, true, search);
+        else go((PAGES[key].links[0] || '#' + key) + search);
+      } catch (err) {
+        console.warn('post', err);
+      } finally {
+        posting.delete(form);
+        form.classList.remove('ws-posting');
+      }
+    }
+
+    const onSubmitEvent = (ev: Event) => {
+      const form = ev.target as HTMLFormElement | null;
+      if (!form || form.tagName !== 'FORM' || !root.contains(form)) return;
+      // a page that answered the post itself keeps it (it stopped the event)
+      if (ev.defaultPrevented) return;
+      ev.preventDefault();
+      void submitInSpa(form);
+    };
+    window.addEventListener('submit', onSubmitEvent);
+
+    // a page that sends its form by script's own submit() call fires no submit
+    // event at all (the actions page does exactly this)
+    const nativeSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function (this: HTMLFormElement) {
+      if (root && root.contains(this)) { void submitInSpa(this); return; }
+      nativeSubmit.call(this);
+    };
+
+    // a page that walks off to a panel address with window.location = ... would
+    // load the old template; the browser's own navigation event takes that walk
+    // over before it leaves (Chromium; the panel's redirect covers the rest)
+    const nav = (window as any).navigation;
+    const onNavigate = (ev: any) => {
+      if (!ev || !ev.destination) return;
+      const { navigationType } = ev;
+      if (navigationType === 'reload' || navigationType === 'traverse') return;
+      let url: URL;
+      try { url = new URL(ev.destination.url); } catch { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.hash) return;
+      const page = pageForUrl(url);
+      if (!page) return;
+      ev.preventDefault();
+      if (page === router.key) void renderPage(page, true, url.search);
+      else go((PAGES[page].links[0] || '#' + page) + url.search);
+    };
+    if (nav && typeof nav.addEventListener === 'function') nav.addEventListener('navigate', onNavigate);
+
+    // the pages that keep a list place read the search from the browser address;
+    // inside the SPA that address is the shell, so the page's own is offered
+    (window as any).wsApi = (path: string) => panelBase() + String(path || '').replace(/^\/+/, '');
+    (window as any).wsPanelApi = (window as any).wsApi;
+
     function go(hash: string) {
       if (location.hash !== hash) history.pushState(null, '', hash);
       closeDrawer();
@@ -1168,13 +1341,13 @@ export default function App() {
         if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-no-spa')) return;
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
         let url: URL;
-        try { url = new URL(href, location.href); } catch { return; }
+        try { url = new URL(href, pageAddress()); } catch { return; }
         if (url.origin !== location.origin) return;
         const page = pageForUrl(url);
         if (!page) return;
         ev.preventDefault();
         if (page === router.key) void renderPage(page, true, url.search);
-        else go('#' + (PAGES[page].links[0] || '#' + page) + url.search);
+        else go((PAGES[page].links[0] || '#' + page) + url.search);
         return;
       }
       // menu links are routes; pages that are not ported yet do nothing
@@ -1259,6 +1432,11 @@ export default function App() {
       document.removeEventListener('click', onClick);
       window.removeEventListener('popstate', onLocation);
       window.removeEventListener('hashchange', onLocation);
+      window.removeEventListener('submit', onSubmitEvent);
+      HTMLFormElement.prototype.submit = nativeSubmit;
+      if (nav && typeof nav.removeEventListener === 'function') nav.removeEventListener('navigate', onNavigate);
+      delete (window as any).wsApi;
+      delete (window as any).wsPanelApi;
       teardown();
     };
   }, []);
