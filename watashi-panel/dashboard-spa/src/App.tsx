@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage';
+type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage' | 'quicksetup';
 
 interface PageDef {
   fragment: string;
@@ -65,10 +65,11 @@ const PAGES: Record<PageKey, PageDef> = {
   api: { fragment: 'panel/api.html', live: 'panel/api-live.js', title: 'API', links: ['#api'] },
   personalize: { fragment: 'panel/personalize.html', live: 'panel/personalize-live.js', title: 'شخصی‌سازی', links: ['#personalize'] },
   userpage: { fragment: 'panel/userpage.html', live: 'panel/userpage-live.js', title: 'صفحهٔ کاربر', links: ['#userpage'] },
+  quicksetup: { fragment: 'panel/quicksetup.html', live: 'panel/quicksetup-live.js', title: 'راه‌اندازی سریع', links: ['#quicksetup'] },
 };
 
 /** Menu links that map to a page ported into the SPA. Everything else inert. */
-const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage' };
+const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage', '#quicksetup': 'quicksetup' };
 
 interface PageScope {
   timers: Set<number>;
@@ -389,13 +390,13 @@ const MISSING_TEXT: Record<Lang, { title: string; body: string; retry: string }>
 const TITLE_TEXT: Record<Lang, Partial<Record<PageKey, string>>> = {
   fa: {},
   en: {
-    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page',
+    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', quicksetup: 'Quick Setup',
   },
   ru: {
-    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя',
+    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', quicksetup: 'Быстрая настройка',
   },
   zh: {
-    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面',
+    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', quicksetup: '快速设置',
   },
 };
 function installStyles() {
@@ -540,6 +541,10 @@ export default function App() {
     // a route asked for before the shell is in place (a hash change while the
     // boot is still fetching it) is kept and used once #ws-page exists
     let pending: { key: PageKey; search: string } | null = null;
+    /** A page answered its own form with the next step drawn in the body (the
+     *  quick setup wizard does): draw that answer once instead of asking the
+     *  panel for the page again, because a fresh GET would start at step one. */
+    let postedPage: { key: PageKey; html: string } | null = null;
     let gone = false;
 
     installStyles();
@@ -932,7 +937,11 @@ export default function App() {
         });
       } catch { return null; }
       if (!res.ok) return null;
-      const html = await res.text();
+      return parsePage(await res.text(), url);
+    }
+
+    /** The page body, its styles and scripts, taken out of the panel's HTML. */
+    function parsePage(html: string, url: string): RealPage | null {
       // an answer that is not the bare page (a sign in redirect, an error page)
       // is no page: the saved fragment is the safer thing to draw
       if (html.indexOf('ws-spa-body') < 0) return null;
@@ -1041,7 +1050,13 @@ export default function App() {
       // (a page that cannot be parsed falls back the same way instead of
       // leaving the frame empty)
       let real: RealPage | null = null;
-      try { real = await realPage(key, search); } catch (err) { console.warn('page fetch', err); }
+      const posted = postedPage;
+      postedPage = null;
+      try {
+        real = posted && posted.key === key
+          ? parsePage(posted.html, (panelPages && panelPages[key]) || location.href)
+          : await realPage(key, search);
+      } catch (err) { console.warn('page fetch', err); }
       if (!real && PANEL_BASE) {
         // a real panel that did not answer: say so rather than draw rows that
         // would be mistaken for this server's own (the saved fragments carry
@@ -1171,17 +1186,22 @@ export default function App() {
      *  post, and the panel answers with a redirect to a real panel page — which
      *  used to load the old template over the SPA. The post is made here instead
      *  and the page is drawn again inside the SPA, with the panel's own note. */
-    async function submitInSpa(form: HTMLFormElement): Promise<void> {
+    async function submitInSpa(form: HTMLFormElement, sender?: HTMLButtonElement | HTMLInputElement | null): Promise<void> {
       if (posting.has(form)) return;
       let url: URL | null = null;
       try { url = new URL((form.getAttribute('action') || '').trim() || pageAddress(), pageAddress()); } catch { url = null; }
       if (!url || url.origin !== location.origin) return;
       const here = router.key;
       const method = ((form.getAttribute('method') || 'get') + '').toUpperCase();
+      // a plain browser post sends the button that was pressed along with the
+      // fields, and pages read it (the quick setup wizard's «back» is that
+      // button); FormData(form) alone leaves it out
+      const sent = new FormData(form);
+      if (sender && sender.name) sent.append(sender.name, sender.value);
 
       if (method !== 'POST') {
         const params = new URLSearchParams();
-        new FormData(form).forEach((value, key) => {
+        sent.forEach((value, key) => {
           if (typeof value === 'string') params.append(key, value);
         });
         const search = params.toString() ? '?' + params.toString() : '';
@@ -1196,9 +1216,12 @@ export default function App() {
       posting.add(form);
       form.classList.add('ws-posting');
       try {
+        // the body only, the way the SPA draws every page; the picture of the
+        // answer is what keeps a multi-step page on the step it just reached
+        url.searchParams.set('ws_spa', '1');
         const res = await fetch(url.href, {
           method: 'POST',
-          body: new FormData(form),
+          body: sent,
           credentials: 'same-origin',
           redirect: 'follow',
         });
@@ -1260,6 +1283,9 @@ export default function App() {
         if (!page) { page = pageForUrl(url) || here; search = ''; }
         const key = page || here;
         if (!key) return;
+        // the panel drew the answer itself (a wizard step): draw that, because
+        // asking for the page again would start it over at the first step
+        if (html && !res.redirected && key === here) postedPage = { key, html };
         if (key === here) void renderPage(key, true, search);
         else go((PAGES[key].links[0] || '#' + key) + search);
       } catch (err) {
@@ -1275,8 +1301,9 @@ export default function App() {
       if (!form || form.tagName !== 'FORM' || !root.contains(form)) return;
       // a page that answered the post itself keeps it (it stopped the event)
       if (ev.defaultPrevented) return;
+      const sender = (ev as SubmitEvent).submitter;
       ev.preventDefault();
-      void submitInSpa(form);
+      void submitInSpa(form, sender instanceof HTMLElement && 'name' in sender ? sender as HTMLButtonElement : null);
     };
     window.addEventListener('submit', onSubmitEvent);
 

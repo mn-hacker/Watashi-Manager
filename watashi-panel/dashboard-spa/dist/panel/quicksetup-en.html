@@ -1,0 +1,282 @@
+<div class="qs-wrap">
+<style>
+.qs-wrap { display: flex; flex-direction: column; gap: 20px; padding: 24px; max-width: 1080px; margin-inline: auto; }
+.qs-lead { display: flex; align-items: center; gap: 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 18px 20px; }
+.qs-lead-ic { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g))); }
+.qs-lead-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.qs-lead-tx b { font-size: 17px; color: var(--text-primary, #e2e8f0); }
+.qs-lead-tx span { font-size: 13px; color: var(--text-secondary, #94a3b8); line-height: 1.7; }
+.qs-badge { margin-inline-start: auto; flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; color: rgb(var(--ws-a-400)); background: rgb(var(--ws-a-600) / .14); border: 1px solid rgb(var(--ws-a-600) / .3); }
+
+.qs-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.qs-step { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-color); overflow: hidden; }
+.qs-step .qs-num { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--text-secondary, #94a3b8); background: rgba(148, 163, 184, .12); }
+.qs-step .qs-nm { font-size: 13px; font-weight: 600; color: var(--text-secondary, #94a3b8); }
+.qs-step.done .qs-num { color: #10b981; background: rgba(16, 185, 129, .16); }
+.qs-step.done .qs-nm { color: var(--text-primary, #e2e8f0); }
+.qs-step.now { border-color: rgb(var(--ws-a-600) / .45); box-shadow: 0 8px 26px rgb(var(--ws-a-600) / .16); }
+.qs-step.now .qs-num { color: #fff; background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g))); }
+.qs-step.now .qs-nm { color: var(--text-primary, #e2e8f0); }
+.qs-step.now::after { content: ''; position: absolute; inset-inline-start: 0; inset-block-end: 0; height: 3px; width: 100%; background: linear-gradient(90deg, rgb(var(--ws-a-600)), rgb(var(--ws-b-400))); animation: qsRun 2.4s ease-in-out infinite; }
+@keyframes qsRun { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+.qs-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.qs-card-h { display: flex; align-items: center; gap: 10px; }
+.qs-card-h i { font-size: 15px; color: rgb(var(--ws-a-400)); }
+.qs-card-h b { font-size: 15px; color: var(--text-primary, #e2e8f0); }
+.qs-card-h small { margin-inline-start: auto; font-size: 12px; color: var(--text-secondary, #94a3b8); }
+
+.qs-note { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.8; color: var(--text-secondary, #94a3b8); background: rgba(59, 130, 246, .08); border: 1px solid rgba(59, 130, 246, .22); border-radius: 14px; padding: 12px 14px; }
+.qs-note i { color: #3b82f6; margin-top: 3px; }
+.qs-note.warn { background: rgba(245, 158, 11, .08); border-color: rgba(245, 158, 11, .24); }
+.qs-note.warn i { color: #f59e0b; }
+
+.qs-rows { display: flex; flex-direction: column; gap: 12px; }
+.qs-rows.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* watashi v12.2.66: the hover used to lift the row with transform, and any
+   transform opens a new stacking context. That sealed an open dropdown inside
+   its own row, so the rows underneath painted straight over the list. The lift
+   is a shadow now, which stacks nothing, and the open row is raised on its own. */
+.qs-row { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; background: var(--bg-detail, rgba(148, 163, 184, .05)); border: 1px solid var(--border-color); transition: border-color .2s ease, box-shadow .2s ease; }
+.qs-row:hover { border-color: rgb(var(--ws-a-600) / .35); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.qs-row.qs-up { z-index: 100; }
+.qs-row.bad { border-color: rgba(239, 68, 68, .5); }
+.qs-row.stack { flex-direction: column; align-items: stretch; gap: 10px; }
+.qs-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.qs-lb { font-size: 13.5px; font-weight: 600; color: var(--text-primary, #e2e8f0); }
+.qs-ds { font-size: 12px; color: var(--text-secondary, #94a3b8); line-height: 1.7; }
+.qs-err { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ef4444; }
+.qs-ctl { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.qs-row.stack .qs-ctl { width: 100%; }
+
+.qs-in { width: 100%; min-width: 0; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; color: var(--text-primary, #e2e8f0); background: var(--bg-body, #0b0f19); border: 1px solid var(--border-color); outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.qs-in:focus { border-color: rgb(var(--ws-a-600) / .6); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / .14); }
+.qs-in.ltr { direction: ltr; text-align: left; unicode-bidi: plaintext; font-family: var(--mono, Consolas, Menlo, monospace); }
+.qs-inwrap { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; }
+.qs-mini { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-secondary, #94a3b8); background: rgba(148, 163, 184, .12); border: 1px solid var(--border-color); cursor: pointer; transition: color .2s ease, background .2s ease; }
+.qs-mini:hover { color: rgb(var(--ws-a-400)); background: rgb(var(--ws-a-600) / .16); }
+
+.qs-swtx { font-size: 12px; font-weight: 700; color: var(--text-secondary, #94a3b8); min-width: 34px; text-align: center; }
+.qs-swtx.on { color: #10b981; }
+.qs-sw { position: relative; display: inline-block; width: 46px; height: 26px; flex: 0 0 auto; }
+.qs-sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+.qs-sl { position: absolute; inset: 0; border-radius: 999px; cursor: pointer; background: rgba(148, 163, 184, .28); transition: background .25s ease; }
+.qs-sl::before { content: ''; position: absolute; width: 20px; height: 20px; inset-block-start: 3px; inset-inline-start: 3px; border-radius: 50%; background: #fff; transition: transform .25s ease; }
+.qs-sw input:checked + .qs-sl { background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g))); }
+.qs-sw input:checked + .qs-sl::before { transform: translateX(20px); }
+html[dir="rtl"] .qs-sw input:checked + .qs-sl::before { transform: translateX(-20px); }
+
+.qs-sel { position: relative; min-width: 190px; }
+.qs-sel select { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.qs-selbtn { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; color: var(--text-primary, #e2e8f0); background: var(--bg-body, #0b0f19); border: 1px solid var(--border-color); cursor: pointer; }
+.qs-selbtn span { flex: 1 1 auto; text-align: start; }
+.qs-selbtn i { font-size: 11px; color: var(--text-secondary, #94a3b8); transition: transform .2s ease; }
+.qs-sel.open .qs-selbtn { border-color: rgb(var(--ws-a-600) / .6); }
+.qs-sel.open .qs-selbtn i { transform: rotate(180deg); }
+.qs-list { position: absolute; inset-inline: 0; inset-block-start: calc(100% + 6px); z-index: 200; max-height: 240px; overflow-y: auto; padding: 6px; border-radius: 14px; background: var(--bg-modal, #1a2035); border: 1px solid var(--border-color); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); display: none; }
+.qs-sel.open .qs-list { display: block; animation: qsPop .18s ease; }
+@keyframes qsPop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.qs-op { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 9px 11px; border-radius: 10px; color: var(--text-primary, #e2e8f0); cursor: pointer; }
+.qs-op:hover { background: rgb(var(--ws-a-600) / .16); }
+.qs-op i { font-size: 11px; color: #10b981; opacity: 0; }
+.qs-op.picked i { opacity: 1; }
+
+.qs-link { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(16, 185, 129, .08); border: 1px solid rgba(16, 185, 129, .26); }
+.qs-link code { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: left; unicode-bidi: plaintext; font-size: 12.5px; color: #10b981; font-family: var(--mono, Consolas, Menlo, monospace); }
+
+.qs-ips { display: flex; flex-wrap: wrap; gap: 10px; }
+.qs-ip { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 8px 12px; border-radius: 999px; color: var(--text-primary, #e2e8f0); background: rgba(148, 163, 184, .1); border: 1px solid var(--border-color); cursor: pointer; }
+.qs-ip b { direction: ltr; unicode-bidi: plaintext; font-family: var(--mono, Consolas, Menlo, monospace); font-weight: 600; }
+.qs-ip:hover { border-color: rgb(var(--ws-a-600) / .4); }
+
+.qs-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.qs-go { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: 14px; border: none; cursor: pointer; color: #fff; background: linear-gradient(135deg, rgb(var(--ws-a-600)), rgb(var(--ws-g))); box-shadow: 0 10px 26px rgb(var(--ws-a-600) / .28); transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease; }
+.qs-go:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgb(var(--ws-a-600) / .36); }
+.qs-go[disabled] { opacity: .65; cursor: default; transform: none; }
+.qs-go .qs-dots { display: none; }
+.qs-go.busy .qs-dots { display: inline; }
+.qs-go.busy .qs-tx { opacity: .8; }
+.qs-foot small { font-size: 12px; color: var(--text-secondary, #94a3b8); }
+/* watashi v12.2.66 */
+.qs-back { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; padding: 12px 18px; border-radius: 14px; cursor: pointer; color: var(--text-secondary, #94a3b8); background: transparent; border: 1px solid var(--border-color); transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.qs-back:hover { color: rgb(var(--ws-a-400)); border-color: rgb(var(--ws-a-600) / .45); background: rgb(var(--ws-a-600) / .08); }
+html[dir="rtl"] .qs-flip { transform: scaleX(-1); }
+/* watashi v12.3.49dev: the forward arrow must flip too - in RTL "next" points
+   left. Only the back arrow had the flip class, so the wizard's two arrows
+   pointed the same way on Persian pages. */
+html[dir="rtl"] .qs-ico { transform: scaleX(-1); }
+
+@media (max-width: 900px) {
+    .qs-steps { grid-template-columns: 1fr 1fr; }
+    .qs-rows.two { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .qs-wrap { padding: 14px; gap: 14px; }
+    .qs-card { padding: 16px; }
+    .qs-steps { grid-template-columns: 1fr; }
+    .qs-row { flex-direction: column; align-items: stretch; }
+    .qs-ctl { width: 100%; }
+    .qs-sel { min-width: 0; }
+    .qs-badge { display: none; }
+    /* the admin link is a long address with no break points; on a phone the
+       ellipsis cut it after a few characters, so let it wrap instead */
+    .qs-link { align-items: flex-start; }
+    .qs-link code { white-space: normal; overflow-wrap: anywhere; word-break: break-all; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .qs-step.now::after { animation: none; }
+    .qs-row:hover, .qs-go:hover { transform: none; box-shadow: none; }
+}
+</style>
+
+
+
+
+
+
+<div class="qs-lead">
+    <div class="qs-lead-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+    <div class="qs-lead-tx">
+        <b>Quick Setup</b>
+        <span>This wizard runs once. Everything you pick here can be changed later from the panel.</span>
+    </div>
+    <span class="qs-badge">Step 1 of 4</span>
+</div>
+
+<div class="qs-steps">
+    
+    <div class="qs-step now">
+        <div class="qs-num">1</div>
+        <div class="qs-nm"><i class="fa-solid fa-language"></i> Language</div>
+    </div>
+    
+    <div class="qs-step ">
+        <div class="qs-num">2</div>
+        <div class="qs-nm"><i class="fa-solid fa-key"></i> Password</div>
+    </div>
+    
+    <div class="qs-step ">
+        <div class="qs-num">3</div>
+        <div class="qs-nm"><i class="fa-solid fa-globe"></i> Domains</div>
+    </div>
+    
+    <div class="qs-step ">
+        <div class="qs-num">4</div>
+        <div class="qs-nm"><i class="fa-solid fa-shield-halved"></i> Protocols</div>
+    </div>
+    
+</div>
+
+
+
+<form method="POST" id="qsForm" novalidate autocomplete="off">
+
+
+<div class="qs-card">
+    <div class="qs-card-h">
+        <i class="fa-solid fa-language"></i>
+        <b>Language</b>
+        <small>Step 1 of 4</small>
+    </div>
+
+    <div class="qs-note"><i class="fa-solid fa-circle-info"></i><span>Pick the language of the panel and the country your users dial in from.</span></div>
+
+    
+
+    
+
+    <div class="qs-rows ">
+        
+        
+
+
+<div class="qs-row  ">
+    <div class="qs-info">
+        <div class="qs-lb">🗺️ Admin Panel Language</div>
+        <div class="qs-ds">Choose Language For Admin Area</div>
+        
+    </div>
+    <div class="qs-ctl">
+        
+        <div class="qs-sel">
+            <select name="admin_lang" id="qs-admin_lang" tabindex="-1" aria-hidden="true">
+                <option value="en" >🇺🇸 English</option><option value="fa" selected>🇮🇷 Persian - فارسی</option><option value="ru" >🇷🇺 Russian - Русский</option><option value="zh" >🇨🇳 Chinese - 简体中文</option>
+            </select>
+            <button type="button" class="qs-selbtn" onclick="qsOpen(this)" aria-haspopup="listbox">
+                <span>🇮🇷 Persian - فارسی</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="qs-list" role="listbox">
+                
+                <div class="qs-op " role="option" data-val="en" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>🇺🇸 English</span></div>
+                
+                <div class="qs-op picked" role="option" data-val="fa" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>🇮🇷 Persian - فارسی</span></div>
+                
+                <div class="qs-op " role="option" data-val="ru" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>🇷🇺 Russian - Русский</span></div>
+                
+                <div class="qs-op " role="option" data-val="zh" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>🇨🇳 Chinese - 简体中文</span></div>
+                
+            </div>
+        </div>
+
+        
+    </div>
+</div>
+
+        
+        
+
+
+<div class="qs-row  ">
+    <div class="qs-info">
+        <div class="qs-lb">🌍 Country</div>
+        <div class="qs-ds">The country the server sits in. The panel picks the best defaults from it.It applies the appropriate settings for each country according to the filtering conditions of that country</div>
+        
+    </div>
+    <div class="qs-ctl">
+        
+        <div class="qs-sel">
+            <select name="country" id="qs-country" tabindex="-1" aria-hidden="true">
+                <option value="ir" selected>Iran</option><option value="zh" >China</option><option value="ru" >Russia</option><option value="other" >Others</option>
+            </select>
+            <button type="button" class="qs-selbtn" onclick="qsOpen(this)" aria-haspopup="listbox">
+                <span>Iran</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="qs-list" role="listbox">
+                
+                <div class="qs-op picked" role="option" data-val="ir" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>Iran</span></div>
+                
+                <div class="qs-op " role="option" data-val="zh" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>China</span></div>
+                
+                <div class="qs-op " role="option" data-val="ru" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>Russia</span></div>
+                
+                <div class="qs-op " role="option" data-val="other" onclick="qsPick(this)"><i class="fa-solid fa-check"></i><span>Others</span></div>
+                
+            </div>
+        </div>
+
+        
+    </div>
+</div>
+
+        
+    </div>
+
+    
+
+    <div class="qs-foot">
+        
+        
+        
+        <button type="submit" name="lang_submit" value="y" class="qs-go"><i class="fa-solid fa-arrow-right qs-ico"></i><span class="qs-tx">Submit</span><span class="qs-dots">...</span></button>
+        
+        <small>Nothing is written until you press this button.</small>
+    </div>
+</div>
+</form>
+
+
+
+
+</div>
