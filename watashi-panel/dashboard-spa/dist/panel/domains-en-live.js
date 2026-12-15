@@ -49,6 +49,7 @@
         lastOne: "This is the only domain left. Without a domain nobody can reach the panel.",
         offers: "@N@ picked",
         offersNone: "If you select nothing, only this domain is listed in its own subscription link.",
+        offersNoneSub: "A subscription link domain has no config of its own: the picked domains are shown, and every domain when nothing is picked.",
         certWord: "Certificate",
         certDays: "@N@ days left",
         certOver: "Expired",
@@ -423,7 +424,12 @@
             if (!hint) {
                 return;
             }
-            hint.textContent = many ? fill(TXT.offers, { '@N@': many }) : TXT.offersNone;
+            var row = window.wsDomCurrentId ? rowOf(window.wsDomCurrentId) : null;
+            if (many) {
+                hint.textContent = fill(TXT.offers, { '@N@': many });
+            } else {
+                hint.textContent = (row && row.sub_only) ? TXT.offersNoneSub : TXT.offersNone;
+            }
         }
         qa('#dmShown input[type="checkbox"]').forEach(function (box) {
             box.addEventListener('change', tellPicked);
@@ -623,7 +629,11 @@
             var text = document.createElement('span');
             text.className = 'dm-ltr';
             // One address on the card is enough; the button beside it opens the rest.
+            // The cell keeps one line whatever the length (a full IPv6 fits 39
+            // characters), so a long address is cut with an ellipsis instead of
+            // resizing the card; the title keeps the whole address reachable.
             text.textContent = (ips || []).length ? String((ips || [])[0]) : '';
+            text.title = text.textContent;
             badge.appendChild(pin);
             badge.appendChild(text);
             box.appendChild(badge);

@@ -21,7 +21,7 @@
         orderFail: "The new order could not be saved.",
         allowedFail: "The config list of this domain could not be saved.",
         allowedFailShort: "Save failed",
-        allowedSaved: "Saved",
+        allowedSaved: "\u5df2\u4fdd\u5b58",
         active: "ACTIVE",
         orderLocked: "Take the search and the mode filter off first, then the cards can be moved.",
         edit: "\u7f16\u8f91\u57df\u540d",
@@ -49,6 +49,7 @@
         lastOne: "\u8fd9\u662f\u6700\u540e\u4e00\u4e2a\u57df\u540d\u3002\u6ca1\u6709\u57df\u540d\u5c06\u65e0\u6cd5\u8bbf\u95ee\u9762\u677f\u3002",
         offers: "\u5df2\u9009\u62e9 @N@ \u4e2a",
         offersNone: "\u5982\u679c\u4e0d\u9009\u62e9\uff0c\u5176\u8ba2\u9605\u94fe\u63a5\u4e2d\u5c06\u53ea\u5217\u51fa\u6b64\u57df\u540d\u3002",
+        offersNoneSub: "A subscription link domain has no config of its own: the picked domains are shown, and every domain when nothing is picked.",
         certWord: "\u8bc1\u4e66",
         certDays: "\u5269\u4f59 @N@ \u5929",
         certOver: "\u5df2\u8fc7\u671f",
@@ -423,7 +424,12 @@
             if (!hint) {
                 return;
             }
-            hint.textContent = many ? fill(TXT.offers, { '@N@': many }) : TXT.offersNone;
+            var row = window.wsDomCurrentId ? rowOf(window.wsDomCurrentId) : null;
+            if (many) {
+                hint.textContent = fill(TXT.offers, { '@N@': many });
+            } else {
+                hint.textContent = (row && row.sub_only) ? TXT.offersNoneSub : TXT.offersNone;
+            }
         }
         qa('#dmShown input[type="checkbox"]').forEach(function (box) {
             box.addEventListener('change', tellPicked);
@@ -623,7 +629,11 @@
             var text = document.createElement('span');
             text.className = 'dm-ltr';
             // One address on the card is enough; the button beside it opens the rest.
+            // The cell keeps one line whatever the length (a full IPv6 fits 39
+            // characters), so a long address is cut with an ellipsis instead of
+            // resizing the card; the title keeps the whole address reachable.
             text.textContent = (ips || []).length ? String((ips || [])[0]) : '';
+            text.title = text.textContent;
             badge.appendChild(pin);
             badge.appendChild(text);
             box.appendChild(badge);

@@ -49,6 +49,7 @@
         lastOne: "\u0627\u06cc\u0646 \u062a\u0646\u0647\u0627 \u062f\u0627\u0645\u0646\u0647\u0654 \u0628\u0627\u0642\u06cc\u200c\u0645\u0627\u0646\u062f\u0647 \u0627\u0633\u062a. \u0628\u062f\u0648\u0646 \u062f\u0627\u0645\u0646\u0647 \u0647\u06cc\u0686\u200c\u06a9\u0633 \u0628\u0647 \u067e\u0646\u0644 \u0646\u0645\u06cc\u200c\u0631\u0633\u062f.",
         offers: "@N@ \u0645\u0648\u0631\u062f \u0627\u0646\u062a\u062e\u0627\u0628 \u0634\u062f",
         offersNone: "\u0627\u06af\u0631 \u0686\u06cc\u0632\u06cc \u0627\u0646\u062a\u062e\u0627\u0628 \u0646\u06a9\u0646\u06cc\u062f\u060c \u062a\u0646\u0647\u0627 \u0647\u0645\u06cc\u0646 \u062f\u0627\u0645\u0646\u0647 \u062f\u0631 \u0644\u06cc\u0646\u06a9 \u0627\u0634\u062a\u0631\u0627\u06a9 \u062e\u0648\u062f\u0634 \u0646\u0645\u0627\u06cc\u0634 \u062f\u0627\u062f\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+        offersNoneSub: "A subscription link domain has no config of its own: the picked domains are shown, and every domain when nothing is picked.",
         certWord: "\u06af\u0648\u0627\u0647\u06cc",
         certDays: "@N@ \u0631\u0648\u0632 \u0628\u0627\u0642\u06cc \u0645\u0627\u0646\u062f\u0647",
         certOver: "\u0645\u0646\u0642\u0636\u06cc",
@@ -423,7 +424,12 @@
             if (!hint) {
                 return;
             }
-            hint.textContent = many ? fill(TXT.offers, { '@N@': many }) : TXT.offersNone;
+            var row = window.wsDomCurrentId ? rowOf(window.wsDomCurrentId) : null;
+            if (many) {
+                hint.textContent = fill(TXT.offers, { '@N@': many });
+            } else {
+                hint.textContent = (row && row.sub_only) ? TXT.offersNoneSub : TXT.offersNone;
+            }
         }
         qa('#dmShown input[type="checkbox"]').forEach(function (box) {
             box.addEventListener('change', tellPicked);
@@ -623,7 +629,11 @@
             var text = document.createElement('span');
             text.className = 'dm-ltr';
             // One address on the card is enough; the button beside it opens the rest.
+            // The cell keeps one line whatever the length (a full IPv6 fits 39
+            // characters), so a long address is cut with an ellipsis instead of
+            // resizing the card; the title keeps the whole address reachable.
             text.textContent = (ips || []).length ? String((ips || [])[0]) : '';
+            text.title = text.textContent;
             badge.appendChild(pin);
             badge.appendChild(text);
             box.appendChild(badge);

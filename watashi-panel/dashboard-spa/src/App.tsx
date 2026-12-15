@@ -242,6 +242,21 @@ function ensureApiStub() {
       /* the proxies page: the preview has no config table behind it, so saving
          answers the panel's own shape instead of failing on a 404 */
       if (url.includes('proxy-admin/ws_save')) return '{"ok":true,"saved":true,"logs":[]}';
+      /* the domains page: "check all" asks the panel for each domain's health;
+         the preview has no DNS behind it, so the answer keeps the card the page
+         was rendered with instead of a POST the static server answers with 501 */
+      if (url.includes('domain/ws_health')) {
+        return JSON.stringify({
+          data: {
+            health: {
+              state: 'ok', title: 'این دامنه به همین سرور اشاره می‌کند', hint: '',
+              ips: [], ip_state: 'match', behind_cdn: false, notes: [], note_tones: [],
+              cert: { days: 74, issuer: "Let's Encrypt", trusted: true, self_signed: false, where: '' },
+              age: 0, checked_at: 0,
+            },
+          },
+        });
+      }
       if (url.includes('proxy-admin/ws_reset')) return '{"ok":true,"logs":[]}';
       if (url.includes('proxy-admin/ws_proxy')) {
         return JSON.stringify({
@@ -342,11 +357,9 @@ function ensureApiStub() {
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       const body = demoFor(url, init);
       if (body === null) return realFetch(input, init);
-      const fake = () => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
-      return realFetch(input, init).then((res) => {
-        const type = res.headers.get('content-type') || '';
-        return res.ok && type.indexOf('json') !== -1 ? res : fake();
-      }).catch(fake);
+      /* no panel behind this build: a known demo endpoint is answered here, not
+         sent to the static server where every poll would land as a 404 */
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
     };
   });
   return apiStub;
@@ -546,6 +559,18 @@ export default function App() {
      *  panel for the page again, because a fresh GET would start at step one. */
     let postedPage: { key: PageKey; html: string } | null = null;
     let gone = false;
+    /** Pages already drawn once, with the moment their copy arrived. Coming
+     *  back to one of them draws the kept copy at once instead of waiting for
+     *  the panel to render the page again; the copy is refreshed in the
+     *  background so the next visit is not older than one hop. */
+    const pageCache = new Map<string, { at: number; page: RealPage }>();
+    const PAGE_TTL = 30000;
+    const cacheKey = (key: PageKey, search: string) => key + '|' + search + '|' + currentLang();
+    const dropPage = (key: PageKey) => {
+      Array.from(pageCache.keys()).forEach((k) => {
+        if (k.indexOf(key + '|') === 0) pageCache.delete(k);
+      });
+    };
 
     installStyles();
     const bar = installProgress();
@@ -932,23 +957,36 @@ export default function App() {
       });
     }
 
+    /** A page asked for twice before the first answer arrives (the boot starts
+     *  the first page while the shell is still coming) shares the one request. */
+    const inflight = new Map<string, Promise<RealPage | null>>();
+
     /** The page as the server renders it now, with this server's own rows. */
     async function realPage(key: PageKey, search: string): Promise<RealPage | null> {
-      const routes = await panelRoutes();
-      const url = routes && routes[key];
-      if (!url) return null;
-      const query = new URLSearchParams(search.replace(/^\?/, ''));
-      query.set('ws_spa', '1');
-      query.set('lang', currentLang());
-      let res: Response;
-      try {
-        res = await fetch(url + (url.includes('?') ? '&' : '?') + query.toString(), {
-          cache: 'no-store',
-          credentials: 'same-origin',
-        });
-      } catch { return null; }
-      if (!res.ok) return null;
-      return parsePage(await res.text(), url);
+      const ck = cacheKey(key, search);
+      const asked = inflight.get(ck);
+      if (asked) return asked;
+      const job = (async () => {
+        const routes = await panelRoutes();
+        const url = routes && routes[key];
+        if (!url) return null;
+        const query = new URLSearchParams(search.replace(/^\?/, ''));
+        query.set('ws_spa', '1');
+        query.set('lang', currentLang());
+        let res: Response;
+        try {
+          res = await fetch(url + (url.includes('?') ? '&' : '?') + query.toString(), {
+            cache: 'no-store',
+            credentials: 'same-origin',
+          });
+        } catch { return null; }
+        if (!res.ok) return null;
+        const page = parsePage(await res.text(), url);
+        if (page) pageCache.set(ck, { at: Date.now(), page });
+        return page;
+      })();
+      inflight.set(ck, job);
+      try { return await job; } finally { inflight.delete(ck); }
     }
 
     /** The page body, its styles and scripts, taken out of the panel's HTML. */
@@ -957,6 +995,16 @@ export default function App() {
       // is no page: the saved fragment is the safer thing to draw
       if (html.indexOf('ws-spa-body') < 0) return null;
       const doc = new DOMParser().parseFromString(html, 'text/html');
+      // the page's own buttons (Check all, Add Domain and the like) come as the
+      // ``page-head`` box the frame renders above the body; lift them to the top
+      const head = doc.body.querySelector('.page-head');
+      if (head) {
+        const buttons = document.createElement('div');
+        buttons.dataset.wsPageHead = '1';
+        while (head.firstChild) buttons.appendChild(head.firstChild);
+        head.remove();
+        doc.body.insertBefore(buttons, doc.body.firstChild);
+      }
       // routes.json holds url_for() paths (``/<proxy>/admin/users/``), not full
       // addresses: a path cannot be a URL base, so resolve the page address
       // against the origin first and use that as the base for its assets
@@ -1025,10 +1073,15 @@ export default function App() {
       if (router.key === key && router.search === search && !force) { syncChrome(key); return; }
       const token = ++router.token;
       const startedAt = performance.now();
+      // a page kept from a moment ago draws at once and is refreshed behind
+      // the scenes; only a page that was never drawn waits for the panel
+      const ck = cacheKey(key, search);
+      const kept = pageCache.get(ck);
+      const fresh = !force && kept && Date.now() - kept.at < PAGE_TTL ? kept.page : null;
       let loaderShownAt = 0;
       let loaderTimer = 0;
       bar(true);
-      if (router.key) {
+      if (router.key && !fresh) {
         container.classList.add('ws-leaving');
         await wait(150);
         if (token !== router.token || gone) return;
@@ -1064,9 +1117,17 @@ export default function App() {
       const posted = postedPage;
       postedPage = null;
       try {
-        real = posted && posted.key === key
-          ? parsePage(posted.html, (panelPages && panelPages[key]) || location.href)
-          : await realPage(key, search);
+        if (posted && posted.key === key) {
+          real = parsePage(posted.html, (panelPages && panelPages[key]) || location.href);
+          if (real) pageCache.set(ck, { at: Date.now(), page: real });
+        } else if (fresh) {
+          real = fresh;
+          // the copy on screen is a moment old: ask for today's version so the
+          // next visit to this page has it (a failed refresh keeps the copy)
+          void realPage(key, search).catch(() => {});
+        } else {
+          real = await realPage(key, search);
+        }
       } catch (err) { console.warn('page fetch', err); }
       if (!real && PANEL_BASE) {
         // a real panel that did not answer: say so rather than draw rows that
@@ -1127,8 +1188,9 @@ export default function App() {
       const main = root.querySelector('.main-content') as HTMLElement | null;
       if (main) main.scrollTop = 0;
       window.scrollTo(0, 0);
-      // keep the strip long enough to be seen, then let it go
-      const left = 380 - (performance.now() - startedAt);
+      // keep the strip long enough to be seen, then let it go (not when the
+      // page came from the kept copy: there was nothing to wait for)
+      const left = fresh ? 0 : 380 - (performance.now() - startedAt);
       if (left > 0) await wait(left);
       if (token === router.token) bar(false);
       if (token === router.token) watchEmpty(key);
@@ -1297,6 +1359,10 @@ export default function App() {
         // the panel drew the answer itself (a wizard step): draw that, because
         // asking for the page again would start it over at the first step
         if (html && !res.redirected && key === here) postedPage = { key, html };
+        // the post changed rows, a setting or the session: the kept copies of
+        // these pages would draw the old answer over it
+        dropPage(key);
+        if (here) dropPage(here);
         if (key === here) void renderPage(key, true, search);
         else go((PAGES[key].links[0] || '#' + key) + search);
       } catch (err) {
@@ -1415,11 +1481,18 @@ export default function App() {
     // same button (the two used to fight over `expanded` on every click).
 
     (async () => {
-      const [shell, shellJs, ui, selectJs] = await Promise.all([
+      // the first page is asked for while the shell is still coming: the two
+      // waits then overlap instead of adding up (realPage keeps the answer and
+      // the render below picks it up)
+      const early = pending || hashKey(location.hash);
+      const firstKey: PageKey = early.key || (document.body.dataset.page === 'monitoring' ? 'monitoring' : 'dashboard');
+      void realPage(firstKey, early.search).catch(() => {});
+      const [shell, shellJs, ui, selectJs, firstInfo] = await Promise.all([
         text('panel/shell.html'),
         text('panel/js/watashi-shell.js'),
         text('panel/js/watashi-ui.js'),
         text('panel/js/ws-select.js'),
+        readShellInfo(),
       ]);
       if (gone) return;
 
@@ -1449,7 +1522,7 @@ export default function App() {
       // a panel whose first setup was never finished opens the wizard: the
       // panel's own page can no longer redirect to it (that redirect came back
       // to this URL and the browser gave up with ERR_TOO_MANY_REDIRECTS)
-      const info = await readShellInfo();
+      const info = firstInfo;
       if (info && info.setup && (!location.hash || location.hash === '#dashboard')) {
         history.replaceState(null, '', '#quicksetup');
       }

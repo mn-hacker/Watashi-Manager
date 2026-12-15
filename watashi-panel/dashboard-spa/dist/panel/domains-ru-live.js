@@ -21,7 +21,7 @@
         orderFail: "The new order could not be saved.",
         allowedFail: "The config list of this domain could not be saved.",
         allowedFailShort: "Save failed",
-        allowedSaved: "Saved",
+        allowedSaved: "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e",
         active: "ACTIVE",
         orderLocked: "Take the search and the mode filter off first, then the cards can be moved.",
         edit: "\u0418\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0434\u043e\u043c\u0435\u043d",
@@ -49,6 +49,7 @@
         lastOne: "\u042d\u0442\u043e \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u043e\u0441\u0442\u0430\u0432\u0448\u0438\u0439\u0441\u044f \u0434\u043e\u043c\u0435\u043d. \u0411\u0435\u0437 \u0434\u043e\u043c\u0435\u043d\u0430 \u043d\u0438\u043a\u0442\u043e \u043d\u0435 \u0441\u043c\u043e\u0436\u0435\u0442 \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0430\u043d\u0435\u043b\u044c.",
         offers: "\u0412\u044b\u0431\u0440\u0430\u043d\u043e: @N@",
         offersNone: "\u0415\u0441\u043b\u0438 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u0442\u044c, \u0432 \u0441\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u0439 \u0441\u0441\u044b\u043b\u043a\u0435 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438 \u0431\u0443\u0434\u0435\u0442 \u0443\u043a\u0430\u0437\u0430\u043d \u0442\u043e\u043b\u044c\u043a\u043e \u044d\u0442\u043e\u0442 \u0434\u043e\u043c\u0435\u043d.",
+        offersNoneSub: "A subscription link domain has no config of its own: the picked domains are shown, and every domain when nothing is picked.",
         certWord: "\u0421\u0435\u0440\u0442\u0438\u0444\u0438\u043a\u0430\u0442",
         certDays: "\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c @N@ \u0434\u043d.",
         certOver: "\u0418\u0441\u0442\u0451\u043a",
@@ -423,7 +424,12 @@
             if (!hint) {
                 return;
             }
-            hint.textContent = many ? fill(TXT.offers, { '@N@': many }) : TXT.offersNone;
+            var row = window.wsDomCurrentId ? rowOf(window.wsDomCurrentId) : null;
+            if (many) {
+                hint.textContent = fill(TXT.offers, { '@N@': many });
+            } else {
+                hint.textContent = (row && row.sub_only) ? TXT.offersNoneSub : TXT.offersNone;
+            }
         }
         qa('#dmShown input[type="checkbox"]').forEach(function (box) {
             box.addEventListener('change', tellPicked);
@@ -623,7 +629,11 @@
             var text = document.createElement('span');
             text.className = 'dm-ltr';
             // One address on the card is enough; the button beside it opens the rest.
+            // The cell keeps one line whatever the length (a full IPv6 fits 39
+            // characters), so a long address is cut with an ellipsis instead of
+            // resizing the card; the title keeps the whole address reachable.
             text.textContent = (ips || []).length ? String((ips || [])[0]) : '';
+            text.title = text.textContent;
             badge.appendChild(pin);
             badge.appendChild(text);
             box.appendChild(badge);
