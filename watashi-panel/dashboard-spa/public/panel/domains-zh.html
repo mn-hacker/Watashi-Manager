@@ -1018,7 +1018,7 @@
                 <div class="form-grid">
                     
                     <div class="form-group full-width dm-field" id="dmAllowedField" data-modes="direct cdn auto_cdn_ip relay worker reality special_reality_tcp special_reality_xhttp special_reality_grpc old_xtls_direct">
-                        <label class="form-label"><i class="fa-solid fa-plug"></i> Configs this domain delivers</label>
+                        <label class="form-label"><i class="fa-solid fa-plug"></i> 此域名提供的配置</label>
                         <div class="dm-proto-box" id="dmAllowedBox" onclick="event.stopPropagation()">
                             <div class="dm-proto-head">
                                 <span class="dm-proto-count" id="dmAllowedCount"></span>
@@ -1031,7 +1031,7 @@
                                 
                             </div>
                         </div>
-                        <span class="dm-hintline" id="dmAllowedHint">Switch a config off to stop this domain from delivering it. The config keeps running on the server.</span>
+                        <span class="dm-hintline" id="dmAllowedHint">关闭某个配置即可停止此域名提供该配置。该配置仍会在服务器上运行。</span>
                     </div>
                     <div class="form-group full-width dm-field">
                         <label class="form-label"><i class="fa-solid fa-eye"></i> 列在此域名订阅中的域名</label>
@@ -1045,8 +1045,9 @@
                         <div class="dm-picks dm-pick-single" id="dmDownloadPick">
                             <input type="hidden" name="download_domain" id="dmDownload" value="__None">
                             <label class="dm-pick"><input type="radio" name="dm_download" value="__None" checked><span>此域名自身</span></label>
-                            <label class="dm-pick"><input type="radio" name="dm_download" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="5"><span>cover.example.com</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="6"><span>panel.myserver.ir</span></label>
+                            <label class="dm-pick"><input type="radio" name="dm_download" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="5"><span>cover.example.com</span></label>
                         </div>
+                        <span class="dm-hintline" id="dmDownloadHint">仅限 XHTTP：例如可让下载和上传走不同的域名。这让检测更困难，也可能提升整体质量。</span>
                     </div>
                 </div>
             </div>

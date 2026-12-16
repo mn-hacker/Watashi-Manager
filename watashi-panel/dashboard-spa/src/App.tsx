@@ -929,7 +929,9 @@ export default function App() {
             letter.replaceWith(el);
           }
         } else if (letter) {
-          letter.textContent = String(info.letter || name.slice(0, 1).toUpperCase());
+          letter.classList.add('ws-prof-empty');
+          letter.textContent = '';
+          letter.innerHTML = '<i class="fa-solid fa-user"></i>';
           if (typeof info.avatar === 'number') {
             letter.className = (letter.className || '').replace(/\bav-\d+\b/g, '').trim() + ' av-' + info.avatar;
           }
@@ -999,11 +1001,9 @@ export default function App() {
       // ``page-head`` box the frame renders above the body; lift them to the top
       const head = doc.body.querySelector('.page-head');
       if (head) {
-        const buttons = document.createElement('div');
-        buttons.dataset.wsPageHead = '1';
-        while (head.firstChild) buttons.appendChild(head.firstChild);
         head.remove();
-        doc.body.insertBefore(buttons, doc.body.firstChild);
+        head.setAttribute('data-ws-page-head', '1');
+        doc.body.insertBefore(head, doc.body.firstChild);
       }
       // routes.json holds url_for() paths (``/<proxy>/admin/users/``), not full
       // addresses: a path cannot be a URL base, so resolve the page address

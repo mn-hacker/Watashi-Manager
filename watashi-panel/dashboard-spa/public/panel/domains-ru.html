@@ -1018,7 +1018,7 @@
                 <div class="form-grid">
                     
                     <div class="form-group full-width dm-field" id="dmAllowedField" data-modes="direct cdn auto_cdn_ip relay worker reality special_reality_tcp special_reality_xhttp special_reality_grpc old_xtls_direct">
-                        <label class="form-label"><i class="fa-solid fa-plug"></i> Configs this domain delivers</label>
+                        <label class="form-label"><i class="fa-solid fa-plug"></i> Конфигурации, которые выдаёт этот домен</label>
                         <div class="dm-proto-box" id="dmAllowedBox" onclick="event.stopPropagation()">
                             <div class="dm-proto-head">
                                 <span class="dm-proto-count" id="dmAllowedCount"></span>
@@ -1031,7 +1031,7 @@
                                 
                             </div>
                         </div>
-                        <span class="dm-hintline" id="dmAllowedHint">Switch a config off to stop this domain from delivering it. The config keeps running on the server.</span>
+                        <span class="dm-hintline" id="dmAllowedHint">Выключите конфигурацию, чтобы этот домен перестал её выдавать. Конфигурация продолжит работать на сервере.</span>
                     </div>
                     <div class="form-group full-width dm-field">
                         <label class="form-label"><i class="fa-solid fa-eye"></i> Домены, указанные в подписке этого домена</label>
@@ -1045,8 +1045,9 @@
                         <div class="dm-picks dm-pick-single" id="dmDownloadPick">
                             <input type="hidden" name="download_domain" id="dmDownload" value="__None">
                             <label class="dm-pick"><input type="radio" name="dm_download" value="__None" checked><span>Этот домен сам</span></label>
-                            <label class="dm-pick"><input type="radio" name="dm_download" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="5"><span>cover.example.com</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="6"><span>panel.myserver.ir</span></label>
+                            <label class="dm-pick"><input type="radio" name="dm_download" value="1"><span>de1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="2"><span>cdn1.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="4"><span>relay.de2.myserver.ir</span></label><label class="dm-pick"><input type="radio" name="dm_download" value="5"><span>cover.example.com</span></label>
                         </div>
+                        <span class="dm-hintline" id="dmDownloadHint">Только для XHTTP: позволяет, например, скачивать через другой домен, чем загружать. Это затрудняет обнаружение и может улучшить качество.</span>
                     </div>
                 </div>
             </div>
