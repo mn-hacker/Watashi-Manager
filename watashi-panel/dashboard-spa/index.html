@@ -48,29 +48,39 @@
 
       /* ---- compact sidebar: 72px collapsed / 216px expanded, denser rows.
          !important: watashi-shell.css:713 sets the rail width with !important ---- */
-      .sidebar { width: 72px !important; padding: 14px 12px !important; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+      .sidebar { width: 72px !important; padding: 14px 12px !important; --ws-rail-closed-pad: 7px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important; }
       .sidebar.expanded { width: 216px !important; }
       .sidebar.pinned { width: 216px !important; }
-      .sidebar.pinned ~ .main-content { margin-inline-start: 216px !important; }
+      .sidebar.pinned ~ .main-content { margin-inline-start: 0 !important; }
       /* logo scaled with the rail (~82% like everything else) */
       .logo { height: 40px !important; margin-bottom: 18px !important; gap: 10px !important; }
-      .sidebar .logo:where(:root[dir="rtl"] *) { padding-right: 12px !important; }
-      .sidebar .logo:where(:root:not([dir="rtl"]) *) { padding-left: 12px !important; }
+      /* the logo glyph is 32px: 12px sidebar padding + 8px logo padding puts its
+         centre on the 72px rail's centre line (36px) in BOTH states, so it no
+         longer slides sideways when the rail toggles */
+      .sidebar .logo:where(:root[dir="rtl"] *) { padding-right: 8px !important; }
+      .sidebar .logo:where(:root:not([dir="rtl"]) *) { padding-left: 8px !important; }
       .logo-text { font-size: 13px !important; }
       .logo i { font-size: 18px !important; min-width: 18px !important; }
       /* nav rows: breathing room between icons — the short-laptop media query
          below used to drop this to 3px, which is why spacing "never changed" */
       .nav-menu { gap: 12px !important; padding: 6px 0 !important; margin-bottom: 14px !important; }
       .nav-item, .nav-item-header { padding: 9px 12px !important; font-size: 13px !important; }
-      .sidebar:not(.expanded) .nav-item, .sidebar:not(.expanded) .nav-item-header { margin-inline: 5px !important; }
-      .sidebar.expanded .nav-item, .sidebar.expanded .nav-item-header { margin-inline: 12px !important; }
+      /* rows keep ONE inset in collapsed and expanded states: header content
+         starts at 12+5+7=24px (the 24px icon box centred on the rail) and
+         submenu rows stay at 12+12+16=40px. Only width and label opacity
+         animate, so nothing jumps when .expanded toggles. */
+      .nav-item-header,
+      .sidebar.expanded .nav-item-header,
+      .sidebar:not(.expanded) .nav-item-header { padding-block: 9px !important; padding-inline: 7px !important; margin-inline: 5px !important; }
+      .nav-item:not(.nav-item-header),
+      .sidebar.expanded .nav-item:not(.nav-item-header) { padding-inline: 16px !important; margin-inline: 12px !important; gap: 0 !important; }
       .nav-item i, .nav-item-header i { font-size: 15px !important; min-width: 18px !important; }
       .sidebar:not(.expanded) .nav-item-header.active::before { width: 26px !important; height: 26px !important; }
       /* active pill a touch smaller still — icon size stays untouched */
       .sidebar:not(.expanded) .nav-item-header.active i { position: relative; z-index: 1; }
       /* expanded rail: submenu rows hug the right edge like their parents;
          physical properties only — logical ones flip under RTL and misplace */
-      .sidebar.expanded .nav-item:not(.nav-item-header) { padding-right: 16px !important; padding-left: 16px !important; margin-right: 12px !important; margin-left: 12px !important; gap: 0 !important; }
+      .sidebar.expanded .nav-item:not(.nav-item-header) { padding-right: 16px !important; padding-left: 16px !important; margin-right: 12px !important; margin-left: 12px !important; }
       /* nav-menu is the scroll container: the base css locks its width to
          191px (216 - 25), which keeps the scrollbar 25px off the menu edge.
          width:auto + the -12px margins stretch it over the padding box. */
@@ -84,6 +94,7 @@
          they match the surrounding items instead of looming over them */
       .sidebar .chevron { font-size: 9px !important; transform: scale(0.78); transform-origin: center; }
       .nav-item-group.open .chevron { transform: rotate(180deg) scale(0.78); }
+      .sidebar .nav-item-group.open .nav-accordion { margin-top: 4px !important; }
       /* the toggle button must ride along with the sidebar edge: the sidebar
          animates its width with cubic-bezier(0.4,0,0.2,1) over 0.4s (compact
          block) but the button used ease-out-quart, so it drifted ahead of the
@@ -92,16 +103,11 @@
       /* collapsed rail: every header icon must sit on the rail's centre line —
          the active one was pushed 9px right by the 44px circle overflowing its
          header box (icon gap -9). */
-      .sidebar:not(.expanded) .nav-item-header { position: relative; display: flex; align-items: center; justify-content: center; }
+      .sidebar:not(.expanded) .nav-item-header { position: relative; display: flex; align-items: center; justify-content: flex-start; }
       /* the REAL visible glow circle is i::after (44px at shell css:1510) —
          earlier attempts shrank ::before, which is hidden; that is why nothing
-         changed on screen. Shrink i::after to 26px, matching the compact rail */
+         changed on screen. Shrink i::after to 30px, matching the compact rail */
       .sidebar:not(.expanded) .nav-item-header.active .nav-header-left i::after { width: 30px !important; height: 30px !important; }
-      /* the active header's open-group context shifts its wrapper 9px right in
-         RTL (measured: wrapper 1282.5 vs 1273.5 centred) — pull it back so all
-         icons sit on one line; LTR mirrors with margin-right */
-      :root[dir="rtl"] .sidebar:not(.expanded) .nav-item-header.active .nav-header-left { margin-left: -18px !important; margin-right: 0 !important; }
-      :root:not([dir="rtl"]) .sidebar:not(.expanded) .nav-item-header.active .nav-header-left { margin-right: -18px !important; margin-left: 0 !important; }
       /* the visible track must sit ON the menu's inner corner: strip the webkit
          track's own horizontal padding/border inside the sidebar and let the
          thumb run the full 8px width at the edge */
@@ -135,12 +141,11 @@
       }
       /* collapsed rail: only the bolt shows; center it like the other rail icons
          (the card keeps its padded box which misaligns the glyph at 72px) */
-      .sidebar:not(.expanded) .upgrade-card { background: transparent !important; border: none !important; padding: 9px 12px !important; margin-inline: 5px !important; }
+      .sidebar:not(.expanded) .upgrade-card { background: transparent !important; border: 1px solid transparent !important; padding: 12px !important; margin-inline: 0 !important; }
       .sidebar:not(.expanded) .upgrade-icon { width: 18px !important; font-size: 15px !important; color: rgb(var(--ws-a-500, 20 184 166)) !important; }
 
       /* pinned mode: main-content is a flex sibling of the 216px sidebar, so the
-         flow already reserves the rail — no extra margin at all (the 72px margin
-         was double-counting, leaving a dead strip between menu and content) */
+         flow already reserves the rail — no extra margin at all */
       .sidebar.pinned ~ .main-content { margin-inline-start: 0 !important; }
 
       /* toggle rides the new rail edges (base css hardcodes 86px/250px);
@@ -160,7 +165,11 @@
         /* was 3px — on a 768px-tall laptop this rule always won and the icons
            looked untouched; keep the same spacing as the base rule */
         .nav-menu { gap: 12px !important; margin-bottom: 10px !important; }
-        .nav-item, .nav-item-header { padding: 7px 12px !important; }
+        .nav-item, .nav-item-header,
+        .sidebar.expanded .nav-item,
+        .sidebar:not(.expanded) .nav-item,
+        .sidebar.expanded .nav-item-header,
+        .sidebar:not(.expanded) .nav-item-header { padding-block: 7px !important; }
       }
       .main-content .sidebar-toggle { top: 58px; }
 
@@ -168,10 +177,9 @@
         .header { padding: 10px 20px; }
       }
 
-      /* collapsed rail: pull the logo glyph 4.5px onto the rail centre —
-         inline-start is the outer edge in both directions, so RTL keeps its
-         original right-shift and LTR mirrors it left automatically */
-      .sidebar:not(.expanded) .logo .alive-icon { margin-inline-start: -4.5px !important; }
+      /* collapsed rail: the logo keeps the same inset in both states (see the
+         8px padding above), so the glyph does not slide when the rail toggles */
+      .sidebar:not(.expanded) .logo .alive-icon { margin-inline-start: 0 !important; }
 
       /* ---- content must fold IN SYNC with the rail ---- the box animates its
          width over 0.4s cubic-bezier(0.4,0,0.2,1) (compact block above) but the
@@ -185,14 +193,9 @@
       .sidebar .nav-item-header,
       .sidebar .upgrade-card,
       .sidebar .nav-menu { transition-duration: 0.4s !important; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important; }
-      .sidebar .upgrade-card { transition-property: opacity, transform !important; }
-      /* texts ride the rail's curve so they vanish exactly as the box reaches
-         the rail (not earlier); on re-open they come back slightly late so the
-         box is already wide enough to hold them */
-      .sidebar:not(.expanded) .logo-text,
-      .sidebar:not(.expanded) .nav-text { transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0.05s !important; }
-      .sidebar.expanded .logo-text,
-      .sidebar.expanded .nav-text { transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1) 0.12s !important; }
+      /* every piece rides the rail's own curve and duration (labels collapse
+         their max-width instead of jumping to visibility:hidden), so close and
+         open read as one motion */
 
       /* ---- manual (pinned) sidebar: a click on the toggle pins it open across
          navigation; only another click closes it. Hover still expands, but a

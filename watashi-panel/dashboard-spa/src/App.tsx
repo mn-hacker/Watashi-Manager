@@ -833,6 +833,13 @@ export default function App() {
       // panel can be laid out left to right and still hold right-to-left text
       document.documentElement.lang = lang;
       document.documentElement.setAttribute('data-lang-dir', lang === 'fa' ? 'rtl' : 'ltr');
+      const langDir = lang === 'fa' ? 'rtl' : 'ltr';
+      const chosenDir = document.documentElement.getAttribute('data-ws-dir') || 'auto';
+      const nextDir = chosenDir === 'rtl' || chosenDir === 'ltr' ? chosenDir : langDir;
+      if (document.documentElement.getAttribute('dir') !== nextDir) {
+        document.documentElement.setAttribute('dir', nextDir);
+        document.dispatchEvent(new CustomEvent('ws:dir', { detail: nextDir }));
+      }
       const title = (TITLE_TEXT[lang] && TITLE_TEXT[lang][key]) || def.title;
 
       const titleEl = document.querySelector('.header-title');
@@ -1517,6 +1524,15 @@ export default function App() {
       // page scripts are a different matter and are stopped on every switch
       for (const code of [shellJs, ui, selectJs]) {
         try { new Function(code).call(window); } catch (e) { console.warn('panel script', e); }
+      }
+
+      // the look picked on the Personalization page (direction, palette, cursor,
+      // scrollbar, motion, light or dark): the server sends it with the shell
+      // and the static SPA index carries the browser copy as a fallback
+      if (w.wsUI) {
+        document.documentElement.setAttribute('data-lang-dir', currentLang() === 'fa' ? 'rtl' : 'ltr');
+        const ui = firstInfo && firstInfo.ui;
+        w.wsUI.apply(ui && typeof ui === 'object' ? ui : {});
       }
 
       // a panel whose first setup was never finished opens the wizard: the

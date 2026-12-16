@@ -141,7 +141,7 @@
 
     .px-empty { display: none; text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 13px; background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: 16px; }
     .px-empty i { display: block; font-size: 24px; margin-bottom: 10px; opacity: 0.5; }
-    .px-fallback { display: none; }
+    .px-fallback { display: none !important; }
     .px-note { font-size: 11px; color: var(--text-muted); margin: 0 0 12px; line-height: 1.6; }
 
     @media (max-width: 992px) {
@@ -188,7 +188,7 @@
 
     
     <form method="post" action="" id="pxFormG" novalidate>
-        <input id="csrf_token" name="csrf_token" type="hidden" value="ImUyYmRjOWQ2MGVlYmMwNDk5MjJlMzFlNmVjNWM0ZmE3M2M3ZmE5MjAi.aw_1kg.3TK5z-IM1T-U5zMFEZMDzAY26kU">
+        <input id="csrf_token" name="csrf_token" type="hidden" value="IjQ4Njc0N2Y4NjZjOWYyNjNhYTljOGU1NTZkZjBkNDE4MTViZDAyZDci.ayKnZQ.n4b3IDzjrL4hKoL50zpoGRtcnKg">
         
             
             
@@ -1022,7 +1022,7 @@
         </div>
         <div class="px-stats">
             <div class="px-stat"><b id="pxSwOn">19</b><span>Включено протоколов</span></div>
-            <div class="px-stat"><b id="pxPxOn">60</b><span>Включено прокси</span></div>
+            <div class="px-stat"><b id="pxPxOn">58</b><span>Включено прокси</span></div>
             <div class="px-stat"><b id="pxWait">0</b><span>Ещё не сохранено</span></div>
         </div>
         <label class="px-sw px-big" title="Включить или выключить все прокси">
@@ -1033,7 +1033,7 @@
 
     
     <form method="post" action="" id="pxFormD" novalidate>
-        <input id="csrf_token" name="csrf_token" type="hidden" value="ImUyYmRjOWQ2MGVlYmMwNDk5MjJlMzFlNmVjNWM0ZmE3M2M3ZmE5MjAi.aw_1kg.3TK5z-IM1T-U5zMFEZMDzAY26kU">
+        <input id="csrf_token" name="csrf_token" type="hidden" value="IjQ4Njc0N2Y4NjZjOWYyNjNhYTljOGU1NTZkZjBkNDE4MTViZDAyZDci.ayKnZQ.n4b3IDzjrL4hKoL50zpoGRtcnKg">
         <p class="px-hint">Прокси, выходящие с сервера напрямую, стоят с одной стороны, проходящие через CDN — с другой.</p>
         <div class="px-fams px-two">
         
@@ -1825,7 +1825,7 @@
                         <div class="px-grid">
                             
                             
-                            <div class="px-row px-on" data-find="ssh l3:ssh transport:ssh direct direct-other">
+                            <div class="px-row " data-find="ssh l3:ssh transport:ssh direct direct-other">
                                 <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
                                 <div class="px-info">
                                     <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="SSH">SSH</span>
@@ -1840,13 +1840,13 @@
                                 </div>
                                 <button type="button" class="px-edit-btn" data-id="139" title="Изменить этот прокси" aria-label="Изменить этот прокси" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
                                 <label class="px-sw">
-                                    <input type="checkbox" name="direct-other-p_139" id="direct-other-p_139" data-kind="p" data-key="139" data-was="1" checked onchange="pxTouch(this)">
+                                    <input type="checkbox" name="direct-other-p_139" id="direct-other-p_139" data-kind="p" data-key="139" data-was="0"  onchange="pxTouch(this)">
                                     <span class="px-sl"></span>
                                 </label>
                             </div>
                             
                             
-                            <div class="px-row px-on" data-find="wireguard l3:udp transport:custom direct direct-other">
+                            <div class="px-row " data-find="wireguard l3:udp transport:custom direct direct-other">
                                 <div class="px-ic" style="background: rgba(148, 163, 184, 0.14); color: rgb(148, 163, 184);"><i class="fa-solid fa-layer-group"></i></div>
                                 <div class="px-info">
                                     <span class="px-nm px-ltr" style="direction: ltr; unicode-bidi: isolate;" title="WireGuard">WireGuard</span>
@@ -1861,7 +1861,7 @@
                                 </div>
                                 <button type="button" class="px-edit-btn" data-id="145" title="Изменить этот прокси" aria-label="Изменить этот прокси" onclick="pxEdit(this)"><i class="fa-solid fa-pen"></i></button>
                                 <label class="px-sw">
-                                    <input type="checkbox" name="direct-other-p_145" id="direct-other-p_145" data-kind="p" data-key="145" data-was="1" checked onchange="pxTouch(this)">
+                                    <input type="checkbox" name="direct-other-p_145" id="direct-other-p_145" data-kind="p" data-key="145" data-was="0"  onchange="pxTouch(this)">
                                     <span class="px-sl"></span>
                                 </label>
                             </div>
@@ -2763,4 +2763,4 @@
     </div>
 </div>
 
-<noscript><style>.px-fallback { display: flex; margin: 8px 0 0; } .px-body { grid-template-rows: 1fr !important; opacity: 1 !important; }</style></noscript>
+<noscript><style>.px-fallback { display: flex !important; margin: 8px 0 0; } .px-body { grid-template-rows: 1fr !important; opacity: 1 !important; }</style></noscript>
