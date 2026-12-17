@@ -13,11 +13,16 @@ interface PageDef {
 const LANGS = ['fa', 'en', 'ru', 'zh'] as const;
 type Lang = (typeof LANGS)[number];
 
+let serverLang: Lang | null = null;
+
 function currentLang(): Lang {
   try {
     const saved = localStorage.getItem('watashi-lang') as Lang | null;
-    return saved && LANGS.includes(saved) ? saved : 'fa';
-  } catch { return 'fa'; }
+    if (saved && LANGS.includes(saved)) return saved;
+  } catch { /* keep for this view only */ }
+  // no local choice yet: the panel's own language wins, so a panel set to
+  // English does not open in Persian on a fresh browser
+  return serverLang || 'fa';
 }
 
 /** Fragment paths are suffixed per language (fa is the unsuffixed default). */
@@ -1071,15 +1076,24 @@ export default function App() {
     /** The name, picture and menu doors of the admin who is signed in, from the
      *  panel itself: the shell markup only carries the ones from build time. */
     let shellInfo: any;
+    let shellInfoWait: Promise<any> | null = null;
     async function readShellInfo(): Promise<any> {
       if (shellInfo !== undefined) return shellInfo;
-      shellInfo = null;
-      if (!PANEL_BASE) return null;
-      try {
-        const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
-        if (res.ok) shellInfo = await res.json();
-      } catch { /* keep the shell as it came */ }
-      return shellInfo;
+      if (!shellInfoWait) {
+        shellInfoWait = (async () => {
+          shellInfo = null;
+          if (!PANEL_BASE) return null;
+          try {
+            const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
+            if (res.ok) shellInfo = await res.json();
+          } catch { /* keep the shell as it came */ }
+          if (shellInfo && typeof shellInfo.lang === 'string' && (LANGS as readonly string[]).includes(shellInfo.lang)) {
+            serverLang = shellInfo.lang as Lang;
+          }
+          return shellInfo;
+        })();
+      }
+      return shellInfoWait;
     }
 
     async function applyShell() {
@@ -1155,7 +1169,10 @@ export default function App() {
       const asked = inflight.get(ck);
       if (asked) return asked;
       const job = (async () => {
-        const routes = await panelRoutes();
+        // the shell answer carries the panel's own language; it must be known
+        // before the first page is asked for, or that page goes out with ?lang=
+        // of the fallback while the panel speaks something else
+        const [, routes] = await Promise.all([PANEL_BASE ? readShellInfo() : null, panelRoutes()]);
         const url = routes && routes[key];
         if (!url) return null;
         const query = new URLSearchParams(search.replace(/^\?/, ''));
