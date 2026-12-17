@@ -8,7 +8,7 @@
             copied: "Copied!",
             copyFailed: "Copy failed",
             saving: "\u6b63\u5728\u4fdd\u5b58\u2026",
-            saved: "Saved",
+            saved: "\u5df2\u4fdd\u5b58",
             saveFailed: "Not saved",
             createTitle: "Create Admin",
             editTitle: "Edit Admin"

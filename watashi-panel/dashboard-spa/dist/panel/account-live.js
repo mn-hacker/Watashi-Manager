@@ -110,6 +110,12 @@
             body.append('telegram_id', document.getElementById('accTelegram').value.trim());
             body.append('comment', document.getElementById('accComment').value.trim());
             body.append('lang', document.getElementById('accLang').value);
+            try {
+                // keep the shell (cookie + local pick) on the same language,
+                // so the profile menu, settings and quick setup follow
+                localStorage.setItem('watashi-lang', document.getElementById('accLang').value);
+                document.cookie = 'watashi_lang=' + document.getElementById('accLang').value + '; path=/; max-age=31536000; SameSite=Lax';
+            } catch (err) { }
             button.disabled = true;
             wsPost(wsApi('account-admin/save_profile'), {
                 method: 'POST',

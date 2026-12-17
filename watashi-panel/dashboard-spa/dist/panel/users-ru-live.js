@@ -597,11 +597,11 @@
                             setStatus(box, '', '');
                         }, 1800);
                     } else {
-                        setStatus(box, "Failed", 'failed');
+                        setStatus(box, "\u041e\u0448\u0438\u0431\u043a\u0430", 'failed');
                         if (window.wsToast) window.wsToast((data && data.error) || "Could not save the protocols", 'error');
                     }
                 }).catch(function () {
-                    setStatus(box, "Failed", 'failed');
+                    setStatus(box, "\u041e\u0448\u0438\u0431\u043a\u0430", 'failed');
                     if (window.wsToast) window.wsToast("Could not save the protocols", 'error');
                 });
             }
@@ -725,7 +725,7 @@
         window.WS_CONFIRM_WORDS = Object.assign({}, window.WS_CONFIRM_WORDS, {
             remove: "\u0423\u0434\u0430\u043b\u0438\u0442\u044c",
             cancel: "\u041e\u0442\u043c\u0435\u043d\u0430",
-            confirm: "Confirm",
+            confirm: "\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c",
             title: "Please confirm"
         });
 

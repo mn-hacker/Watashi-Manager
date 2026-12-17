@@ -430,7 +430,7 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
             <!-- Live Stats Bar -->
             <div class="live-header animated-item delay-1">
                 <div class="live-header-left">
-                    <h1>اتصالات زنده</h1>
+                    <h1>Активные подключения</h1>
                     <div class="live-indicator">
                         <div class="live-dot"></div>
                         LIVE
@@ -443,11 +443,11 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
                 <div class="stat-card green">
                     <div class="glow-bar"></div>
                     <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
-                    <div class="stat-label">کاربران آنلاین</div>
+                    <div class="stat-label">Пользователей в сети</div>
                     <div class="stat-value">
-                        <span id="statOnlineUsers">12</span> <span class="stat-sub">کاربران</span>
+                        <span id="statOnlineUsers">12</span> <span class="stat-sub">Пользователи</span>
                     </div>
-                    <div class="stat-footer"><span class="online-dot"></span> هم‌اکنون متصل</div>
+                    <div class="stat-footer"><span class="online-dot"></span> Сейчас подключены</div>
                     <div class="ring-chart">
                         <svg viewBox="0 0 36 36">
                             <circle class="ring-bg" cx="18" cy="18" r="15.9" />
@@ -464,33 +464,33 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
                 <div class="stat-card blue">
                     <div class="glow-bar"></div>
                     <div class="stat-icon"><i class="fa-solid fa-link"></i></div>
-                    <div class="stat-label">کل اتصالات</div>
+                    <div class="stat-label">Всего подключений</div>
                     <div class="stat-value" id="totalConnections" style="animation: counterUp 0.8s ease forwards;">
                         24
                     </div>
-                    <div class="stat-footer"><i class="fa-solid fa-mobile-screen" style="color: #3b82f6;"></i> دستگاه‌های فعال همه‌ی کاربران</div>
+                    <div class="stat-footer"><i class="fa-solid fa-mobile-screen" style="color: #3b82f6;"></i> Активные устройства всех пользователей</div>
                 </div>
 
                 <!-- Users Over Limit -->
                 <div class="stat-card orange">
                     <div class="glow-bar"></div>
                     <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                    <div class="stat-label">کاربران فراتر از حد</div>
+                    <div class="stat-label">Пользователи сверх лимита</div>
                     <div class="stat-value"><span id="statOverLimit">2</span></div>
-                    <div class="stat-footer"><i class="fa-solid fa-circle-exclamation" style="color: var(--primary-orange);"></i> نیازمند توجه</div>
+                    <div class="stat-footer"><i class="fa-solid fa-circle-exclamation" style="color: var(--primary-orange);"></i> Требует внимания</div>
                 </div>
 
                 <!-- Device Limit -->
                 <div class="stat-card teal">
                     <div class="glow-bar"></div>
                     <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <div class="stat-label">محدودیت دستگاه</div>
+                    <div class="stat-label">Лимит устройств</div>
                     <div class="stat-value" style="color: var(--text-main);">
                         
-                        <span class="status-badge badge-green"><i class="fa-solid fa-check"></i> فعال</span>
+                        <span class="status-badge badge-green"><i class="fa-solid fa-check"></i> Включено</span>
                         
                     </div>
-                    <div class="stat-footer"><i class="fa-solid fa-lock" style="color: #14b8a6;"></i> اعمال محدودیت به‌ازای هر کاربر</div>
+                    <div class="stat-footer"><i class="fa-solid fa-lock" style="color: #14b8a6;"></i> Применение лимитов на пользователя</div>
                 </div>
             </div>
 
@@ -500,21 +500,21 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
             
             <div class="charts-row animated-item delay-3">
                 <div class="chart-card">
-                    <div class="chart-card-head"><h3><i class="fa-solid fa-chart-line" style="color: var(--primary-purple);"></i> دستگاه‌های جدید (30 روز اخیر)</h3></div>
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-chart-line" style="color: var(--primary-purple);"></i> New Devices (Last 30 Days)</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="deviceTrendChart"></canvas></div>
                 </div>
                 <div class="chart-card">
-                    <div class="chart-card-head"><h3><i class="fa-solid fa-mobile-screen" style="color: var(--primary-blue);"></i> توزیع سیستم‌عامل دستگاه‌ها</h3></div>
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-mobile-screen" style="color: var(--primary-blue);"></i> Device OS Distribution</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="osDistChart"></canvas></div>
                 </div>
             </div>
             <div class="charts-row animated-item delay-3">
                 <div class="chart-card">
-                    <div class="chart-card-head"><h3><i class="fa-solid fa-window-restore" style="color: var(--primary-green);"></i> توزیع برنامه‌ها</h3></div>
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-window-restore" style="color: var(--primary-green);"></i> Распределение приложений</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="appDistChart"></canvas></div>
                 </div>
                 <div class="chart-card">
-                    <div class="chart-card-head"><h3><i class="fa-solid fa-tower-cell" style="color: var(--primary-orange);"></i> توزیع اپراتورها</h3></div>
+                    <div class="chart-card-head"><h3><i class="fa-solid fa-tower-cell" style="color: var(--primary-orange);"></i> Распределение операторов</h3></div>
                     <div class="chart-canvas-wrap"><canvas id="opDistChart"></canvas></div>
                 </div>
             </div>
@@ -524,23 +524,23 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
                 <div class="table-card-header" style="flex-wrap: wrap; gap: 15px;">
                     <h3 style="margin: 0;">
                         <i class="fa-solid fa-satellite-dish" style="color: var(--primary-purple);"></i>
-                        اتصالات فعال
+                        Активные подключения
                         <div class="live-badge"><div class="dot"></div> LIVE</div>
                     </h3>
                     <div class="header-actions" style="display: flex; align-items: center; gap: 15px;">
                         <div class="search-box">
                             <i class="fa-solid fa-search"></i>
-                            <input type="text" id="activeConnSearch" placeholder="جستجوی کاربر یا دستگاه...">
+                            <input type="text" id="activeConnSearch" placeholder="Поиск пользователя или устройства...">
                         </div>
-                        <div style="font-size: 12px; color: var(--text-muted);"><span id="activeConnCount">12</span> کاربر ردیابی‌شده</div>
+                        <div style="font-size: 12px; color: var(--text-muted);"><span id="activeConnCount">12</span> пользователей отслеживается</div>
                     </div>
-                    <button type="button" id="bulkResetBtn" class="btn btn-sm btn-danger bulk-reset-btn"><i class="fa-solid fa-users-slash"></i> <span id="bulkResetLabel">ریست همه‌ی کاربران بیش از حد</span></button>
+                    <button type="button" id="bulkResetBtn" class="btn btn-sm btn-danger bulk-reset-btn"><i class="fa-solid fa-users-slash"></i> <span id="bulkResetLabel">Reset all over-limit</span></button>
                     <div class="filter-chips">
-                        <button class="filter-chip active" data-filter="all">همه</button>
-                        <button class="filter-chip" data-filter="online">آنلاین</button>
-                        <button class="filter-chip" data-filter="over">بیش از حد</button>
-                        <button class="filter-chip" data-filter="enforced">محدودیت دستگاه فعال</button>
-                        <button class="filter-chip" data-filter="regular">بدون محدودیت دستگاه</button>
+                        <button class="filter-chip active" data-filter="all">Все</button>
+                        <button class="filter-chip" data-filter="online">В сети</button>
+                        <button class="filter-chip" data-filter="over">Сверх лимита</button>
+                        <button class="filter-chip" data-filter="enforced">Включено ограничение устройств</button>
+                        <button class="filter-chip" data-filter="regular">Без ограничения устройств</button>
                     </div>
                 </div>
                 <div class="table-scroll">
@@ -548,19 +548,19 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
                         <thead>
                             <tr>
                                 <th style="width: 30px;"></th>
-                                <th>کاربر</th>
-                                <th>وضعیت</th>
-                                <th>مصرف دستگاه</th>
-                                <th>دستگاه‌ها</th>
-                                <th>بیش از حد</th>
-                                <th>عملیات</th>
+                                <th>Пользователь</th>
+                                <th>Статус</th>
+                                <th>Использование устройств</th>
+                                <th>Устройства</th>
+                                <th>Сверх лимита</th>
+                                <th>Действия</th>
                             </tr>
                         </thead>
                         <tbody id="connTableBody"></tbody>
                     </table>
                 </div>
                 <div class="pagination" id="activePagination">
-                    <div class="pagination-info">نمایش <span id="activeStart">1</span> تا <span id="activeEnd">5</span> از <span id="activeTotal">6</span> مورد</div>
+                    <div class="pagination-info">Показано <span id="activeStart">1</span> по <span id="activeEnd">5</span> из <span id="activeTotal">6</span> записей</div>
                     <div class="pagination-controls">
                         <button class="page-btn" id="activePrev" disabled><i class="fa-solid fa-chevron-right"></i></button>
                         <div class="page-numbers" id="activePageNumbers"></div>
@@ -577,14 +577,14 @@ html[data-theme="light"] .live-indicator { color: #065f46 !important; }
             <div class="modal-overlay" id="logsModal">
                 <div class="modal-box">
                     <div class="modal-header">
-                        <h3><i class="fa-solid fa-file-lines"></i> گزارش اتصالات: <span id="logsUser"></span></h3>
+                        <h3><i class="fa-solid fa-file-lines"></i> Журнал подключений: <span id="logsUser"></span></h3>
                         <button class="modal-close" onclick="closeModal('logsModal')"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="modal-body">
                         <div id="logsBody" class="logs-feed"></div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-ghost btn-sm" onclick="closeModal('logsModal')">بستن</button>
+                        <button class="btn btn-ghost btn-sm" onclick="closeModal('logsModal')">Закрыть</button>
                     </div>
                 </div>
             </div>

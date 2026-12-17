@@ -587,13 +587,13 @@ const MISSING_TEXT: Record<Lang, { title: string; body: string; retry: string }>
 const TITLE_TEXT: Record<Lang, Partial<Record<PageKey, string>>> = {
   fa: {},
   en: {
-    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', bot: 'Telegram Bot', quicksetup: 'Quick Setup',
+    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', admins: 'Admins', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', bot: 'Telegram Bot', quicksetup: 'Quick Setup',
   },
   ru: {
-    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', bot: 'Телеграм-бот', quicksetup: 'Быстрая настройка',
+    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', admins: 'Админы', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', bot: 'Телеграм-бот', quicksetup: 'Быстрая настройка',
   },
   zh: {
-    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', bot: 'Telegram 机器人', quicksetup: '快速设置',
+    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', admins: '管理员', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', bot: 'Telegram 机器人', quicksetup: '快速设置',
   },
 };
 function installStyles() {
@@ -912,7 +912,7 @@ export default function App() {
       fa: {},
       en: {
         'نمای کلی': 'Overview', 'داشبورد': 'Dashboard', 'مانیتورینگ': 'Monitoring', 'مصرف': 'Usage',
-        'دسترسی‌ها': 'Access', 'کاربران': 'Users', 'ادمین ها': 'Admins', 'حساب من': 'My Account',
+        'دسترسی‌ها': 'Access', 'کاربران': 'Users', 'ادمین ها': 'Admins', 'ادمین‌ها': 'Admins', 'حساب من': 'My Account',
         'شبکه': 'Network', 'دامنه‌ها': 'Domains', 'پروکسی‌ها': 'Proxies', 'سلامت کانفیگ‌ها': 'Config Health',
         'تانل': 'Tunnel', 'نودها': 'Nodes', 'تنظیمات': 'Settings', 'عملیات': 'Actions',
         'پشتیبان‌گیری': 'Backup', 'هسته‌ها': 'Cores', 'API': 'API', 'شخصی‌سازی': 'Personalize',
@@ -920,10 +920,11 @@ export default function App() {
         'زبان': 'Language', 'خروج از حساب': 'Sign Out', 'روشن': 'On', 'خاموش': 'Off',
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': 'Simple', 'پیشرفته': 'Advanced',
         'حالت ساده یا پیشرفته': 'Simple or advanced mode',
+        'سیستم': 'System', 'ربات تلگرام': 'Telegram Bot', 'مانیتورینگ ': 'Monitoring',
       },
       ru: {
         'نمای کلی': 'Обзор', 'داشبورد': 'Панель', 'مانیتورینگ': 'Мониторинг', 'مصرف': 'Трафик',
-        'دسترسی‌ها': 'Доступ', 'کاربران': 'Пользователи', 'ادمین ها': 'Админы', 'حساب من': 'Мой аккаунт',
+        'دسترسی‌ها': 'Доступ', 'کاربران': 'Пользователи', 'ادمین ها': 'Админы', 'ادمین‌ها': 'Админы', 'حساب من': 'Мой аккаунт',
         'شبکه': 'Сеть', 'دامنه‌ها': 'Домены', 'پروکسی‌ها': 'Прокси', 'سلامت کانفیگ‌ها': 'Здоровье конфигов',
         'تانل': 'Туннель', 'نودها': 'Ноды', 'تنظیمات': 'Настройки', 'عملیات': 'Действия',
         'پشتیبان‌گیری': 'Резервные копии', 'هسته‌ها': 'Ядра', 'API': 'API', 'شخصی‌سازی': 'Персонализация',
@@ -931,10 +932,11 @@ export default function App() {
         'زبان': 'Язык', 'خروج از حساب': 'Выйти', 'روشن': 'Вкл', 'خاموش': 'Выкл',
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': 'Простой', 'پیشرفته': 'Расширенный',
         'حالت ساده یا پیشرفته': 'Простой или расширенный режим',
+        'سیستم': 'Система', 'ربات تلگرام': 'Телеграм-бот',
       },
       zh: {
         'نمای کلی': '总览', 'داشبورد': '仪表板', 'مانیتورینگ': '监控', 'مصرف': '用量',
-        'دسترسی‌ها': '访问权限', 'کاربران': '用户', 'ادمین ها': '管理员', 'حساب من': '我的账户',
+        'دسترسی‌ها': '访问权限', 'کاربران': '用户', 'ادمین ها': '管理员', 'ادمین‌ها': '管理员', 'حساب من': '我的账户',
         'شبکه': '网络', 'دامنه‌ها': '域名', 'پروکسی‌ها': '代理', 'سلامت کانفیگ‌ها': '配置健康',
         'تانل': '隧道', 'نودها': '节点', 'تنظیمات': '设置', 'عملیات': '操作',
         'پشتیبان‌گیری': '备份', 'هسته‌ها': '内核', 'API': 'API', 'شخصی‌سازی': '个性化',
@@ -942,6 +944,7 @@ export default function App() {
         'زبان': '语言', 'خروج از حساب': '退出登录', 'روشن': '开', 'خاموش': '关',
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': '简单', 'پیشرفته': '高级',
         'حالت ساده یا پیشرفته': '简单或高级模式',
+        'سیستم': '系统', 'ربات تلگرام': 'Telegram 机器人',
       },
     };
 

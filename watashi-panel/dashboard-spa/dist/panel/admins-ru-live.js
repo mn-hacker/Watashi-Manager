@@ -8,7 +8,7 @@
             copied: "Copied!",
             copyFailed: "Copy failed",
             saving: "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435...",
-            saved: "Saved",
+            saved: "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e",
             saveFailed: "Not saved",
             createTitle: "Create Admin",
             editTitle: "Edit Admin"

@@ -725,7 +725,7 @@
         window.WS_CONFIRM_WORDS = Object.assign({}, window.WS_CONFIRM_WORDS, {
             remove: "\u062d\u0630\u0641",
             cancel: "\u0644\u063a\u0648",
-            confirm: "Confirm",
+            confirm: "\u062a\u0623\u06cc\u06cc\u062f",
             title: "\u0644\u0637\u0641\u0627\u064b \u062a\u0623\u06cc\u06cc\u062f \u06a9\u0646\u06cc\u062f"
         });
 

@@ -7,7 +7,7 @@
                         <div class="stat-title">Total Admins</div>
                     </div>
                     <div class="stat-value" style="color: var(--primary-purple);">12</div>
-                    <div class="stat-sub">Owner<span dir="ltr">&nbsp;1</span> &middot; Admin<span dir="ltr">&nbsp;3</span> &middot; Agent<span dir="ltr">&nbsp;4</span></div>
+                    <div class="stat-sub">Owner<span dir="ltr">&nbsp;1</span> &middot; Admin<span dir="ltr">&nbsp;3</span> &middot; 代理<span dir="ltr">&nbsp;4</span></div>
                 </div>
                 <div class="stat-card">
                     <i class="fa-solid fa-users bg-icon"></i>
@@ -64,7 +64,7 @@
                                     <button type="button" class="ws-pill active" data-value="all">全部</button>
                                     <button type="button" class="ws-pill" data-value="super_admin">Owner</button>
                                     <button type="button" class="ws-pill" data-value="admin">Admin</button>
-                                    <button type="button" class="ws-pill" data-value="agent">Agent</button>
+                                    <button type="button" class="ws-pill" data-value="agent">代理</button>
                                 </div>
                             </div>
                             <div class="ws-pop-part">
@@ -72,7 +72,7 @@
                                 <div class="ws-pills" data-field="ws_can_add" data-default="all">
                                     <button type="button" class="ws-pill active" data-value="all">全部</button>
                                     <button type="button" class="ws-pill" data-value="yes">是</button>
-                                    <button type="button" class="ws-pill" data-value="no">No</button>
+                                    <button type="button" class="ws-pill" data-value="no">否</button>
                                 </div>
                             </div>
                             <div class="ws-pop-part">
@@ -80,7 +80,7 @@
                                 <div class="ws-pills" data-field="ws_quota" data-default="all">
                                     <button type="button" class="ws-pill active" data-value="all">全部</button>
                                     <button type="button" class="ws-pill" data-value="limited">Limited</button>
-                                    <button type="button" class="ws-pill" data-value="unlimited">Unlimited</button>
+                                    <button type="button" class="ws-pill" data-value="unlimited">无限</button>
                                     <button type="button" class="ws-pill" data-value="full">Quota finished</button>
                                 </div>
                             </div>
@@ -205,7 +205,7 @@
                                     <button type="button" class="act-btn" title="Panel Links" data-name="مدیر اصلی" data-links='[{"current": true, "domain": "panel.watashi.example", "kind": "direct", "label": "panel.watashi.example", "link": "https://panel.watashi.example/#\u0645\u062f\u06cc\u0631 \u0627\u0635\u0644\u06cc"}, {"current": false, "domain": "cdn.watashi.example", "kind": "cdn", "label": "cdn.watashi.example", "link": "https://cdn.watashi.example/#\u0645\u062f\u06cc\u0631 \u0627\u0635\u0644\u06cc"}]' onclick="wsAdminLinks(this, event)"><i class="fa-solid fa-link"></i></button>
                                     <button type="button" class="act-btn edit" title="编辑" onclick="wsAdminModal(this)" data-id="1" data-name="مدیر اصلی" data-comment="" data-mode="super_admin" data-can-add="1" data-perms="" data-limit="0.0" data-max-users="0" data-uuid="3f8c0000-b21d-4e77-8a06-000000000000"><i class="fa-solid fa-pen"></i></button>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -235,7 +235,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">184</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">184</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">12</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-21 10:20:00</span></span>
@@ -244,9 +244,9 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Statistics</span>
                                                 <div class="detail-value">
-                                                    <span>Data Limit: Unlimited</span>
+                                                    <span>Data Limit: 无限</span>
                                                     <span style="color: var(--primary-green);">已用: <span dir="ltr">38.4 GB</span></span>
-                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--text-muted);">Remaining: 无限</span>
                                                     <span style="color: var(--primary-blue);">最大用户数: <span dir="ltr">184 / &#8734;</span></span>
                                                     <span style="color: var(--text-muted);">Sub admins: <span dir="ltr">3</span></span>
                                                 </div>
@@ -264,11 +264,11 @@
                                     <div class="user-avatar-sm av-11">ع</div>
                                     <div>
                                         <div class="u-name">علی رضایی</div>
-                                        <div class="u-email">Agent</div>
+                                        <div class="u-email">代理</div>
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> 代理</span></td>
                             <td><span class="yes-badge">是</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
@@ -296,7 +296,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -326,7 +326,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">41</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">41</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">4</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-22 11:21:00</span></span>
@@ -360,7 +360,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">165.0 GB</span><span class="text-muted">/ <span dir="ltr">200.0 GB</span></span></div>
@@ -387,7 +387,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0645\u0631\u06cc\u0645 \u0627\u062d\u0645\u062f\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -417,7 +417,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">10</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">10</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">1</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-23 12:22:00</span></span>
@@ -451,7 +451,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">4.1 GB</span><span class="text-muted">/ &#8734;</span></div>
@@ -478,7 +478,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u0634\u0645\u0627\u0644\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -508,7 +508,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-24 13:23:00</span></span>
@@ -517,9 +517,9 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Statistics</span>
                                                 <div class="detail-value">
-                                                    <span>Data Limit: Unlimited</span>
+                                                    <span>Data Limit: 无限</span>
                                                     <span style="color: var(--primary-green);">已用: <span dir="ltr">4.1 GB</span></span>
-                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--text-muted);">Remaining: 无限</span>
                                                     <span style="color: var(--primary-blue);">最大用户数: <span dir="ltr">3 / 10</span></span>
                                                     
                                                 </div>
@@ -541,7 +541,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> 代理</span></td>
                             <td><span class="yes-badge">是</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
@@ -569,7 +569,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u062d\u0633\u06cc\u0646 \u06a9\u0631\u06cc\u0645\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -599,7 +599,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">27</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">27</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">3</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-25 14:24:00</span></span>
@@ -633,7 +633,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">742.8 GB</span><span class="text-muted">/ <span dir="ltr">1000.0 GB</span></span></div>
@@ -660,7 +660,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0633\u0627\u0631\u0627 \u0645\u0648\u0633\u0648\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -690,7 +690,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">95</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">95</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">9</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-26 15:25:00</span></span>
@@ -724,7 +724,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">12.9 GB</span><span class="text-muted">/ &#8734;</span></div>
@@ -751,7 +751,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u0645\u0627\u06cc\u0646\u062f\u06af\u06cc \u062c\u0646\u0648\u0628\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -781,7 +781,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">3</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">3</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-27 16:20:00</span></span>
@@ -790,9 +790,9 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Statistics</span>
                                                 <div class="detail-value">
-                                                    <span>Data Limit: Unlimited</span>
+                                                    <span>Data Limit: 无限</span>
                                                     <span style="color: var(--primary-green);">已用: <span dir="ltr">12.9 GB</span></span>
-                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--text-muted);">Remaining: 无限</span>
                                                     <span style="color: var(--primary-blue);">最大用户数: <span dir="ltr">5 / 15</span></span>
                                                     
                                                 </div>
@@ -814,7 +814,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> 代理</span></td>
                             <td><span class="yes-badge">是</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
@@ -842,7 +842,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0627\u0645\u06cc\u0631 \u062a\u0647\u0631\u0627\u0646\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -872,7 +872,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">15</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">15</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">2</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-21 17:21:00</span></span>
@@ -906,7 +906,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">149.4 GB</span><span class="text-muted">/ <span dir="ltr">150.0 GB</span></span></div>
@@ -933,7 +933,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0646\u06af\u0627\u0631 \u0634\u0631\u06cc\u0641\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -963,7 +963,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">9</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">9</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">1</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-22 18:22:00</span></span>
@@ -997,7 +997,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-admin"><i class="fa-solid fa-user-shield" style="font-size: 9px;"></i> Admin</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">0.0 GB</span><span class="text-muted">/ &#8734;</span></div>
@@ -1024,7 +1024,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0628\u0627\u0628\u06a9 \u0635\u0627\u062f\u0642\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -1054,7 +1054,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">0</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">1</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">0</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-23 10:23:00</span></span>
@@ -1063,9 +1063,9 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Statistics</span>
                                                 <div class="detail-value">
-                                                    <span>Data Limit: Unlimited</span>
+                                                    <span>Data Limit: 无限</span>
                                                     <span style="color: var(--primary-green);">已用: <span dir="ltr">0.0 GB</span></span>
-                                                    <span style="color: var(--text-muted);">Remaining: Unlimited</span>
+                                                    <span style="color: var(--text-muted);">Remaining: 无限</span>
                                                     <span style="color: var(--primary-blue);">最大用户数: <span dir="ltr">0 / &#8734;</span></span>
                                                     
                                                 </div>
@@ -1087,7 +1087,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> Agent</span></td>
+                            <td><span class="role-badge ws-mode-agent"><i class="fa-solid fa-user-tie" style="font-size: 9px;"></i> 代理</span></td>
                             <td><span class="yes-badge">是</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
@@ -1115,7 +1115,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0627\u0644\u0647\u0627\u0645 \u0646\u0648\u0631\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -1145,7 +1145,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">59</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">59</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">2</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">6</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-24 11:24:00</span></span>
@@ -1179,7 +1179,7 @@
                                 </div>
                             </td>
                             <td><span class="role-badge ws-mode-custom"><i class="fa-solid fa-sliders" style="font-size: 9px;"></i> Custom</span></td>
-                            <td><span class="no-badge">No</span></td>
+                            <td><span class="no-badge">否</span></td>
                             <td>
                                 <div class="usage-bar-wrapper">
                                     <div class="usage-text"><span dir="ltr">55.3 GB</span><span class="text-muted">/ <span dir="ltr">250.0 GB</span></span></div>
@@ -1206,7 +1206,7 @@
                                         <button type="submit" class="act-btn delete" title="删除" data-name='"\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc"' data-confirm-kind="admin" data-confirm-title="Delete admin" data-confirm-message='"Are you sure you want to permanently delete the admin \u201c\u0633\u06cc\u0646\u0627 \u0645\u0631\u0627\u062f\u06cc\u201d? This action cannot be undone."' onclick="return wsConfirmDelete(this);"><i class="fa-regular fa-trash-can"></i></button>
                                     </form>
                                     
-                                    <button type="button" class="act-btn details" title="Details" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
+                                    <button type="button" class="act-btn details" title="详情" aria-expanded="false" onclick="toggleDetails(this.closest('tr.user-row'))"><i class="fa-solid fa-chevron-down toggle-icon"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -1236,7 +1236,7 @@
                                             <div class="detail-item">
                                                 <span class="detail-label">Activity</span>
                                                 <div class="detail-value">
-                                                    <span style="color: var(--primary-green);">Active users: <span dir="ltr">19</span></span>
+                                                    <span style="color: var(--primary-green);">活跃用户: <span dir="ltr">19</span></span>
                                                     <span style="color: var(--primary-red);">Disabled users: <span dir="ltr">3</span></span>
                                                     <span style="color: var(--primary-blue);">在线用户: <span dir="ltr">2</span></span>
                                                     <span style="color: var(--text-muted);">Last activity: <span dir="ltr">2026-11-25 12:25:00</span></span>
@@ -1332,7 +1332,7 @@
                         <div class="form-group">
                             <label class="form-label"><i class="fa-solid fa-user-shield"></i> 模式</label>
                             <select name="mode" id="adminMode" class="form-input" data-ws-select>
-                                <option value="agent">Agent</option>
+                                <option value="agent">代理</option>
                                 <option value="admin">Admin</option>
                                 <option value="super_admin">Owner</option>
                                 <option value="custom">Custom</option>
@@ -1357,7 +1357,7 @@
                             <div class="perm-grid">
                                 
                                 <div class="perm-card">
-                                    <div class="perm-card-head">Overview</div>
+                                    <div class="perm-card-head">概览</div>
                                     
                                     <label class="ws-switch perm-row">
                                         <input type="checkbox" name="perm" value="dashboard" class="perm-box">
@@ -1438,7 +1438,7 @@
                                 </div>
                                 
                                 <div class="perm-card">
-                                    <div class="perm-card-head">System</div>
+                                    <div class="perm-card-head">系统</div>
                                     
                                     <label class="ws-switch perm-row">
                                         <input type="checkbox" name="perm" value="settings" class="perm-box">
@@ -1472,7 +1472,7 @@
                                     <label class="ws-switch perm-row">
                                         <input type="checkbox" name="perm" value="user_add" class="perm-box">
                                         <span class="ws-switch-track"><span class="ws-switch-thumb"></span></span>
-                                        <span class="ws-switch-text">Create user</span>
+                                        <span class="ws-switch-text">创建用户</span>
                                     </label>
                                     
                                     <label class="ws-switch perm-row">
