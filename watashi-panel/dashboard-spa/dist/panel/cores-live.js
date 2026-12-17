@@ -119,7 +119,8 @@ var crUrls = {
                 // not the same thing as a missing one
                 // watashi v12.2.83: three states, and the pill keeps its own ltr run
                 // whenever it is carrying a version number.
-                pill.textContent = c.installed ? c.installed : (c.present ? crText.unknownver : (c.optional ? crText.optional : crText.nothing));
+                pill.textContent = c.installed ? (c.installed_short || c.installed) : (c.present ? crText.unknownver : (c.optional ? crText.optional : crText.nothing));
+                if (c.installed && c.installed_short && c.installed_short !== c.installed) { pill.title = c.installed; }
                 pill.className = 'cr-pill ' + (c.installed ? (c.installed !== c.tested ? 'cr-p-warn' : 'cr-p-on') + ' cr-ltr' : ((c.present || c.optional) ? 'cr-p-mut' : 'cr-p-off'));
             }
             var badge = instCell ? instCell.querySelector('.cr-badge') : null;
@@ -128,7 +129,8 @@ var crUrls = {
             }
             var tested = row.querySelector('.cr-num .cr-ltr');
             if (tested) {
-                tested.textContent = c.tested || '-';
+                tested.textContent = c.tested_short || c.tested || '-';
+                if (c.tested_short && c.tested_short !== c.tested) { tested.title = c.tested; }
             }
             // the folded service line a phone reads instead of the column
             var small = instCell ? instCell.querySelector('.cr-svc-sm') : null;
@@ -165,7 +167,8 @@ var crUrls = {
         if (cell) { cell.textContent = crText.busy; }
         return crGet(crUrls.latest.replace('NAME', name)).then(function (data) {
             if (!cell) { return; }
-            crVerCell(cell, data.ok ? data.latest : (data.error || crText.unreachable), data.ok);
+            crVerCell(cell, data.ok ? (data.latest_short || data.latest) : (data.error || crText.unreachable), data.ok);
+            if (cell && data.ok && data.latest) { cell.title = data.latest; }
         }).catch(function () { if (cell) { cell.textContent = crText.unreachable; } });
     }
 
@@ -244,7 +247,10 @@ var crUrls = {
         return crGet(crUrls.latest.replace('NAME', name)).then(function (data) {
             var row = crRow(name);
             var cell = row ? row.querySelector('.cr-latest') : null;
-            if (cell) { crVerCell(cell, data.ok ? data.latest : (data.error || crText.unreachable), data.ok); }
+            if (cell) {
+                crVerCell(cell, data.ok ? (data.latest_short || data.latest) : (data.error || crText.unreachable), data.ok);
+                if (data.ok && data.latest) { cell.title = data.latest; }
+            }
             if (!data.ok || !data.latest) { crStamp(crText.failed); return; }
             crStamp(crText.checked);
             crPick(name);

@@ -117,9 +117,11 @@
 			$('pvSup').lastChild && ($('pvSup').lastChild.textContent = ' ' + L.sup);
 			$('pvPowered').innerHTML = '';
 			$('pvPowered').appendChild(document.createTextNode(L.powered + ' '));
+			var pw = document.createElement('span'); pw.className = 'ph-pw'; pw.dir = 'ltr';
 			var pb = document.createElement('b'); pb.textContent = 'Watashi ';
 			var ps = document.createElement('span'); ps.textContent = 'Manager';
-			$('pvPowered').appendChild(pb); $('pvPowered').appendChild(ps);
+			pw.appendChild(pb); pw.appendChild(ps);
+			$('pvPowered').appendChild(pw);
 			$('pvG1').setAttribute('stop-color', row[1]); $('pvG2').setAttribute('stop-color', row[3]);
 			var brand = (pick('brand') || UP.words.brand).trim().split(/\s+/);
 			var tail = brand.length > 1 ? brand.pop() : '';

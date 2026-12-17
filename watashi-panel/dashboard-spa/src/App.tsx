@@ -130,6 +130,26 @@ function text(path: string) {
   return hit;
 }
 
+/** A panel answer that is really the sign in page: the session ended while the
+ *  page was open, and the server sent the fetch to the login form. */
+function isLoginAnswer(url: string, html: string) {
+  try {
+    const path = new URL(url, location.href).pathname;
+    if (/(^|\/)login\/?$/i.test(path)) return true;
+  } catch { /* a path we cannot parse falls through to the markup check */ }
+  return html.includes('id="lg-pw"') || html.includes('name="password_textbox"') || html.includes('id="lg-go"');
+}
+
+let loginHop = false;
+
+/** Send the tab to the panel's own sign in page (with its next= so the admin
+ *  lands back on the page they asked for), instead of drawing the failed page. */
+function hopToLogin(url: string) {
+  if (loginHop) return;
+  loginHop = true;
+  try { location.href = new URL(url, location.href).href; } catch { location.href = url; }
+}
+
 let chartJs: Promise<void> | null = null;
 
 function loadChartJs() {
@@ -1070,7 +1090,11 @@ export default function App() {
       }
       try {
         const res = await fetch(PANEL_BASE + 'spa/routes.json', { cache: 'no-store', credentials: 'same-origin' });
-        const json = res.ok ? await res.json() : null;
+        if (!res.ok) return null;
+        const body = await res.text();
+        if (isLoginAnswer(res.url, body)) { hopToLogin(res.url); return null; }
+        let json: any = null;
+        try { json = JSON.parse(body); } catch { json = null; }
         if (json && json.pages) {
           panelPages = json.pages as Record<string, string>;
           applyCaps(json.caps || {});
@@ -1092,7 +1116,11 @@ export default function App() {
           if (!PANEL_BASE) return null;
           try {
             const res = await fetch(PANEL_BASE + 'spa/shell.json', { cache: 'no-store', credentials: 'same-origin' });
-            if (res.ok) shellInfo = await res.json();
+            if (res.ok) {
+              const body = await res.text();
+              if (isLoginAnswer(res.url, body)) { hopToLogin(res.url); shellInfo = null; return null; }
+              try { shellInfo = JSON.parse(body); } catch { shellInfo = null; }
+            }
           } catch { /* keep the shell as it came */ }
           if (shellInfo && typeof shellInfo.lang === 'string' && (LANGS as readonly string[]).includes(shellInfo.lang)) {
             serverLang = shellInfo.lang as Lang;
@@ -1146,9 +1174,21 @@ export default function App() {
       } catch { /* keep the shell as it came */ }
     }
 
+    /** The doors answer of the panel, kept so the hiding can be applied again
+     *  once the sidebar is really in the document: the caps arrive while the
+     *  shell is still being fetched, before this DOM exists. */
+    let capFlags: Record<string, boolean> | null = null;
+
     /** A menu door the signed in admin may not open is hidden, exactly as the
      *  panel's own menu would hide it. */
     function applyCaps(caps: Record<string, boolean>) {
+      capFlags = caps;
+      hideForbiddenDoors();
+    }
+
+    function hideForbiddenDoors() {
+      const caps = capFlags;
+      if (!caps) return;
       Object.keys(caps).forEach((key) => {
         if (caps[key]) return;
         const def = PAGES[key as PageKey];
@@ -1193,7 +1233,9 @@ export default function App() {
           });
         } catch { return null; }
         if (!res.ok) return null;
-        const page = parsePage(await res.text(), url);
+        const html = await res.text();
+        if (isLoginAnswer(res.url || url, html)) { hopToLogin(res.url || url); return null; }
+        const page = parsePage(html, url);
         if (page) pageCache.set(ck, { at: Date.now(), page });
         return page;
       })();
@@ -1525,7 +1567,10 @@ export default function App() {
         }
         const type = (res.headers.get('Content-Type') || '').toLowerCase();
         let html = '';
-        if (type.includes('html')) html = await res.text();
+        if (type.includes('html')) {
+          html = await res.text();
+          if (isLoginAnswer(res.url || url.href, html)) { hopToLogin(res.url || url.href); return; }
+        }
         else if (type.includes('json')) {
           const data = await res.json().catch(() => null) as any;
           const toast = (window as any).wsToast;
@@ -1714,6 +1759,9 @@ export default function App() {
         .slice(shell.indexOf('<div class="sidebar-toggle"'))
         .replace('<div class="dashboard-body">', '<div class="dashboard-body" id="ws-page">');
       root.innerHTML = sidebarHtml + '<main class="main-content">' + headerHtml + '</div></main>';
+      // the caps answer arrived while the shell was still coming: now that the
+      // sidebar exists, the doors this admin may not open are hidden
+      hideForbiddenDoors();
 
       // the panel template defines these globals before its shell script runs
       const w = window as any;
