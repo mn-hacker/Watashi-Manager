@@ -306,6 +306,90 @@ function ensureApiStub() {
             { id: 2, username: 'reza', number: '989351112244', Balance: '0', User_Status: 'block' },
           ] } });
         }
+        if (action === 'user') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { user: {
+            id: Number(req.id) || 1, username: 'sara', number: '989121112233', Balance: '150000', User_Status: 'active',
+            agent: 'f', register: '2026-11-02 08:00:00', affiliatescount: 4, verify: '1', cardpayment: '1',
+            expire: '', maxbuyagent: '0', orders: 3,
+          } } });
+        }
+        if (action === 'panels') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { panels: [
+            { id: 1, name_panel: 'Germany', type: 'watashi', url_panel: 'https://de.example.com/AbCdEf123456/admin/', status: 'active', api_key_hint: '3f7c…b2a7' },
+            { id: 2, name_panel: 'Marzban', type: 'marzban', url_panel: 'https://mz.example.com', status: 'active', api_key_hint: '91de…44c1' },
+          ] } });
+        }
+        if (action === 'services') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { total: 2, columns: ['id', 'username', 'name_product', 'Service_location', 'Service_time', 'expire'], services: [
+            { id: 501, username: 'sara', name_product: '30 days · 50 GB', Service_location: 'Germany', Service_time: '30', expire: '2027-01-15' },
+            { id: 502, username: 'reza', name_product: '90 days · 200 GB', Service_location: 'Netherlands', Service_time: '90', expire: '2027-03-18' },
+          ] } });
+        }
+        if (action === 'cancel_services') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { total: 1, items: [
+            { id: 12, username: 'reza', name_product: '90 days · 200 GB', reason: 'wrong location', time: '2026-12-16 08:30:00' },
+          ] } });
+        }
+        if (action === 'inbounds') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { inbounds: [
+            { id: 1, remark: 'vless-germany', protocol: 'vless', port: 443, network: 'ws' },
+            { id: 2, remark: 'trojan-nl', protocol: 'trojan', port: 8443, network: 'tcp' },
+          ] } });
+        }
+        if (action === 'texts') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { exists: true, texts: JSON.stringify({
+            start: 'Welcome to Watashi Bot', buy: 'Buy service', wallet: 'Wallet', support: 'Support',
+          }, null, 2) } });
+        }
+        if (action === 'keyboard_get') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { keyboard: [
+            [{ text: '🛒 Buy' }, { text: '👤 Account' }],
+            [{ text: '🎧 Support' }],
+          ] } });
+        }
+        if (action === 'categories') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { categories: [
+            { id: 1, remark: 'vpn' }, { id: 2, remark: 'test' },
+          ] } });
+        }
+        if (action === 'xui_list') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { rows: [
+            { codepanel: 'xui-de', protocol: 'vless', setting: '{"port":443,"network":"ws"}' },
+          ] } });
+        }
+        if (action === 'server_info') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: {
+            install_path: '/opt/watashi-manager/watashi-bot', domain: 'bot.example.com', db_name: 'watashibot',
+            php_version: '8.3.6', disk_free: 41875931136, backup_count: 3, cron_count: 6, backup_task: true,
+            writable: true, config_writable: true, root: true, zip: true, shell: true, schedule: { freq: 'day', keep: 10 },
+          } });
+        }
+        if (action === 'domains') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { domain: 'bot.example.com', sites: [
+            { file: '/etc/nginx/sites-available/watashi-bot.conf', enabled: true },
+          ] } });
+        }
+        if (action === 'backups') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: {
+            schedule: { freq: 'day', keep: 10 },
+            backups: [
+              { name: 'backup-2026-12-16-030000.sql', size: 4182016, time: '2026-12-16T03:00:00' },
+              { name: 'backup-2026-12-15-030000.sql', size: 4101120, time: '2026-12-15T03:00:00' },
+            ],
+          } });
+        }
+        if (action === 'backup_create') {
+          return JSON.stringify({ status: true, msg: 'Backup created.', obj: { sent: !!req.send } });
+        }
+        if (action === 'backup_download') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { name: req.name || 'backup.sql', content: '-- Watashi Bot demo backup\nSELECT 1;\n' } });
+        }
+        if (action === 'crons') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { available: true, crons: [
+            '* * * * * php /opt/watashi-manager/watashi-bot/cron/cron.php >/dev/null 2>&1',
+            '0 3 * * * php /opt/watashi-manager/watashi-bot/cronbot/backupbot.php >/dev/null 2>&1',
+          ] } });
+        }
         if (action === 'products') {
           return JSON.stringify({ status: true, msg: 'ok', obj: { products: [
             { id: 1, name_product: '30 days · 50 GB', price_product: '120000', Volume_constraint: '50', Location: 'Germany', Service_time: '30', category: 'vpn', status: 'active', agent: 'f', note: '' },

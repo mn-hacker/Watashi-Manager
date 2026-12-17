@@ -1,73 +1,150 @@
 <div></div>
 <style>
-	.bt-wrap { display: flex; flex-direction: column; gap: 20px; direction: inherit; }
-	.bt-banner { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; color: var(--text-main); font-size: 13px; line-height: 1.9; }
-	.bt-banner i { color: var(--primary-blue, #3b82f6); font-size: 18px; flex-shrink: 0; }
-	.bt-head { display: flex; justify-content: flex-start; margin: 0 0 14px; }
+	.bt-wrap { display: flex; flex-direction: column; gap: 18px; direction: inherit; }
+	.bt-banner { background: linear-gradient(135deg, rgba(var(--ws-a-600) / 0.14), rgba(var(--ws-a-600) / 0.04)); border: 1px solid rgba(var(--ws-a-600) / 0.28); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; color: var(--text-main); font-size: 13px; line-height: 1.9; }
+	.bt-banner .bt-banner-ic { width: 38px; height: 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: rgb(var(--ws-a-600)); color: #fff; font-size: 17px; flex-shrink: 0; box-shadow: 0 6px 16px rgba(var(--ws-a-600) / 0.35); }
+	.bt-head { display: flex; justify-content: flex-start; margin: 0; }
 	.bt-head .bt-hdr { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 	.bt-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color); font-size: 12px; font-weight: 600; color: var(--text-muted); }
-	.bt-pill.on { color: #10b981; border-color: rgba(16, 185, 129, 0.35); }
-	.bt-pill.bad { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
-	.bt-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; min-width: 0; box-shadow: var(--card-shadow, none); }
+	.bt-pill.on { color: #059669; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
+	.bt-pill.bad { color: #dc2626; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
+	html[data-theme="dark"] .bt-pill.on { color: #34d399; }
+	html[data-theme="dark"] .bt-pill.bad { color: #f87171; }
+	.bt-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; min-width: 0; box-shadow: var(--card-shadow, none); }
 	.bt-title { font-size: 15px; font-weight: 700; color: var(--text-main); margin: 0 0 14px; display: flex; align-items: center; gap: 9px; }
 	.bt-title i { color: rgb(var(--ws-a-600)); }
+	.bt-sub { font-size: 12px; font-weight: 700; color: var(--text-main); margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
+	.bt-sub i { color: rgb(var(--ws-a-600)); font-size: 12px; }
 	.bt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 	.bt-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.bt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 	.bt-field.full { grid-column: 1 / -1; }
 	.bt-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-	.bt-field input, .bt-field select, .bt-field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main, transparent); color: var(--text-main); font-size: 13px; direction: ltr; text-align: left; box-sizing: border-box; }
-	.bt-field input:focus, .bt-field select:focus, .bt-field textarea:focus { outline: none; border-color: rgb(var(--ws-a-600)); }
-	.bt-field.rtl input { direction: inherit; text-align: start; }
+	.bt-wrap .bt-field input, .bt-wrap .bt-field select, .bt-wrap .bt-field textarea,
+	.bt-modal .bt-field input, .bt-modal .bt-field select, .bt-modal .bt-field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body, var(--bg-main, transparent)); color: var(--text-main); font-size: 13px; direction: ltr; text-align: left; box-sizing: border-box; font-family: inherit; }
+	.bt-wrap .bt-field input[dir="auto"], .bt-wrap .bt-field textarea[dir="auto"],
+	.bt-modal .bt-field input[dir="auto"], .bt-modal .bt-field textarea[dir="auto"] { direction: inherit; text-align: start; }
+	.bt-wrap .bt-field input:focus, .bt-wrap .bt-field select:focus, .bt-wrap .bt-field textarea:focus,
+	.bt-modal .bt-field input:focus, .bt-modal .bt-field select:focus, .bt-modal .bt-field textarea:focus { outline: none; border-color: rgb(var(--ws-a-600)); box-shadow: 0 0 0 3px rgba(var(--ws-a-600) / 0.14); }
+	.bt-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+	.bt-seg-btn { flex: 1 1 96px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body, var(--bg-main, transparent)); color: var(--text-main); font-size: 12.5px; font-weight: 600; font-family: inherit; line-height: 1.4; cursor: pointer; transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease; }
+	.bt-seg-btn:hover { border-color: rgb(var(--ws-a-600)); }
+	.bt-seg-btn.on { border-color: rgb(var(--ws-a-600)); background: rgba(var(--ws-a-600) / 0.14); box-shadow: 0 0 0 1px rgba(var(--ws-a-600) / 0.35) inset; }
+	.bt-seg-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--ws-a-600) / 0.25); }
+	.bt-wrap .bt-field textarea, .bt-modal .bt-field textarea { resize: vertical; min-height: 90px; line-height: 1.8; }
+	.bt-wrap .bt-field textarea.bt-code, .bt-modal .bt-field textarea.bt-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 	.bt-hint { font-size: 11px; color: var(--text-muted); line-height: 1.7; }
 	.bt-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
-	.bt-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-main); background: var(--bg-card); transition: border-color 0.2s ease, background-color 0.2s ease; }
+	.bt-acts.bt-acts-tight { margin-top: 0; }
+	.bt-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-main); background: var(--bg-card); transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.1s ease; font-family: inherit; line-height: 1.4; }
 	.bt-btn i { color: rgb(var(--ws-a-600)); }
 	.bt-btn:hover { border-color: rgb(var(--ws-a-600)); background: rgba(var(--ws-a-600) / 0.08); }
+	.bt-btn:active { transform: scale(0.98); }
 	.bt-btn.green { background: #047857; color: #fff; border-color: transparent; }
 	.bt-btn.green i { color: #fff; }
+	.bt-btn.green:hover { background: #036b4e; }
 	.bt-btn.danger { background: transparent; color: #b91c1c; border-color: rgba(185, 28, 28, 0.45); }
 	.bt-btn.danger i { color: #b91c1c; }
+	.bt-btn.danger:hover { background: rgba(185, 28, 28, 0.08); border-color: #b91c1c; }
 	html[data-theme="dark"] .bt-btn.danger, html[data-theme="dark"] .bt-btn.danger i { color: #fca5a5; border-color: rgba(252, 165, 165, 0.45); }
-	.bt-btn.small { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
-	.bt-btn:disabled { opacity: 0.5; cursor: default; }
+	.bt-btn.small { padding: 7px 11px; font-size: 12px; border-radius: 8px; gap: 6px; }
+	.bt-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
 	.bt-note { font-size: 12px; color: var(--text-muted); margin-top: 12px; min-height: 18px; }
-	.bt-note.ok { color: #10b981; }
-	.bt-note.bad { color: #ef4444; }
+	.bt-note.ok { color: #059669; }
+	.bt-note.bad { color: #dc2626; }
+	html[data-theme="dark"] .bt-note.ok { color: #34d399; }
+	html[data-theme="dark"] .bt-note.bad { color: #f87171; }
 	.bt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-	.bt-tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+	.bt-tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
 	.bt-tab i { color: rgb(var(--ws-a-600)); }
-	.bt-tab.on { border-color: rgb(var(--ws-a-600)); color: var(--text-main); background: rgba(var(--ws-a-600) / 0.1); }
+	.bt-tab:hover { color: var(--text-main); border-color: rgba(var(--ws-a-600) / 0.5); }
+	.bt-tab.on { border-color: rgb(var(--ws-a-600)); color: var(--text-main); background: rgba(var(--ws-a-600) / 0.12); box-shadow: 0 0 0 1px rgba(var(--ws-a-600) / 0.25) inset; }
+	.bt-navcard { padding: 12px; }
+	.bt-navcard .bt-tabs { margin-bottom: 0; }
 	.bt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-	.bt-stat { background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+	.bt-stat { position: relative; background: linear-gradient(160deg, rgba(var(--ws-a-600) / 0.1), rgba(148, 163, 184, 0.06)); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 14px 14px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; }
+	.bt-stat::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; background: rgb(var(--ws-a-600)); opacity: 0.75; }
 	.bt-stat span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-	.bt-stat b { font-size: 22px; color: var(--text-main); line-height: 1.2; }
+	.bt-stat b { font-size: 22px; color: var(--text-main); line-height: 1.2; font-variant-numeric: tabular-nums; }
 	.bt-who { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
 	.bt-who b { color: var(--text-main); font-weight: 600; }
-	.bt-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
-	.bt-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
-	.bt-table th, .bt-table td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--border-color); color: var(--text-main); white-space: nowrap; }
-	.bt-table th { font-size: 11px; color: var(--text-muted); font-weight: 600; background: rgba(148, 163, 184, 0.08); }
-	.bt-table tr:last-child td { border-bottom: none; }
-	.bt-table td.bt-url { max-width: 220px; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: left; }
-	.bt-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-	.bt-empty { padding: 18px; text-align: center; font-size: 12px; color: var(--text-muted); }
+	.bt-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-body, transparent); }
+	.bt-wrap table.bt-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 560px; direction: inherit; background: transparent; }
+	.bt-wrap table.bt-table th, .bt-wrap table.bt-table td { padding: 11px 12px; text-align: start; direction: inherit; unicode-bidi: normal; vertical-align: middle; border-bottom: 1px solid var(--border-color); color: var(--text-main); white-space: nowrap; background: transparent; }
+	.bt-wrap table.bt-table th { font-size: 11px; color: var(--text-muted); font-weight: 700; background: rgba(148, 163, 184, 0.1); letter-spacing: 0.2px; }
+	.bt-wrap table.bt-table tbody tr:last-child td { border-bottom: none; }
+	.bt-wrap table.bt-table tbody tr:hover td { background: rgba(var(--ws-a-600) / 0.05); }
+	.bt-wrap table.bt-table td.bt-url { max-width: 220px; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: left; }
+	.bt-table td.bt-num { font-variant-numeric: tabular-nums; }
+	.bt-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+	.bt-empty { padding: 22px; text-align: center; font-size: 12px; color: var(--text-muted); }
 	.bt-search { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-	.bt-search input, .bt-search select { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main, transparent); color: var(--text-main); font-size: 13px; }
+	.bt-search input, .bt-search select { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body, var(--bg-main, transparent)); color: var(--text-main); font-size: 13px; }
+	.bt-search input:focus, .bt-search select:focus { outline: none; border-color: rgb(var(--ws-a-600)); }
 	.bt-send { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: end; }
 	.bt-hidden { display: none !important; }
-	.bt-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border-color); }
-	@media (max-width: 900px) { .bt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.bt-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--border-color); color: var(--text-muted); background: rgba(148, 163, 184, 0.08); }
+	.bt-badge.ok { color: #047857; border-color: rgba(4, 120, 87, 0.35); background: rgba(16, 185, 129, 0.1); }
+	.bt-badge.bad { color: #b91c1c; border-color: rgba(185, 28, 28, 0.35); background: rgba(239, 68, 68, 0.1); }
+	.bt-badge.warn { color: #b45309; border-color: rgba(180, 83, 9, 0.35); background: rgba(245, 158, 11, 0.1); }
+	html[data-theme="dark"] .bt-badge.ok { color: #34d399; }
+	html[data-theme="dark"] .bt-badge.bad { color: #f87171; }
+	html[data-theme="dark"] .bt-badge.warn { color: #fbbf24; }
+	.bt-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+	.bt-pg-info { font-size: 12px; color: var(--text-muted); margin-inline-end: auto; }
+	.bt-pg-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+	.bt-pg-btn { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+	.bt-pg-btn:hover:not(:disabled) { border-color: rgb(var(--ws-a-600)); }
+	.bt-pg-btn.on { background: rgb(var(--ws-a-600)); border-color: rgb(var(--ws-a-600)); color: #fff; }
+	.bt-pg-btn:disabled { opacity: 0.4; cursor: default; }
+	.bt-pg-dots { color: var(--text-muted); font-size: 12px; padding: 0 2px; }
+	.bt-pg-size { height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-body, var(--bg-card)); color: var(--text-main); font-size: 12px; font-family: inherit; }
+	.bt-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
+	.bt-kv > div { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 10px; background: rgba(148, 163, 184, 0.07); border: 1px solid var(--border-color); min-width: 0; }
+	.bt-kv span { font-size: 12px; color: var(--text-muted); }
+	.bt-kv b { font-size: 12px; color: var(--text-main); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.bt-dsec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+	.bt-dsec h4 { margin: 0 0 8px; font-size: 12px; color: var(--text-muted); font-weight: 700; }
+	.bt-dsec .bt-acts { margin-top: 0; }
+	.bt-kb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 8px; background: rgba(148, 163, 184, 0.05); }
+	.bt-kb-btns { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+	.bt-kb-btn { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-body, var(--bg-card)); }
+	.bt-kb-btn input { border: 0; background: transparent; color: var(--text-main); padding: 6px 8px; font-size: 12px; width: 130px; font-family: inherit; }
+	.bt-kb-btn input:focus { outline: none; }
+	.bt-kb-x { border: 0; background: transparent; color: #dc2626; cursor: pointer; padding: 6px 8px; font-size: 12px; }
+	html[data-theme="dark"] .bt-kb-x { color: #f87171; }
+	.bt-modal-ov { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(3px); z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 16px; direction: inherit; }
+	.bt-modal { width: 100%; max-width: 440px; max-height: 90vh; display: flex; flex-direction: column; background: var(--bg-modal, var(--bg-card)); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); overflow: hidden; animation: btPop 0.18s ease; }
+	.bt-modal.wide { max-width: 660px; }
+	@keyframes btPop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+	.bt-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border-color); font-size: 14px; font-weight: 700; color: var(--text-main); }
+	.bt-modal-head i { color: rgb(var(--ws-a-600)); margin-inline-end: 8px; }
+	.bt-modal-x { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; width: 30px; height: 30px; border-radius: 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+	.bt-modal-x:hover { background: rgba(148, 163, 184, 0.15); color: var(--text-main); }
+	.bt-modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+	.bt-modal-body .bt-field input, .bt-modal-body .bt-field select, .bt-modal-body .bt-field textarea { direction: inherit; text-align: start; }
+	.bt-modal-body .bt-field input[dir="ltr"], .bt-modal-body .bt-field textarea[dir="ltr"] { direction: ltr; text-align: left; }
+	.bt-modal-text { margin: 0; font-size: 13px; line-height: 1.9; color: var(--text-main); }
+	.bt-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border-color); flex-wrap: wrap; }
+	.bt-modal-foot .bt-note { margin: 0 auto 0 0; align-self: center; min-height: 0; }
+	.bt-check { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-main); cursor: pointer; }
+	.bt-check input { width: 16px; height: 16px; accent-color: rgb(var(--ws-a-600)); }
+	.bt-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+	.bt-card-inner { background: rgba(148, 163, 184, 0.05); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; min-width: 0; }
+	@media (max-width: 900px) { .bt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt-split { grid-template-columns: minmax(0, 1fr); } }
 	@media (max-width: 640px) {
-		.bt-grid, .bt-grid.three { grid-template-columns: minmax(0, 1fr); }
+		.bt-grid, .bt-grid.three, .bt-kv { grid-template-columns: minmax(0, 1fr); }
 		.bt-send { grid-template-columns: minmax(0, 1fr); }
-		.bt-card { padding: 16px; }
+		.bt-card { padding: 14px; }
+		.bt-banner { padding: 12px 14px; align-items: flex-start; }
+		.bt-tabs { gap: 6px; }
+		.bt-tab { padding: 8px 11px; font-size: 11px; }
 	}
 </style>
 
 <div class="bt-wrap">
 	<div class="bt-banner">
-		<i class="fa-solid fa-robot"></i>
+		<span class="bt-banner-ic"><i class="fa-solid fa-robot"></i></span>
 		<span>Установка и управление Telegram-ботом отсюда: файлы бота скачиваются с GitHub во время установки.</span>
 	</div>
 
@@ -166,8 +243,8 @@
 	</div>
 
 	<div id="btManage" class="bt-wrap bt-hidden">
-		<div class="bt-card">
-			<div class="bt-tabs" id="btNavTabs" style="margin-bottom:0">
+		<div class="bt-card bt-navcard">
+			<div class="bt-tabs" id="btNavTabs">
 				<button type="button" class="bt-tab on" data-tab="overview"><i class="fa-solid fa-chart-simple"></i> Обзор</button>
 				<button type="button" class="bt-tab" data-tab="users"><i class="fa-solid fa-users"></i> Пользователи</button>
 				<button type="button" class="bt-tab" data-tab="products"><i class="fa-solid fa-box"></i> Товары</button>
@@ -175,8 +252,11 @@
 				<button type="button" class="bt-tab" data-tab="payments"><i class="fa-solid fa-credit-card"></i> Платежи</button>
 				<button type="button" class="bt-tab" data-tab="discounts"><i class="fa-solid fa-tags"></i> Скидки</button>
 				<button type="button" class="bt-tab" data-tab="panels"><i class="fa-solid fa-server"></i> Панели</button>
+				<button type="button" class="bt-tab" data-tab="services"><i class="fa-solid fa-list-check"></i> Службы</button>
+				<button type="button" class="bt-tab" data-tab="content"><i class="fa-solid fa-font"></i> Контент</button>
 				<button type="button" class="bt-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Настройки</button>
 				<button type="button" class="bt-tab" data-tab="message"><i class="fa-solid fa-paper-plane"></i> Сообщение</button>
+				<button type="button" class="bt-tab" data-tab="server"><i class="fa-solid fa-server"></i> Сервер бота</button>
 			</div>
 		</div>
 
@@ -211,128 +291,334 @@
 					<tbody id="btUsersBody"><tr><td colspan="6" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
+			<div class="bt-pager" id="btUsersPager"></div>
 			<div class="bt-note" id="btUsersNote"></div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-products">
 			<h3 class="bt-title"><i class="fa-solid fa-box"></i> Товары</h3>
-			<div class="bt-grid three">
-				<div class="bt-field"><label>Имя</label><input type="text" id="btProdName"></div>
-				<div class="bt-field"><label>Цена</label><input type="text" id="btProdPrice" dir="ltr"></div>
-				<div class="bt-field"><label>Объём (ГБ)</label><input type="text" id="btProdVolume" dir="ltr"></div>
-				<div class="bt-field"><label>Локация</label><input type="text" id="btProdLocation" dir="ltr"></div>
-				<div class="bt-field"><label>Дни</label><input type="text" id="btProdTime" value="30" dir="ltr"></div>
-				<div class="bt-field"><label>Категория</label><input type="text" id="btProdCategory" dir="ltr"></div>
-				<div class="bt-field"><label>Статус</label><select id="btProdStatus"><option value="active">Активный</option><option value="inactive">Отключено</option></select></div>
-				<div class="bt-field"><label>Только для агентов</label><select id="btProdAgent"><option value="f">Нет</option><option value="t">Да</option></select></div>
-				<div class="bt-field"><label>📝 Примечание</label><input type="text" id="btProdNote"></div>
+			<div class="bt-card-inner">
+				<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-plus"></i> <span id="btProdFormTitle">Новый продукт</span></div>
+				<input type="hidden" id="btProdId" value="0">
+				<div class="bt-grid three">
+					<div class="bt-field"><label>Название продукта</label><input type="text" id="btProdName" dir="auto"></div>
+					<div class="bt-field"><label>Цена</label><input type="text" id="btProdPrice" dir="ltr"></div>
+					<div class="bt-field"><label>Объём</label><input type="text" id="btProdVolume" dir="ltr"></div>
+					<div class="bt-field"><label>Локация</label><input type="text" id="btProdLocation" dir="auto"></div>
+					<div class="bt-field"><label>Срок сервиса (дней)</label><input type="text" id="btProdTime" value="30" dir="ltr"></div>
+					<div class="bt-field"><label>Категория</label><input type="text" id="btProdCategory" dir="auto"></div>
+					<div class="bt-field"><label>Продукт агентства</label><select id="btProdAgent"><option value="f">Нет</option><option value="t">Да</option></select></div>
+					<div class="bt-field"><label>Статус</label><select id="btProdStatus"><option value="active">Активный</option><option value="disable">Отключено</option></select></div>
+					<div class="bt-field"><label>Инбаунды</label><input type="text" id="btProdInbounds" dir="ltr"></div>
+					<div class="bt-field"><label>Прокси</label><input type="text" id="btProdProxies" dir="ltr"></div>
+					<div class="bt-field"><label>📝 Примечание</label><input type="text" id="btProdNote" dir="auto"></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn green" id="btProdSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить продукт</button>
+					<button type="button" class="bt-btn bt-hidden" id="btProdCancel"><i class="fa-solid fa-xmark"></i> Отменить редактирование</button>
+				</div>
+				<div class="bt-note" id="btProdNoteMsg"></div>
 			</div>
-			<input type="hidden" id="btProdId" value="">
-			<div class="bt-acts">
-				<button type="button" class="bt-btn green" id="btProdSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить</button>
-				<button type="button" class="bt-btn" id="btProdClear"><i class="fa-solid fa-plus"></i> Новый продукт</button>
-			</div>
-			<div class="bt-note" id="btProdNote"></div>
 			<div class="bt-table-wrap" style="margin-top:14px">
 				<table class="bt-table">
-					<thead><tr><th>ID</th><th>Имя</th><th>Цена</th><th>Объём</th><th>Локация</th><th>Дни</th><th>Статус</th><th>Действия</th></tr></thead>
-					<tbody id="btProductsBody"><tr><td colspan="8" class="bt-empty">Продуктов пока нет.</td></tr></tbody>
+					<thead><tr><th>ID</th><th>Название продукта</th><th>Цена</th><th>Объём</th><th>Локация</th><th>Срок сервиса (дней)</th><th>Статус</th><th>Действия</th></tr></thead>
+					<tbody id="btProductsBody"><tr><td colspan="8" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
+			<div class="bt-note" id="btProductsNote"></div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-invoices">
 			<h3 class="bt-title"><i class="fa-solid fa-receipt"></i> Заказы</h3>
 			<div class="bt-search">
-				<input type="search" id="btInvSearch" placeholder="Поиск по счёту, пользователю или продукту">
-				<button type="button" class="bt-btn" id="btInvSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> Поиск</button>
+				<input type="search" id="btInvoiceSearch" placeholder="Поиск по пользователю, продукту или ID заказа">
+				<button type="button" class="bt-btn" id="btInvoiceSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> Поиск</button>
 			</div>
 			<div class="bt-table-wrap">
 				<table class="bt-table">
-					<thead><tr><th>Счёт</th><th>Пользователь</th><th>Продукт</th><th>Цена</th><th>Объём</th><th>Локация</th><th>Время</th><th>Действия</th></tr></thead>
-					<tbody id="btInvoicesBody"><tr><td colspan="8" class="bt-empty">Заказов пока нет.</td></tr></tbody>
+					<thead><tr><th>ID</th><th>Пользователь</th><th>Продукт</th><th>Цена</th><th>Объём</th><th>Локация</th><th>Дата</th><th>Действия</th></tr></thead>
+					<tbody id="btInvoicesBody"><tr><td colspan="8" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
-			<div class="bt-note" id="btInvNote"></div>
+			<div class="bt-pager" id="btInvoicesPager"></div>
+			<div class="bt-note" id="btInvoicesNote"></div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-payments">
 			<h3 class="bt-title"><i class="fa-solid fa-credit-card"></i> Платежи</h3>
 			<div class="bt-search">
-				<input type="text" id="btPayStatus" placeholder="Фильтр по статусу (пусто — все)">
-				<button type="button" class="bt-btn" id="btPayBtn"><i class="fa-solid fa-magnifying-glass"></i> Показать</button>
+				<select id="btPayStatus">
+					<option value="">Все</option>
+					<option value="waiting">Ожидание</option>
+					<option value="success">Оплачено</option>
+					<option value="failed">Ошибка</option>
+				</select>
+				<button type="button" class="bt-btn" id="btPaySearchBtn"><i class="fa-solid fa-filter"></i> Фильтровать</button>
 			</div>
 			<div class="bt-table-wrap">
 				<table class="bt-table">
-					<thead><tr><th>ID</th><th>Пользователь</th><th>Заказ</th><th>Сумма</th><th>Способ</th><th>Статус</th><th>Время</th></tr></thead>
-					<tbody id="btPaymentsBody"><tr><td colspan="7" class="bt-empty">Платежей пока нет.</td></tr></tbody>
+					<thead><tr><th>ID</th><th>Пользователь</th><th>Заказ</th><th>Сумма</th><th>Способ</th><th>Статус</th><th>Дата</th></tr></thead>
+					<tbody id="btPaymentsBody"><tr><td colspan="7" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
-			<div class="bt-note" id="btPayNote"></div>
+			<div class="bt-pager" id="btPaymentsPager"></div>
+			<div class="bt-note" id="btPaymentsNote"></div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-discounts">
 			<h3 class="bt-title"><i class="fa-solid fa-tags"></i> Скидки</h3>
-			<div class="bt-grid three">
-				<div class="bt-field"><label>Код</label><input type="text" id="btDiscCode" dir="ltr"></div>
-				<div class="bt-field"><label>Цена / процент</label><input type="text" id="btDiscPrice" dir="ltr"></div>
-				<div class="bt-field"><label>Лимит использования</label><input type="text" id="btDiscLimit" value="0" dir="ltr"></div>
+			<div class="bt-card-inner">
+				<div class="bt-grid three">
+					<div class="bt-field"><label>Код</label><input type="text" id="btDiscCode" dir="ltr"></div>
+					<div class="bt-field"><label>Процент</label><input type="text" id="btDiscPrice" dir="ltr"></div>
+					<div class="bt-field"><label>Лимит использования</label><input type="text" id="btDiscLimit" dir="ltr"></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn green" id="btDiscSave"><i class="fa-solid fa-plus"></i> Добавить скидку</button>
+				</div>
+				<div class="bt-note" id="btDiscNote"></div>
 			</div>
-			<input type="hidden" id="btDiscId" value="">
-			<div class="bt-acts">
-				<button type="button" class="bt-btn green" id="btDiscSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить</button>
-				<button type="button" class="bt-btn" id="btDiscClear"><i class="fa-solid fa-plus"></i> Новый код</button>
-			</div>
-			<div class="bt-note" id="btDiscNote"></div>
 			<div class="bt-table-wrap" style="margin-top:14px">
 				<table class="bt-table">
-					<thead><tr><th>ID</th><th>Код</th><th>Цена / процент</th><th>Лимит</th><th>Использовано</th><th>Действия</th></tr></thead>
-					<tbody id="btDiscountsBody"><tr><td colspan="6" class="bt-empty">Скидок пока нет.</td></tr></tbody>
+					<thead><tr><th>ID</th><th>Код</th><th>Процент</th><th>Лимит использования</th><th>Использовано</th><th>Действия</th></tr></thead>
+					<tbody id="btDiscountsBody"><tr><td colspan="6" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-panels">
-			<h3 class="bt-title"><i class="fa-solid fa-server"></i> Панели бота</h3>
-			<div class="bt-grid three">
-				<div class="bt-field"><label>Имя</label><input type="text" id="btPanelName"></div>
-				<div class="bt-field"><label>Тип</label><input type="text" id="btPanelType" placeholder="marzban" dir="ltr"></div>
-				<div class="bt-field"><label>Адрес</label><input type="url" id="btPanelUrl" placeholder="https://panel.example.com:8000" dir="ltr"></div>
-				<div class="bt-field"><label>API-ключ / имя пользователя</label><input type="text" id="btPanelKey" dir="ltr"><span class="bt-hint">Оставьте пустым при редактировании, чтобы сохранить ключ</span></div>
-				<div class="bt-field"><label>Пароль</label><input type="password" id="btPanelPass" autocomplete="new-password"></div>
-				<div class="bt-field"><label>Агент</label><select id="btPanelAgent"><option value="f">Нет</option><option value="t">Да</option></select></div>
+			<h3 class="bt-title"><i class="fa-solid fa-server"></i> Панели</h3>
+			<div class="bt-card-inner">
+				<input type="hidden" id="btPanelId" value="0">
+				<div class="bt-grid three">
+					<div class="bt-field"><label>Название панели</label><input type="text" id="btPanelName" dir="auto"></div>
+					<div class="bt-field"><label>Тип панели</label><select id="btPanelType"><option value="watashi">watashi</option><option value="marzban">marzban</option><option value="sanaei">sanaei</option><option value="xui">xui</option></select></div>
+					<div class="bt-field"><label>URL панели</label><input type="url" id="btPanelUrl" dir="ltr" placeholder="https://panel.example.com"></div>
+					<div class="bt-field"><label>API-ключ</label><input type="text" id="btPanelKey" dir="ltr" autocomplete="off"></div>
+					<div class="bt-field"><label>Пароль панели</label><input type="password" id="btPanelPass" autocomplete="new-password"></div>
+					<div class="bt-field"><label>Статус</label><select id="btPanelStatus"><option value="active">Активный</option><option value="disable">Отключено</option></select></div>
+					<div class="bt-field"><label>Продукт агентства</label><select id="btPanelAgent"><option value="f">Нет</option><option value="t">Да</option></select></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn green" id="btPanelSave"><i class="fa-solid fa-plus"></i> Добавить панель</button>
+					<button type="button" class="bt-btn bt-hidden" id="btPanelCancel"><i class="fa-solid fa-xmark"></i> Отменить редактирование</button>
+				</div>
+				<div class="bt-note" id="btPanelNote"></div>
 			</div>
-			<input type="hidden" id="btPanelId" value="">
-			<div class="bt-acts">
-				<button type="button" class="bt-btn green" id="btPanelSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить</button>
-				<button type="button" class="bt-btn" id="btPanelClear"><i class="fa-solid fa-plus"></i> Новая панель</button>
-			</div>
-			<div class="bt-note" id="btPanelNote"></div>
 			<div class="bt-table-wrap" style="margin-top:14px">
 				<table class="bt-table">
-					<thead><tr><th>ID</th><th>Имя</th><th>Тип</th><th>Адрес</th><th>Статус</th><th>Ключ</th><th>Действия</th></tr></thead>
-					<tbody id="btPanelsBody"><tr><td colspan="7" class="bt-empty">Панелей пока нет.</td></tr></tbody>
+					<thead><tr><th>ID</th><th>Название панели</th><th>Тип панели</th><th>URL панели</th><th>API-ключ</th><th>Статус</th><th>Действия</th></tr></thead>
+					<tbody id="btPanelsBody"><tr><td colspan="7" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
 				</table>
 			</div>
 		</div>
 
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-services">
+			<h3 class="bt-title"><i class="fa-solid fa-list-check"></i> Сервисы и инбаунды</h3>
+
+			<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-layer-group"></i> Другие сервисы</div>
+			<div class="bt-search">
+				<input type="search" id="btSvcSearch" placeholder="Поиск сервисов">
+				<button type="button" class="bt-btn" id="btSvcSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> Поиск</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead id="btServicesHead"><tr><th>ID</th><th>Служба</th><th>Пользователь</th><th>Действия</th></tr></thead>
+					<tbody id="btServicesBody"><tr><td colspan="4" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-pager" id="btServicesPager"></div>
+			<div class="bt-note" id="btServicesNote"></div>
+
+			<div class="bt-sub"><i class="fa-solid fa-ban"></i> Запросы на отмену</div>
+			<div class="bt-search">
+				<input type="search" id="btCancelSearch" placeholder="Поиск запросов на отмену">
+				<button type="button" class="bt-btn" id="btCancelSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> Поиск</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead id="btCancelsHead"><tr><th>ID</th><th>Запрос</th><th>Действия</th></tr></thead>
+					<tbody id="btCancelsBody"><tr><td colspan="3" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-pager" id="btCancelsPager"></div>
+			<div class="bt-note" id="btCancelsNote"></div>
+
+			<div class="bt-sub"><i class="fa-solid fa-diagram-project"></i> Инбаунды</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead id="btInboundsHead"><tr><th>Инбаунды</th></tr></thead>
+					<tbody id="btInboundsBody"><tr><td class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-note" id="btInboundsNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-content">
+			<h3 class="bt-title"><i class="fa-solid fa-font"></i> Тексты и меню бота</h3>
+
+			<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-file-lines"></i> Тексты бота (panel/text.json)</div>
+			<div class="bt-field">
+				<textarea id="btTextsJson" class="bt-code" rows="10" dir="ltr" spellcheck="false" placeholder="{ ... }"></textarea>
+			</div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btTextsSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить тексты</button>
+				<button type="button" class="bt-btn" id="btTextsReload"><i class="fa-solid fa-rotate"></i> Обновить</button>
+			</div>
+			<div class="bt-note" id="btTextsNote"></div>
+
+			<div class="bt-sub"><i class="fa-solid fa-keyboard"></i> Основная клавиатура</div>
+			<div id="btKbRows"></div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn" id="btKbAddRow"><i class="fa-solid fa-plus"></i> Добавить ряд</button>
+				<button type="button" class="bt-btn green" id="btKbSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить клавиатуру</button>
+				<button type="button" class="bt-btn danger" id="btKbReset"><i class="fa-solid fa-rotate-left"></i> Сбросить клавиатуру</button>
+			</div>
+			<div class="bt-note" id="btKbNote"></div>
+
+			<div class="bt-sub"><i class="fa-solid fa-folder-tree"></i> Категории</div>
+			<div class="bt-search">
+				<input type="hidden" id="btCatId" value="0">
+				<input type="text" id="btCatRemark" dir="auto" placeholder="Название категории">
+				<button type="button" class="bt-btn green" id="btCatSave"><i class="fa-solid fa-plus"></i> Сохранить категорию</button>
+				<button type="button" class="bt-btn bt-hidden" id="btCatCancel"><i class="fa-solid fa-xmark"></i> Отменить редактирование</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>Название категории</th><th>Действия</th></tr></thead>
+					<tbody id="btCategoriesBody"><tr><td colspan="3" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-note" id="btCatNote"></div>
+		</div>
+
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-settings">
 			<h3 class="bt-title"><i class="fa-solid fa-gear"></i> Настройки бота</h3>
-			<div class="bt-grid three" id="btSettingsForm"><div class="bt-empty bt-field full">Загрузка...</div></div>
-			<div class="bt-acts">
-				<button type="button" class="bt-btn green" id="btSettingsSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить</button>
+			<div class="bt-grid">
+				<div class="bt-field"><label>Токен бота</label><input type="text" id="btSetToken" dir="ltr" autocomplete="off" spellcheck="false"></div>
+				<div class="bt-field"><label>Telegram ID администратора</label><input type="text" id="btSetAdmin" dir="ltr"></div>
+				<div class="bt-field"><label>Поддержка</label><input type="text" id="btSetSupport" dir="auto"></div>
+				<div class="bt-field"><label>Номер карты</label><input type="text" id="btSetCard" dir="ltr"></div>
 			</div>
-			<div class="bt-note" id="btSettingsNote"></div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btSetSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить настройки</button>
+			</div>
+			<div class="bt-note" id="btSetNote"></div>
+
+			<div class="bt-sub"><i class="fa-solid fa-table-cells"></i> Панели X-UI</div>
+			<div class="bt-card-inner">
+				<div class="bt-grid three">
+					<div class="bt-field"><label>Код панели</label><input type="text" id="btXuiCode" dir="ltr"></div>
+					<div class="bt-field"><label>Протокол</label><input type="text" id="btXuiProto" dir="ltr" placeholder="x-ui_single"></div>
+					<div class="bt-field full"><label>Настройка (JSON)</label><textarea id="btXuiSetting" class="bt-code" rows="4" dir="ltr" spellcheck="false" placeholder='{"url":"...","user":"...","pass":"..."}'></textarea></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn green" id="btXuiSave"><i class="fa-solid fa-floppy-disk"></i> Сохранить панель X-UI</button>
+				</div>
+				<div class="bt-note" id="btXuiNote"></div>
+			</div>
+			<div class="bt-table-wrap" style="margin-top:14px">
+				<table class="bt-table">
+					<thead><tr><th>Код панели</th><th>Протокол</th><th>Настройка</th><th>Действия</th></tr></thead>
+					<tbody id="btXuiBody"><tr><td colspan="4" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+				</table>
+			</div>
 		</div>
 
 		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-message">
 			<h3 class="bt-title"><i class="fa-solid fa-paper-plane"></i> Отправить сообщение</h3>
 			<div class="bt-send">
-				<div class="bt-field"><label>ID чата</label><input type="text" id="btChat" placeholder="123456789" dir="ltr"></div>
-				<div class="bt-field rtl"><label>Сообщение</label><input type="text" id="btText" placeholder="Привет от панели"></div>
-				<button type="button" class="bt-btn" id="btSend"><i class="fa-solid fa-paper-plane"></i> Отправить</button>
+				<div class="bt-field"><label>Telegram ID</label><input type="text" id="btSendChat" dir="ltr" placeholder="123456789"></div>
+				<div class="bt-field"><label>Сообщение</label><input type="text" id="btSendText" dir="auto"></div>
+				<button type="button" class="bt-btn green" id="btSend"><i class="fa-solid fa-paper-plane"></i> Отправить</button>
 			</div>
 			<div class="bt-note" id="btSendNote" aria-live="polite"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-server">
+			<h3 class="bt-title"><i class="fa-solid fa-server"></i> Управление сервером бота</h3>
+
+			<div class="bt-card-inner">
+				<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-circle-info"></i> Сведения о сервере</div>
+				<div class="bt-kv" id="btServerInfo"></div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn" id="btSrvRefresh"><i class="fa-solid fa-rotate"></i> Обновить</button>
+					<button type="button" class="bt-btn green" id="btSrvUpdateMain"><i class="fa-solid fa-cloud-arrow-down"></i> Обновить из ветки main</button>
+					<button type="button" class="bt-btn green" id="btSrvUpdateRelease"><i class="fa-solid fa-tags"></i> Обновить до последнего релиза</button>
+					<button type="button" class="bt-btn" id="btSrvSsl"><i class="fa-solid fa-lock"></i> Продлить SSL</button>
+					<button type="button" class="bt-btn danger" id="btSrvRemoveFiles"><i class="fa-solid fa-trash"></i> Удалить файлы бота</button>
+					<button type="button" class="bt-btn danger" id="btSrvRemoveAll"><i class="fa-solid fa-triangle-exclamation"></i> Удалить бота и базу данных</button>
+				</div>
+				<div class="bt-note" id="btServerNote"></div>
+			</div>
+
+			<div class="bt-card-inner" style="margin-top:14px">
+				<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-globe"></i> Домен и SSL</div>
+				<div class="bt-grid">
+					<div class="bt-field"><label>Текущий домен</label><input type="text" id="btDomainCurrent" dir="ltr" readonly></div>
+					<div class="bt-field"><label>Новый домен</label><input type="text" id="btDomainNew" dir="ltr" placeholder="bot.example.com"></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn green" id="btDomainChange"><i class="fa-solid fa-right-left"></i> Сменить домен</button>
+					<button type="button" class="bt-btn danger" id="btDomainRemove"><i class="fa-solid fa-link-slash"></i> Удалить домен</button>
+				</div>
+				<div class="bt-table-wrap" style="margin-top:12px">
+					<table class="bt-table">
+						<thead><tr><th>Конфигурация веб-сервера</th><th>Статус</th><th>Действия</th></tr></thead>
+						<tbody id="btDomainSites"><tr><td colspan="3" class="bt-empty">—</td></tr></tbody>
+					</table>
+				</div>
+				<div class="bt-note" id="btDomainNote"></div>
+			</div>
+
+			<div class="bt-card-inner" style="margin-top:14px">
+				<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-database"></i> Резервные копии базы данных</div>
+				<div class="bt-grid">
+					<div class="bt-field"><label>Автоматическое резервное копирование</label><select id="btSchedFreq">
+						<option value="off">Выкл</option>
+						<option value="minute">Каждую минуту</option>
+						<option value="hour">Каждый час</option>
+						<option value="day">Каждый день</option>
+						<option value="week">Каждую неделю</option>
+					</select></div>
+					<div class="bt-field"><label>Хранить копий</label><input type="text" id="btSchedKeep" value="10" dir="ltr"></div>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn" id="btBackupCreate"><i class="fa-solid fa-database"></i> Создать резервную копию</button>
+					<button type="button" class="bt-btn green" id="btBackupSend"><i class="fa-brands fa-telegram"></i> Создать резервную копию и отправить в Telegram</button>
+					<button type="button" class="bt-btn" id="btSchedSave"><i class="fa-solid fa-clock"></i> Сохранить расписание</button>
+				</div>
+				<div class="bt-table-wrap" style="margin-top:12px">
+					<table class="bt-table">
+						<thead><tr><th>Резервное копирование</th><th>Размер</th><th>Дата</th><th>Действия</th></tr></thead>
+						<tbody id="btBackupsBody"><tr><td colspan="4" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+					</table>
+				</div>
+				<div class="bt-sub"><i class="fa-solid fa-file-import"></i> Импортировать резервную копию</div>
+				<div class="bt-field">
+					<label>Выбрать файл SQL</label>
+					<input type="file" id="btBackupFile" accept=".sql,text/plain">
+				</div>
+				<div class="bt-field">
+					<label>Или вставьте содержимое SQL</label>
+					<textarea id="btBackupSql" class="bt-code" rows="4" dir="ltr" spellcheck="false"></textarea>
+				</div>
+				<div class="bt-acts">
+					<button type="button" class="bt-btn danger" id="btBackupImport"><i class="fa-solid fa-file-arrow-up"></i> Импортировать резервную копию</button>
+				</div>
+				<div class="bt-note" id="btBackupNote"></div>
+			</div>
+
+			<div class="bt-card-inner" style="margin-top:14px">
+				<div class="bt-sub" style="margin-top:0"><i class="fa-solid fa-clock-rotate-left"></i> Задачи cron</div>
+				<div class="bt-table-wrap">
+					<table class="bt-table">
+						<thead><tr><th>#</th><th>Строка cron</th><th>Действия</th></tr></thead>
+						<tbody id="btCronsBody"><tr><td colspan="3" class="bt-empty">Сначала подключите бота.</td></tr></tbody>
+					</table>
+				</div>
+				<div class="bt-note" id="btCronNote"></div>
+			</div>
 		</div>
 	</div>
 </div>
