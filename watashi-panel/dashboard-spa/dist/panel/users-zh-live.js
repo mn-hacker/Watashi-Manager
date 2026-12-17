@@ -27,6 +27,8 @@
             f.querySelector('[name=hwid_limit]').value = gv('hwid');
             var wsEnf = f.querySelector('[name=hwid_enforce]');  // watashi v12.2.71
             if (wsEnf) wsEnf.checked = gv('enforce') === '1';
+            var wsDis = f.querySelector('[name=hwid_disabled]');  // watashi v12.3.85dev
+            if (wsDis) wsDis.checked = gv('disabled') === '1';
             f.querySelector('[name=package_days]').value = gv('days');
             document.getElementById('editUuidInput').value = gv('uuid');
             var en = f.querySelector('[name=enable]');

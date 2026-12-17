@@ -56,6 +56,7 @@ ROUTES = {
     'admin.ApiAdmin:index': '#api',
     'admin.PersonalizeAdmin:index': '#personalize',
     'admin.UserPageAdmin:index': '#userpage',
+    'admin.BotAdmin:index': '#bot',
     'admin.ProxyAdmin:index': '#proxies',
     'admin.ConfigHealthAdmin:index': '#health',
     'admin.TunnelAdmin:index': '#tunnel',

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage' | 'quicksetup';
+type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage' | 'bot' | 'quicksetup';
 
 interface PageDef {
   fragment: string;
@@ -65,11 +65,12 @@ const PAGES: Record<PageKey, PageDef> = {
   api: { fragment: 'panel/api.html', live: 'panel/api-live.js', title: 'API', links: ['#api'] },
   personalize: { fragment: 'panel/personalize.html', live: 'panel/personalize-live.js', title: 'شخصی‌سازی', links: ['#personalize'] },
   userpage: { fragment: 'panel/userpage.html', live: 'panel/userpage-live.js', title: 'صفحهٔ کاربر', links: ['#userpage'] },
+  bot: { fragment: 'panel/bot.html', live: 'panel/bot-live.js', title: 'ربات تلگرام', links: ['#bot'] },
   quicksetup: { fragment: 'panel/quicksetup.html', live: 'panel/quicksetup-live.js', title: 'راه‌اندازی سریع', links: ['#quicksetup'] },
 };
 
 /** Menu links that map to a page ported into the SPA. Everything else inert. */
-const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage', '#quicksetup': 'quicksetup' };
+const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage', '#bot': 'bot', '#quicksetup': 'quicksetup' };
 
 interface PageScope {
   timers: Set<number>;
@@ -239,6 +240,100 @@ function ensureApiStub() {
       if (url.includes('/admin/cores/latest/')) return JSON.stringify({ ok: true, latest: '26.3.27', stable: true, pre: false });
       if (url.includes('/admin/cores/change')) return JSON.stringify({ ok: true, log: 'the core was changed', error: '' });
       if (url.includes('api/devices')) return JSON.stringify(demo ?? {});
+      /* the Telegram bot page: the preview has no bot behind it, so the
+         connection and every action answer a small demo */
+      if (url.includes('bot/state')) {
+        return JSON.stringify({ ok: true, url: 'https://bot.example.com', token_set: true, token_hint: 'a1b2…9f0e' });
+      }
+      if (url.includes('bot/status') || url.includes('bot/test')) {
+        return JSON.stringify({ ok: true, msg: 'Connected.', obj: {
+          bot: { id: 7000000000, username: 'watashi_demo_bot', first_name: 'Watashi Bot' },
+          version: '1.0.0', time: '2026-12-16 10:20:00',
+          counts: { users: 248, panels: 4, products: 12, services: 63 },
+        } });
+      }
+      if (url.includes('bot/panels')) {
+        return JSON.stringify({ ok: true, msg: '', obj: { panels: [
+          { id: 1, name_panel: 'Germany', type: 'watashi', url_panel: 'https://de.example.com/AbCdEf123456/admin/', status: 'active', api_key_hint: '3f7c…b2a7' },
+          { id: 2, name_panel: 'Marzban', type: 'marzban', url_panel: 'https://mz.example.com', status: 'active', api_key_hint: '91de…44c1' },
+        ] } });
+      }
+      if (url.includes('bot/users')) {
+        return JSON.stringify({ ok: true, msg: '', obj: { total: 248, users: [
+          { id: 1, username: 'sara', number: '989121112233', Balance: '150000', User_Status: 'active' },
+          { id: 2, username: 'reza', number: '989351112244', Balance: '0', User_Status: 'blocked' },
+        ] } });
+      }
+      if (url.includes('bot/save')) {
+        return JSON.stringify({ ok: true, msg: 'Saved.', url: 'https://bot.example.com', token_set: true, token_hint: 'a1b2…9f0e' });
+      }
+      if (url.includes('bot/disconnect')) {
+        return JSON.stringify({ ok: true, msg: 'Disconnected.', url: '', token_set: false, token_hint: '' });
+      }
+      if (url.includes('bot/send')) {
+        return JSON.stringify({ ok: true, msg: 'The message was sent.', obj: {} });
+      }
+      if (url.includes('bot/install-status')) {
+        return JSON.stringify({ ok: true, local: {
+          installed: true, running: true, dir: '/opt/watashi-manager/watashi-bot', port: 8089,
+        }, state: { ok: true, url: '', token_set: false, token_hint: '' } });
+      }
+      if (url.includes('bot/install')) {
+        return JSON.stringify({ ok: true, msg: 'Installed and connected.', local: {
+          installed: true, running: true, dir: '/opt/watashi-manager/watashi-bot', port: 8089,
+        }, state: { ok: true, url: 'https://bot.example.com', token_set: true, token_hint: 'a1b2…9f0e' } });
+      }
+      if (url.includes('bot/uninstall')) {
+        return JSON.stringify({ ok: true, msg: 'Removed.', local: {
+          installed: false, running: false, dir: '/opt/watashi-manager/watashi-bot', port: 8089,
+        }, state: { ok: true, url: 'https://bot.example.com', token_set: true, token_hint: 'a1b2…9f0e' } });
+      }
+      if (url.includes('bot/action')) {
+        let req: any = {};
+        try { req = JSON.parse(String((init && init.body) || '{}')); } catch { req = {}; }
+        const action = req.action || '';
+        const done = JSON.stringify({ status: true, msg: 'Done', obj: {} });
+        if (action === 'status') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: {
+            bot: { id: 7000000000, username: 'watashi_demo_bot', first_name: 'Watashi Bot' },
+            version: '1.0.0', time: '2026-12-16 10:20:00',
+            counts: { users: 248, panels: 2, products: 2, services: 63, payments_pending: 3, discounts: 1, admins: 2 },
+          } });
+        }
+        if (action === 'users') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { total: 2, has_more: false, users: [
+            { id: 1, username: 'sara', number: '989121112233', Balance: '150000', User_Status: 'active' },
+            { id: 2, username: 'reza', number: '989351112244', Balance: '0', User_Status: 'block' },
+          ] } });
+        }
+        if (action === 'products') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { products: [
+            { id: 1, name_product: '30 days · 50 GB', price_product: '120000', Volume_constraint: '50', Location: 'Germany', Service_time: '30', category: 'vpn', status: 'active', agent: 'f', note: '' },
+            { id: 2, name_product: '90 days · 200 GB', price_product: '320000', Volume_constraint: '200', Location: 'Netherlands', Service_time: '90', category: 'vpn', status: 'active', agent: 't', note: '' },
+          ] } });
+        }
+        if (action === 'invoices') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { invoices: [
+            { id_invoice: 1024, id_user: 1, username: 'sara', name_product: '30 days · 50 GB', price_product: '120000', Volume: '50', Service_location: 'Germany', Service_time: '30', time_sell: '2026-12-16 09:10:00' },
+          ] } });
+        }
+        if (action === 'payments') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { total: 1, payments: [
+            { id: 71, id_user: 1, id_order: 1024, time: '2026-12-16 09:12:00', price: '120000', Payment_Method: 'card', payment_Status: 'waiting', id_invoice: 1024 },
+          ] } });
+        }
+        if (action === 'discounts') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { discounts: [
+            { id: 1, code: 'WELCOME10', price: '10', limituse: '100', limitused: '14' },
+          ] } });
+        }
+        if (action === 'settings') {
+          return JSON.stringify({ status: true, msg: 'ok', obj: { settings: {
+            id: 1, bot_token: '••••••••', admin_id: '7000000000', support: '@watashi_support', card_number: '6037••••••••1234',
+          } } });
+        }
+        return done;
+      }
       /* the proxies page: the preview has no config table behind it, so saving
          answers the panel's own shape instead of failing on a 404 */
       if (url.includes('proxy-admin/ws_save')) return '{"ok":true,"saved":true,"logs":[]}';
@@ -403,13 +498,13 @@ const MISSING_TEXT: Record<Lang, { title: string; body: string; retry: string }>
 const TITLE_TEXT: Record<Lang, Partial<Record<PageKey, string>>> = {
   fa: {},
   en: {
-    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', quicksetup: 'Quick Setup',
+    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', bot: 'Telegram Bot', quicksetup: 'Quick Setup',
   },
   ru: {
-    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', quicksetup: 'Быстрая настройка',
+    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', bot: 'Телеграм-бот', quicksetup: 'Быстрая настройка',
   },
   zh: {
-    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', quicksetup: '快速设置',
+    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', bot: 'Telegram 机器人', quicksetup: '快速设置',
   },
 };
 function installStyles() {

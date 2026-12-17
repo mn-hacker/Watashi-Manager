@@ -1,0 +1,338 @@
+<div></div>
+<style>
+	.bt-wrap { display: flex; flex-direction: column; gap: 20px; direction: inherit; }
+	.bt-banner { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; color: var(--text-main); font-size: 13px; line-height: 1.9; }
+	.bt-banner i { color: var(--primary-blue, #3b82f6); font-size: 18px; flex-shrink: 0; }
+	.bt-head { display: flex; justify-content: flex-start; margin: 0 0 14px; }
+	.bt-head .bt-hdr { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+	.bt-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color); font-size: 12px; font-weight: 600; color: var(--text-muted); }
+	.bt-pill.on { color: #10b981; border-color: rgba(16, 185, 129, 0.35); }
+	.bt-pill.bad { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
+	.bt-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; min-width: 0; box-shadow: var(--card-shadow, none); }
+	.bt-title { font-size: 15px; font-weight: 700; color: var(--text-main); margin: 0 0 14px; display: flex; align-items: center; gap: 9px; }
+	.bt-title i { color: rgb(var(--ws-a-600)); }
+	.bt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+	.bt-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.bt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+	.bt-field.full { grid-column: 1 / -1; }
+	.bt-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+	.bt-field input, .bt-field select, .bt-field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main, transparent); color: var(--text-main); font-size: 13px; direction: ltr; text-align: left; box-sizing: border-box; }
+	.bt-field input:focus, .bt-field select:focus, .bt-field textarea:focus { outline: none; border-color: rgb(var(--ws-a-600)); }
+	.bt-field.rtl input { direction: inherit; text-align: start; }
+	.bt-hint { font-size: 11px; color: var(--text-muted); line-height: 1.7; }
+	.bt-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+	.bt-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-main); background: var(--bg-card); transition: border-color 0.2s ease, background-color 0.2s ease; }
+	.bt-btn i { color: rgb(var(--ws-a-600)); }
+	.bt-btn:hover { border-color: rgb(var(--ws-a-600)); background: rgba(var(--ws-a-600) / 0.08); }
+	.bt-btn.green { background: #047857; color: #fff; border-color: transparent; }
+	.bt-btn.green i { color: #fff; }
+	.bt-btn.danger { background: transparent; color: #b91c1c; border-color: rgba(185, 28, 28, 0.45); }
+	.bt-btn.danger i { color: #b91c1c; }
+	html[data-theme="dark"] .bt-btn.danger, html[data-theme="dark"] .bt-btn.danger i { color: #fca5a5; border-color: rgba(252, 165, 165, 0.45); }
+	.bt-btn.small { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+	.bt-btn:disabled { opacity: 0.5; cursor: default; }
+	.bt-note { font-size: 12px; color: var(--text-muted); margin-top: 12px; min-height: 18px; }
+	.bt-note.ok { color: #10b981; }
+	.bt-note.bad { color: #ef4444; }
+	.bt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+	.bt-tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+	.bt-tab i { color: rgb(var(--ws-a-600)); }
+	.bt-tab.on { border-color: rgb(var(--ws-a-600)); color: var(--text-main); background: rgba(var(--ws-a-600) / 0.1); }
+	.bt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+	.bt-stat { background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+	.bt-stat span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+	.bt-stat b { font-size: 22px; color: var(--text-main); line-height: 1.2; }
+	.bt-who { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
+	.bt-who b { color: var(--text-main); font-weight: 600; }
+	.bt-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+	.bt-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
+	.bt-table th, .bt-table td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--border-color); color: var(--text-main); white-space: nowrap; }
+	.bt-table th { font-size: 11px; color: var(--text-muted); font-weight: 600; background: rgba(148, 163, 184, 0.08); }
+	.bt-table tr:last-child td { border-bottom: none; }
+	.bt-table td.bt-url { max-width: 220px; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: left; }
+	.bt-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+	.bt-empty { padding: 18px; text-align: center; font-size: 12px; color: var(--text-muted); }
+	.bt-search { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+	.bt-search input, .bt-search select { flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main, transparent); color: var(--text-main); font-size: 13px; }
+	.bt-send { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+	.bt-hidden { display: none !important; }
+	.bt-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border-color); }
+	@media (max-width: 900px) { .bt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 640px) {
+		.bt-grid, .bt-grid.three { grid-template-columns: minmax(0, 1fr); }
+		.bt-send { grid-template-columns: minmax(0, 1fr); }
+		.bt-card { padding: 16px; }
+	}
+</style>
+
+<div class="bt-wrap">
+	<div class="bt-banner">
+		<i class="fa-solid fa-robot"></i>
+		<span>在此安装和管理 Telegram 机器人：机器人文件会在安装时从 GitHub 下载。</span>
+	</div>
+
+	<div class="bt-head">
+		<div class="bt-hdr">
+			<span class="bt-pill" id="btPillTop"><i class="fa-solid fa-plug"></i> <span>尚未连接</span></span>
+			<span class="bt-pill" id="btLocalPill"><i class="fa-solid fa-server"></i> <span>正在检查此服务器…</span></span>
+			<button type="button" class="btn btn-primary" id="btRefreshTop"><i class="fa-solid fa-rotate"></i> <span class="btn-text">刷新</span></button>
+		</div>
+	</div>
+
+	<div class="bt-card" id="btInstallCard">
+		<h3 class="bt-title"><i class="fa-solid fa-cloud-arrow-down"></i> 安装或连接机器人</h3>
+		<div class="bt-tabs" id="btModeTabs">
+			<button type="button" class="bt-tab on" data-mode="local"><i class="fa-solid fa-server"></i> 在此服务器上</button>
+			<button type="button" class="bt-tab" data-mode="ssh"><i class="fa-solid fa-terminal"></i> 另一台服务器 (SSH)</button>
+			<button type="button" class="bt-tab" data-mode="ftp"><i class="fa-solid fa-folder-open"></i> 共享主机 (FTP)</button>
+			<button type="button" class="bt-tab" data-mode="manual"><i class="fa-solid fa-link"></i> 手动连接</button>
+		</div>
+
+		<div id="btPane-local" class="bt-pane">
+			<div class="bt-grid three">
+				<div class="bt-field"><label>来自 BotFather 的机器人令牌</label><input type="text" id="btToken" placeholder="123456:ABC..." autocomplete="off" spellcheck="false"></div>
+				<div class="bt-field"><label>管理员 Telegram ID</label><input type="text" id="btAdminId" placeholder="123456789" dir="ltr"></div>
+				<div class="bt-field"><label>机器人的公开地址</label><input type="url" id="btPublicUrl" placeholder="https://bot.example.com" autocomplete="off" spellcheck="false"></div>
+				<div class="bt-field"><label>安装路径</label><input type="text" id="btInstallDir" value="/opt/watashi-manager/watashi-bot" dir="ltr"></div>
+				<div class="bt-field"><label>Web 端口</label><input type="text" id="btWebPort" value="8089" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 主机</label><input type="text" id="btDbHost" value="localhost" dir="ltr"></div>
+				<div class="bt-field"><label>数据库名称</label><input type="text" id="btDbName" value="watashibot" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 管理员用户</label><input type="text" id="btDbUser" value="root" dir="ltr" autocomplete="off"></div>
+				<div class="bt-field"><label>MySQL 管理员密码</label><input type="password" id="btDbPass" autocomplete="new-password"></div>
+			</div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btInstallLocal"><i class="fa-solid fa-download"></i> 安装到本服务器</button>
+				<button type="button" class="bt-btn danger bt-hidden" id="btUninstall"><i class="fa-solid fa-trash"></i> 移除本地安装</button>
+			</div>
+			<div class="bt-note" id="btLocalNote" aria-live="polite"></div>
+		</div>
+
+		<div id="btPane-ssh" class="bt-pane bt-hidden">
+			<div class="bt-grid three">
+				<div class="bt-field"><label>来自 BotFather 的机器人令牌</label><input type="text" id="btSshToken" placeholder="123456:ABC..." spellcheck="false"></div>
+				<div class="bt-field"><label>管理员 Telegram ID</label><input type="text" id="btSshAdminId" placeholder="123456789" dir="ltr"></div>
+				<div class="bt-field"><label>机器人的公开地址</label><input type="url" id="btSshPublicUrl" placeholder="https://bot.example.com" spellcheck="false"></div>
+				<div class="bt-field"><label>服务器地址</label><input type="text" id="btSshHost" placeholder="1.2.3.4" dir="ltr"></div>
+				<div class="bt-field"><label>SSH 端口</label><input type="text" id="btSshPort" value="22" dir="ltr"></div>
+				<div class="bt-field"><label>SSH 用户</label><input type="text" id="btSshUser" value="root" dir="ltr"></div>
+				<div class="bt-field"><label>SSH 密码</label><input type="password" id="btSshPass" autocomplete="new-password"></div>
+				<div class="bt-field"><label>或私钥</label><textarea id="btSshKey" rows="3" placeholder="在此粘贴私钥"></textarea></div>
+				<div class="bt-field"><label>安装路径</label><input type="text" id="btSshDir" value="/var/www/watashi-bot" dir="ltr"></div>
+				<div class="bt-field"><label>Web 端口</label><input type="text" id="btSshWebPort" value="8089" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 主机（在那台服务器上）</label><input type="text" id="btSshDbHost" value="localhost" dir="ltr"></div>
+				<div class="bt-field"><label>数据库名称</label><input type="text" id="btSshDbName" value="watashibot" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 用户</label><input type="text" id="btSshDbUser" value="root" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 密码</label><input type="password" id="btSshDbPass" autocomplete="new-password"></div>
+			</div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btInstallSsh"><i class="fa-solid fa-download"></i> 安装到那台服务器</button>
+			</div>
+			<div class="bt-note" id="btSshNote" aria-live="polite"></div>
+		</div>
+
+		<div id="btPane-ftp" class="bt-pane bt-hidden">
+			<div class="bt-grid three">
+				<div class="bt-field"><label>来自 BotFather 的机器人令牌</label><input type="text" id="btFtpToken" placeholder="123456:ABC..." spellcheck="false"></div>
+				<div class="bt-field"><label>管理员 Telegram ID</label><input type="text" id="btFtpAdminId" placeholder="123456789" dir="ltr"></div>
+				<div class="bt-field"><label>机器人的公开地址</label><input type="url" id="btFtpPublicUrl" placeholder="https://example.com/bot" spellcheck="false"></div>
+				<div class="bt-field"><label>FTP 主机</label><input type="text" id="btFtpHost" placeholder="ftp.example.com" dir="ltr"></div>
+				<div class="bt-field"><label>FTP 端口</label><input type="text" id="btFtpPort" value="21" dir="ltr"></div>
+				<div class="bt-field"><label>FTP 用户</label><input type="text" id="btFtpUser" dir="ltr"></div>
+				<div class="bt-field"><label>FTP 密码</label><input type="password" id="btFtpPass" autocomplete="new-password"></div>
+				<div class="bt-field"><label>远程文件夹</label><input type="text" id="btFtpDir" value="/public_html/bot" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 主机（主机上）</label><input type="text" id="btFtpDbHost" value="localhost" dir="ltr"></div>
+				<div class="bt-field"><label>数据库名称</label><input type="text" id="btFtpDbName" value="watashibot" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 用户</label><input type="text" id="btFtpDbUser" dir="ltr"></div>
+				<div class="bt-field"><label>MySQL 密码</label><input type="password" id="btFtpDbPass" autocomplete="new-password"></div>
+			</div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btInstallFtp"><i class="fa-solid fa-download"></i> 安装到主机</button>
+			</div>
+			<div class="bt-note" id="btFtpNote" aria-live="polite"></div>
+		</div>
+
+		<div id="btPane-manual" class="bt-pane bt-hidden">
+			<div class="bt-grid">
+				<div class="bt-field"><label>机器人地址</label><input type="url" id="btUrl" placeholder="https://bot.example.com" autocomplete="off" spellcheck="false"><span class="bt-hint">机器人文件夹或其 api/manage.php 文件的地址</span></div>
+				<div class="bt-field"><label>API 令牌</label><input type="password" id="btToken2" placeholder="••••••••" autocomplete="new-password" spellcheck="false"><span class="bt-hint" id="btTokenHint">机器人 api/hash.txt 文件中的值</span></div>
+			</div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn" id="btSave"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+				<button type="button" class="bt-btn green" id="btTest"><i class="fa-solid fa-plug-circle-check"></i> 测试连接</button>
+				<button type="button" class="bt-btn danger bt-hidden" id="btOff"><i class="fa-solid fa-plug-circle-xmark"></i> 断开连接</button>
+			</div>
+			<div class="bt-note" id="btNote" aria-live="polite"></div>
+		</div>
+	</div>
+
+	<div id="btManage" class="bt-wrap bt-hidden">
+		<div class="bt-card">
+			<div class="bt-tabs" id="btNavTabs" style="margin-bottom:0">
+				<button type="button" class="bt-tab on" data-tab="overview"><i class="fa-solid fa-chart-simple"></i> 概览</button>
+				<button type="button" class="bt-tab" data-tab="users"><i class="fa-solid fa-users"></i> 用户</button>
+				<button type="button" class="bt-tab" data-tab="products"><i class="fa-solid fa-box"></i> 商品</button>
+				<button type="button" class="bt-tab" data-tab="invoices"><i class="fa-solid fa-receipt"></i> 订单</button>
+				<button type="button" class="bt-tab" data-tab="payments"><i class="fa-solid fa-credit-card"></i> 付款</button>
+				<button type="button" class="bt-tab" data-tab="discounts"><i class="fa-solid fa-tags"></i> 折扣</button>
+				<button type="button" class="bt-tab" data-tab="panels"><i class="fa-solid fa-server"></i> 面板</button>
+				<button type="button" class="bt-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> 设置</button>
+				<button type="button" class="bt-tab" data-tab="message"><i class="fa-solid fa-paper-plane"></i> 消息</button>
+			</div>
+		</div>
+
+		<div class="bt-card bt-pane-mg" id="btTab-overview">
+			<h3 class="bt-title"><i class="fa-solid fa-chart-simple"></i> 机器人状态</h3>
+			<div class="bt-stats">
+				<div class="bt-stat"><span>机器人用户</span><b id="btUsers">—</b></div>
+				<div class="bt-stat"><span>面板</span><b id="btPanelsCount">—</b></div>
+				<div class="bt-stat"><span>商品</span><b id="btProductsCount">—</b></div>
+				<div class="bt-stat"><span>订单</span><b id="btServices">—</b></div>
+				<div class="bt-stat"><span>待处理付款</span><b id="btPayPending">—</b></div>
+				<div class="bt-stat"><span>折扣</span><b id="btDiscountCount">—</b></div>
+				<div class="bt-stat"><span>管理员</span><b id="btAdminCount">—</b></div>
+				<div class="bt-stat"><span>版本</span><b id="btVersion">—</b></div>
+			</div>
+			<div class="bt-who">
+				<span>机器人账号: <b id="btAccount">—</b></span>
+				<span>上次检查: <b id="btTime">—</b></span>
+			</div>
+			<div class="bt-note" id="btStatusNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-users">
+			<h3 class="bt-title"><i class="fa-solid fa-users"></i> 机器人用户列表</h3>
+			<div class="bt-search">
+				<input type="search" id="btUserSearch" placeholder="按 ID、名称或号码搜索">
+				<button type="button" class="bt-btn" id="btUserSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>名称</th><th>号码</th><th>余额</th><th>地位</th><th>行动</th></tr></thead>
+					<tbody id="btUsersBody"><tr><td colspan="6" class="bt-empty">请先连接机器人。</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-note" id="btUsersNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-products">
+			<h3 class="bt-title"><i class="fa-solid fa-box"></i> 商品</h3>
+			<div class="bt-grid three">
+				<div class="bt-field"><label>名称</label><input type="text" id="btProdName"></div>
+				<div class="bt-field"><label>价格</label><input type="text" id="btProdPrice" dir="ltr"></div>
+				<div class="bt-field"><label>流量 (GB)</label><input type="text" id="btProdVolume" dir="ltr"></div>
+				<div class="bt-field"><label>位置</label><input type="text" id="btProdLocation" dir="ltr"></div>
+				<div class="bt-field"><label>天数</label><input type="text" id="btProdTime" value="30" dir="ltr"></div>
+				<div class="bt-field"><label>分类</label><input type="text" id="btProdCategory" dir="ltr"></div>
+				<div class="bt-field"><label>地位</label><select id="btProdStatus"><option value="active">积极</option><option value="inactive">已禁用</option></select></div>
+				<div class="bt-field"><label>仅代理</label><select id="btProdAgent"><option value="f">否</option><option value="t">是</option></select></div>
+				<div class="bt-field"><label>📝 注意</label><input type="text" id="btProdNote"></div>
+			</div>
+			<input type="hidden" id="btProdId" value="">
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btProdSave"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+				<button type="button" class="bt-btn" id="btProdClear"><i class="fa-solid fa-plus"></i> 新产品</button>
+			</div>
+			<div class="bt-note" id="btProdNote"></div>
+			<div class="bt-table-wrap" style="margin-top:14px">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>名称</th><th>价格</th><th>流量</th><th>位置</th><th>天数</th><th>地位</th><th>行动</th></tr></thead>
+					<tbody id="btProductsBody"><tr><td colspan="8" class="bt-empty">还没有产品。</td></tr></tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-invoices">
+			<h3 class="bt-title"><i class="fa-solid fa-receipt"></i> 订单</h3>
+			<div class="bt-search">
+				<input type="search" id="btInvSearch" placeholder="按发票、用户或产品搜索">
+				<button type="button" class="bt-btn" id="btInvSearchBtn"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead><tr><th>发票</th><th>用户</th><th>产品</th><th>价格</th><th>流量</th><th>位置</th><th>时间</th><th>行动</th></tr></thead>
+					<tbody id="btInvoicesBody"><tr><td colspan="8" class="bt-empty">还没有订单。</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-note" id="btInvNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-payments">
+			<h3 class="bt-title"><i class="fa-solid fa-credit-card"></i> 付款</h3>
+			<div class="bt-search">
+				<input type="text" id="btPayStatus" placeholder="按状态筛选（留空显示全部）">
+				<button type="button" class="bt-btn" id="btPayBtn"><i class="fa-solid fa-magnifying-glass"></i> 显示</button>
+			</div>
+			<div class="bt-table-wrap">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>用户</th><th>订单</th><th>金额</th><th>方式</th><th>地位</th><th>时间</th></tr></thead>
+					<tbody id="btPaymentsBody"><tr><td colspan="7" class="bt-empty">还没有付款。</td></tr></tbody>
+				</table>
+			</div>
+			<div class="bt-note" id="btPayNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-discounts">
+			<h3 class="bt-title"><i class="fa-solid fa-tags"></i> 折扣</h3>
+			<div class="bt-grid three">
+				<div class="bt-field"><label>代码</label><input type="text" id="btDiscCode" dir="ltr"></div>
+				<div class="bt-field"><label>价格 / 百分比</label><input type="text" id="btDiscPrice" dir="ltr"></div>
+				<div class="bt-field"><label>使用限制</label><input type="text" id="btDiscLimit" value="0" dir="ltr"></div>
+			</div>
+			<input type="hidden" id="btDiscId" value="">
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btDiscSave"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+				<button type="button" class="bt-btn" id="btDiscClear"><i class="fa-solid fa-plus"></i> 新代码</button>
+			</div>
+			<div class="bt-note" id="btDiscNote"></div>
+			<div class="bt-table-wrap" style="margin-top:14px">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>代码</th><th>价格 / 百分比</th><th>限制</th><th>已用</th><th>行动</th></tr></thead>
+					<tbody id="btDiscountsBody"><tr><td colspan="6" class="bt-empty">还没有折扣。</td></tr></tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-panels">
+			<h3 class="bt-title"><i class="fa-solid fa-server"></i> 机器人的面板</h3>
+			<div class="bt-grid three">
+				<div class="bt-field"><label>名称</label><input type="text" id="btPanelName"></div>
+				<div class="bt-field"><label>类型</label><input type="text" id="btPanelType" placeholder="marzban" dir="ltr"></div>
+				<div class="bt-field"><label>地址</label><input type="url" id="btPanelUrl" placeholder="https://panel.example.com:8000" dir="ltr"></div>
+				<div class="bt-field"><label>API 密钥 / 用户名</label><input type="text" id="btPanelKey" dir="ltr"><span class="bt-hint">编辑时留空以保留已保存的密钥</span></div>
+				<div class="bt-field"><label>密码</label><input type="password" id="btPanelPass" autocomplete="new-password"></div>
+				<div class="bt-field"><label>代理</label><select id="btPanelAgent"><option value="f">否</option><option value="t">是</option></select></div>
+			</div>
+			<input type="hidden" id="btPanelId" value="">
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btPanelSave"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+				<button type="button" class="bt-btn" id="btPanelClear"><i class="fa-solid fa-plus"></i> 新面板</button>
+			</div>
+			<div class="bt-note" id="btPanelNote"></div>
+			<div class="bt-table-wrap" style="margin-top:14px">
+				<table class="bt-table">
+					<thead><tr><th>ID</th><th>名称</th><th>类型</th><th>地址</th><th>地位</th><th>密钥</th><th>行动</th></tr></thead>
+					<tbody id="btPanelsBody"><tr><td colspan="7" class="bt-empty">暂无面板。</td></tr></tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-settings">
+			<h3 class="bt-title"><i class="fa-solid fa-gear"></i> 机器人设置</h3>
+			<div class="bt-grid three" id="btSettingsForm"><div class="bt-empty bt-field full">加载中...</div></div>
+			<div class="bt-acts">
+				<button type="button" class="bt-btn green" id="btSettingsSave"><i class="fa-solid fa-floppy-disk"></i> 保存</button>
+			</div>
+			<div class="bt-note" id="btSettingsNote"></div>
+		</div>
+
+		<div class="bt-card bt-pane-mg bt-hidden" id="btTab-message">
+			<h3 class="bt-title"><i class="fa-solid fa-paper-plane"></i> 发送消息</h3>
+			<div class="bt-send">
+				<div class="bt-field"><label>会话 ID</label><input type="text" id="btChat" placeholder="123456789" dir="ltr"></div>
+				<div class="bt-field rtl"><label>消息</label><input type="text" id="btText" placeholder="来自面板的问候"></div>
+				<button type="button" class="bt-btn" id="btSend"><i class="fa-solid fa-paper-plane"></i> 发送</button>
+			</div>
+			<div class="bt-note" id="btSendNote" aria-live="polite"></div>
+		</div>
+	</div>
+</div>

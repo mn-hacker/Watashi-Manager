@@ -26,7 +26,8 @@
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
-                      <div class="form-group full-width toggle-wrapper" style="border-color: var(--primary-purple);"><span class="toggle-label" style="font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> 强制设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_enforce"><span class="toggle-slider"></span></label></div>  
+                      <div class="form-group toggle-wrapper" style="border-color: var(--primary-purple);"><span class="toggle-label" style="font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> 强制设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_enforce"><span class="toggle-slider"></span></label></div>  
+                      <div class="form-group toggle-wrapper"><span class="toggle-label"><i class="fa-solid fa-shield-halved"></i> 绕过设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_disabled"><span class="toggle-slider"></span></label></div>  
                       
                       <div class="form-group">
                           <label class="form-label"><i class="fa-regular fa-calendar"></i> Expire Days</label>
@@ -102,7 +103,8 @@
                               <button type="button" class="num-btn" onclick="this.parentNode.querySelector('input').stepUp()"><i class="fa-solid fa-plus"></i></button>
                           </div>
                       </div>
-                      <div class="form-group full-width toggle-wrapper" style="border-color: var(--primary-purple);"><span class="toggle-label" style="font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> 强制设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_enforce"><span class="toggle-slider"></span></label></div>  
+                      <div class="form-group toggle-wrapper" style="border-color: var(--primary-purple);"><span class="toggle-label" style="font-weight: 600;"><i class="fa-solid fa-mobile-screen"></i> 强制设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_enforce"><span class="toggle-slider"></span></label></div>  
+                      <div class="form-group toggle-wrapper"><span class="toggle-label"><i class="fa-solid fa-shield-halved"></i> 绕过设备限制</span><label class="toggle-switch"><input type="checkbox" name="hwid_disabled"><span class="toggle-slider"></span></label></div>  
                       
                       <div class="form-group">
                           <label class="form-label"><i class="fa-regular fa-calendar"></i> Expire Days</label>
@@ -1123,7 +1125,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-29</span>
+                                        <span class="date-main">2027-01-05</span>
                                         <span class="date-sub exp-ok">20 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -1131,14 +1133,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:51:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:10:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796817109"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797441033"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="علی" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c004d2-7a3b-4c9e-9f1a-000000000000"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c004d2-7a3b-4c9e-9f1a-000000000000"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="1" data-name="علی" data-comment="همکار" data-usage="50" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c004d2-7a3b-4c9e-9f1a-000000000000" data-enable="1" data-enforce="1"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="1" data-name="علی" data-comment="همکار" data-usage="50" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c004d2-7a3b-4c9e-9f1a-000000000000" data-enable="1" data-enforce="1" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="1"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1188,7 +1190,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796817109">2026-12-09 11:51:49</span>
+                                                        <span data-lastseen="1797441033">2026-12-16 17:10:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1269,14 +1271,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:47:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:06:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796816869"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797440793"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="مریم" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c014d2-7a3b-4c9e-9f1a-000000000001"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c014d2-7a3b-4c9e-9f1a-000000000001"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="2" data-name="مریم" data-comment="" data-usage="0" data-hwid="0" data-days="None" data-mode="no_reset" data-uuid="0e6c014d2-7a3b-4c9e-9f1a-000000000001" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="2" data-name="مریم" data-comment="" data-usage="0" data-hwid="0" data-days="None" data-mode="no_reset" data-uuid="0e6c014d2-7a3b-4c9e-9f1a-000000000001" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="2"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1326,7 +1328,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796816869">2026-12-09 11:47:49</span>
+                                                        <span data-lastseen="1797440793">2026-12-16 17:06:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1399,7 +1401,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2027-01-28</span>
+                                        <span class="date-main">2027-02-04</span>
                                         <span class="date-sub exp-ok">50 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -1407,14 +1409,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:52:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:11:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796817169"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797441093"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="رضا" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c024d2-7a3b-4c9e-9f1a-000000000002"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c024d2-7a3b-4c9e-9f1a-000000000002"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="3" data-name="رضا" data-comment="مهمان" data-usage="100" data-hwid="3" data-days="90" data-mode="daily" data-uuid="0e6c024d2-7a3b-4c9e-9f1a-000000000002" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="3" data-name="رضا" data-comment="مهمان" data-usage="100" data-hwid="3" data-days="90" data-mode="daily" data-uuid="0e6c024d2-7a3b-4c9e-9f1a-000000000002" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="3"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1464,7 +1466,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796817169">2026-12-09 11:52:49</span>
+                                                        <span data-lastseen="1797441093">2026-12-16 17:11:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1537,7 +1539,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-04</span>
+                                        <span class="date-main">2026-12-11</span>
                                         <span class="date-sub exp-over">5 روز پیش منقضی شد</span>
                                     </div>
                                 </td>
@@ -1545,14 +1547,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 10:22:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 15:41:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796811769"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797435693"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="سارا" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c034d2-7a3b-4c9e-9f1a-000000000003"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c034d2-7a3b-4c9e-9f1a-000000000003"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="4" data-name="سارا" data-comment="" data-usage="20" data-hwid="1" data-days="15" data-mode="weekly" data-uuid="0e6c034d2-7a3b-4c9e-9f1a-000000000003" data-enable="0" data-enforce="1"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="4" data-name="سارا" data-comment="" data-usage="20" data-hwid="1" data-days="15" data-mode="weekly" data-uuid="0e6c034d2-7a3b-4c9e-9f1a-000000000003" data-enable="0" data-enforce="1" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="4"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1602,7 +1604,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796811769">2026-12-09 10:22:49</span>
+                                                        <span data-lastseen="1797435693">2026-12-16 15:41:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1675,7 +1677,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2027-01-03</span>
+                                        <span class="date-main">2027-01-10</span>
                                         <span class="date-sub exp-ok">25 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -1683,14 +1685,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:37:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 16:56:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796816269"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797440193"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="حسین" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c044d2-7a3b-4c9e-9f1a-000000000004"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c044d2-7a3b-4c9e-9f1a-000000000004"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="5" data-name="حسین" data-comment="" data-usage="80" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c044d2-7a3b-4c9e-9f1a-000000000004" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="5" data-name="حسین" data-comment="" data-usage="80" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c044d2-7a3b-4c9e-9f1a-000000000004" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="5"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1740,7 +1742,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796816269">2026-12-09 11:37:49</span>
+                                                        <span data-lastseen="1797440193">2026-12-16 16:56:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1813,7 +1815,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2027-01-26</span>
+                                        <span class="date-main">2027-02-02</span>
                                         <span class="date-sub exp-ok">48 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -1821,14 +1823,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:49:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:08:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796816989"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797440913"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="نگار" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c054d2-7a3b-4c9e-9f1a-000000000005"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c054d2-7a3b-4c9e-9f1a-000000000005"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="6" data-name="نگار" data-comment="خواهرم" data-usage="200" data-hwid="5" data-days="60" data-mode="no_reset" data-uuid="0e6c054d2-7a3b-4c9e-9f1a-000000000005" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="6" data-name="نگار" data-comment="خواهرم" data-usage="200" data-hwid="5" data-days="60" data-mode="no_reset" data-uuid="0e6c054d2-7a3b-4c9e-9f1a-000000000005" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="6"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -1878,7 +1880,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796816989">2026-12-09 11:49:49</span>
+                                                        <span data-lastseen="1797440913">2026-12-16 17:08:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -1951,7 +1953,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-07</span>
+                                        <span class="date-main">2026-12-14</span>
                                         <span class="date-sub exp-over">2 روز پیش منقضی شد</span>
                                     </div>
                                 </td>
@@ -1965,7 +1967,7 @@
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="امیر" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c064d2-7a3b-4c9e-9f1a-000000000006"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c064d2-7a3b-4c9e-9f1a-000000000006"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="7" data-name="امیر" data-comment="" data-usage="10" data-hwid="1" data-days="7" data-mode="daily" data-uuid="0e6c064d2-7a3b-4c9e-9f1a-000000000006" data-enable="0" data-enforce="1"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="7" data-name="امیر" data-comment="" data-usage="10" data-hwid="1" data-days="7" data-mode="daily" data-uuid="0e6c064d2-7a3b-4c9e-9f1a-000000000006" data-enable="0" data-enforce="1" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="7"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2096,14 +2098,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:52:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:11:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796817169"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797441093"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="زهرا" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c074d2-7a3b-4c9e-9f1a-000000000007"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c074d2-7a3b-4c9e-9f1a-000000000007"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="8" data-name="زهرا" data-comment="" data-usage="0" data-hwid="0" data-days="None" data-mode="weekly" data-uuid="0e6c074d2-7a3b-4c9e-9f1a-000000000007" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="8" data-name="زهرا" data-comment="" data-usage="0" data-hwid="0" data-days="None" data-mode="weekly" data-uuid="0e6c074d2-7a3b-4c9e-9f1a-000000000007" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="8"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2153,7 +2155,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796817169">2026-12-09 11:52:49</span>
+                                                        <span data-lastseen="1797441093">2026-12-16 17:11:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -2226,7 +2228,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-04</span>
+                                        <span class="date-main">2026-12-11</span>
                                         <span class="date-sub exp-over">5 روز پیش منقضی شد</span>
                                     </div>
                                 </td>
@@ -2234,14 +2236,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:12:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 16:31:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796814769"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797438693"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="بابک" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c084d2-7a3b-4c9e-9f1a-000000000008"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c084d2-7a3b-4c9e-9f1a-000000000008"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="9" data-name="بابک" data-comment="دفتر" data-usage="60" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c084d2-7a3b-4c9e-9f1a-000000000008" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="9" data-name="بابک" data-comment="دفتر" data-usage="60" data-hwid="2" data-days="30" data-mode="monthly" data-uuid="0e6c084d2-7a3b-4c9e-9f1a-000000000008" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="9"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2291,7 +2293,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796814769">2026-12-09 11:12:49</span>
+                                                        <span data-lastseen="1797438693">2026-12-16 16:31:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -2364,7 +2366,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2027-03-07</span>
+                                        <span class="date-main">2027-03-14</span>
                                         <span class="date-sub exp-ok">88 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -2372,14 +2374,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:40:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 16:59:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796816449"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797440373"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="الهام" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c094d2-7a3b-4c9e-9f1a-000000000009"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c094d2-7a3b-4c9e-9f1a-000000000009"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="10" data-name="الهام" data-comment="" data-usage="150" data-hwid="4" data-days="90" data-mode="no_reset" data-uuid="0e6c094d2-7a3b-4c9e-9f1a-000000000009" data-enable="1" data-enforce="1"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="10" data-name="الهام" data-comment="" data-usage="150" data-hwid="4" data-days="90" data-mode="no_reset" data-uuid="0e6c094d2-7a3b-4c9e-9f1a-000000000009" data-enable="1" data-enforce="1" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="10"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2429,7 +2431,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796816449">2026-12-09 11:40:49</span>
+                                                        <span data-lastseen="1797440373">2026-12-16 16:59:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -2502,7 +2504,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-04</span>
+                                        <span class="date-main">2026-12-11</span>
                                         <span class="date-sub exp-over">5 روز پیش منقضی شد</span>
                                     </div>
                                 </td>
@@ -2510,14 +2512,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 10:52:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 16:11:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796813569"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797437493"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="سینا" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c104d2-7a3b-4c9e-9f1a-000000000010"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c104d2-7a3b-4c9e-9f1a-000000000010"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="11" data-name="سینا" data-comment="" data-usage="5" data-hwid="1" data-days="3" data-mode="daily" data-uuid="0e6c104d2-7a3b-4c9e-9f1a-000000000010" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="11" data-name="سینا" data-comment="" data-usage="5" data-hwid="1" data-days="3" data-mode="daily" data-uuid="0e6c104d2-7a3b-4c9e-9f1a-000000000010" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="11"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2567,7 +2569,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796813569">2026-12-09 10:52:49</span>
+                                                        <span data-lastseen="1797437493">2026-12-16 16:11:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>
@@ -2640,7 +2642,7 @@
                                 <td>
                                     <div class="date-col">
                                         
-                                        <span class="date-main">2026-12-14</span>
+                                        <span class="date-main">2026-12-21</span>
                                         <span class="date-sub exp-soon">5 روز باقی مانده</span>
                                     </div>
                                 </td>
@@ -2648,14 +2650,14 @@
                                     <div class="action-buttons" onclick="if (event.target === this) return; event.stopPropagation();">
                                         
                                         
-                                        <span class="row-seen" title="Last Connection: 2026-12-09 11:50:49">
+                                        <span class="row-seen" title="Last Connection: 2026-12-16 17:09:33">
                                             <span class="row-seen-dot"></span>
-                                            <span class="row-seen-ts" data-lastseen="1796817049"></span>
+                                            <span class="row-seen-ts" data-lastseen="1797440973"></span>
                                             <span class="last-seen-rel"></span>
                                         </span>
                                         
                                         <button type="button" class="act-btn" title="Subscription Links" onclick="openSubLinks(this)" data-name="پریسا" data-links='[{"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u0627\u0635\u0644\u06cc", "url": "https://sub.watashi.example/s/0e6c114d2-7a3b-4c9e-9f1a-000000000011"}, {"label": "\u062f\u0627\u0645\u0646\u0647\u0654 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646", "url": "https://bak.watashi.example/s/0e6c114d2-7a3b-4c9e-9f1a-000000000011"}]'><i class="fa-regular fa-copy"></i></button>
-                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="12" data-name="پریسا" data-comment="" data-usage="90" data-hwid="3" data-days="30" data-mode="weekly" data-uuid="0e6c114d2-7a3b-4c9e-9f1a-000000000011" data-enable="1" data-enforce="0"><i class="fa-solid fa-pen"></i></button>
+                                        <button type="button" class="act-btn edit" title="编辑" onclick="openEditModal(this)" data-id="12" data-name="پریسا" data-comment="" data-usage="90" data-hwid="3" data-days="30" data-mode="weekly" data-uuid="0e6c114d2-7a3b-4c9e-9f1a-000000000011" data-enable="1" data-enforce="0" data-disabled="0"><i class="fa-solid fa-pen"></i></button>
                                         <form method="POST" action="#users" style="display:inline; margin:0; padding:0;">
                                             <input type="hidden" name="id" value="12"><input type="hidden" name="ws_return" class="ws-return">
                                             
@@ -2705,7 +2707,7 @@
                                                     <span class="detail-label">Last Connection</span>
                                                     <div class="detail-value">
                                                         
-                                                        <span data-lastseen="1796817049">2026-12-09 11:50:49</span>
+                                                        <span data-lastseen="1797440973">2026-12-16 17:09:33</span>
                                                         <span class="last-seen-rel"></span>
                                                         
                                                     </div>

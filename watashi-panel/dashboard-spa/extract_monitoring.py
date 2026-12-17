@@ -227,6 +227,18 @@ API_TARGETS = {
     'admin.PersonalizeAdmin:save': 'personalize/save',
     'admin.UserPageAdmin:save': 'userpage/save',
     'admin.UserPageAdmin:design': 'userpage/design',
+    'admin.BotAdmin:state': 'bot/state',
+    'admin.BotAdmin:save': 'bot/save',
+    'admin.BotAdmin:disconnect': 'bot/disconnect',
+    'admin.BotAdmin:test': 'bot/test',
+    'admin.BotAdmin:status': 'bot/status',
+    'admin.BotAdmin:panels': 'bot/panels',
+    'admin.BotAdmin:users': 'bot/users',
+    'admin.BotAdmin:send': 'bot/send',
+    'admin.BotAdmin:action': 'bot/action',
+    'admin.BotAdmin:install_status': 'bot/install-status',
+    'admin.BotAdmin:install': 'bot/install',
+    'admin.BotAdmin:uninstall': 'bot/uninstall',
 }
 API_TOKEN = '__WSAPI__'
 
