@@ -1,5 +1,5 @@
 
-        var WS_TEXT = {
+        window.WS_TEXT = {
             permSelected: "Selected",
             noLinks: "No links are available for this admin.",
             current: "Current",

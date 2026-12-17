@@ -93,13 +93,17 @@ interface PageScope {
  *  its markup calls from inline onclick attributes are put back on window. */
 function pageExports(code: string, markup: string) {
   const all = new Set<string>();
-  const top = new Set<string>();
+  const found: Array<{ name: string; indent: number }> = [];
   const re = /^[ \t]*(?:var|let|const|function|class)\s+([A-Za-z_$][A-Za-z0-9_$]*)/gm;
   let m: RegExpExecArray | null;
   while ((m = re.exec(code))) {
     all.add(m[1]);
-    if (/^[ \t]{0,4}\S/.test(m[0])) top.add(m[1]);
+    found.push({ name: m[1], indent: (m[0].match(/^[ \t]*/) || [''])[0].length });
   }
+  // scripts are often indented inside the template: the shallowest
+  // declarations are the script's top level, whatever their column is
+  const minIndent = found.reduce((min, d) => Math.min(min, d.indent), Infinity);
+  const top = new Set(found.filter((d) => d.indent === minIndent).map((d) => d.name));
   const wanted = new Set<string>(top);
   const handlers = /on[a-z]+\s*=\s*\\?["'`]([^"'`]*)/gi;
   for (const src of [markup, code]) {
