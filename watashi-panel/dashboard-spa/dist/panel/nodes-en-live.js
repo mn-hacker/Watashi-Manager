@@ -65,6 +65,9 @@
             liveAt: "Live",
             liveWarp: "WARP live log",
             liveNode: "Node live log",
+            reading: "Reading the log...",
+            loggingOff: "The core is not writing logs right now. Turn on the access log or set the log level to info in Settings and apply the changes to see the connections of this node.",
+            noMatch: "No line of the core log mentions this node yet. These are the newest lines of the core:",
             soon: "Change IP for WireGuard is on its way.",
             noType: "No config type yet. Turn a proxy on in the panel, then come back here."
         };
@@ -371,36 +374,71 @@
 
         var liveTimer = null;
         var liveTarget = 'warp';
-        function livePaint(text) {
+        var liveBusy = false;
+        var liveAbort = null;
+        function livePaint(data) {
             var box = byId('ndLiveText');
+            var text = (data && data.log) || '';
+            if (data && data.hint === 'logging_off') {
+                text = TXT.loggingOff;
+            } else if (data && data.hint === 'no_match') {
+                text = TXT.noMatch + (text ? '\n\n' + text : '');
+            }
+            if (!text) { text = TXT.nothing; }
             var stay = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-            box.textContent = text || TXT.nothing;
+            box.textContent = text;
             if (stay) { box.scrollTop = box.scrollHeight; }
             byId('ndLiveAt').textContent = TXT.liveAt;
         }
+        function liveStop() {
+            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+            if (liveAbort) { try { liveAbort.abort(); } catch (e) {} liveAbort = null; }
+            liveBusy = false;
+        }
         function livePull() {
+            if (liveBusy) { return; }
+            if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
             var url = liveTarget === 'warp' ? URLS.warpLog : URLS.wgLog + '?name=' + encodeURIComponent(liveTarget.slice(3));
-            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', { headers: { 'X-CSRFToken': CSRF } })
+            var ctl = (window.AbortController ? new AbortController() : null);
+            liveBusy = true;
+            liveAbort = ctl;
+            var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 7000);
+            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', {
+                headers: { 'X-CSRFToken': CSRF },
+                signal: ctl ? ctl.signal : undefined
+            })
                 .then(function (r) { return r.json(); })
-                .then(function (data) { livePaint(data.log || ''); })
-                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; });
+                .then(function (data) {
+                    if (data && data.busy) { return; }
+                    if (!data || data.ok === false) {
+                        livePaint({ log: (data && data.log) || TXT.failed, hint: '' });
+                        byId('ndLiveAt').textContent = TXT.failed;
+                        return;
+                    }
+                    livePaint(data);
+                })
+                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; })
+                .then(function () {
+                    clearTimeout(timer);
+                    liveBusy = false;
+                    if (liveAbort === ctl) { liveAbort = null; }
+                });
         }
         window.ndLiveOpen = function (target) {
             liveTarget = target || 'warp';
             byId('ndLiveTitle').textContent = liveTarget === 'warp' ? TXT.liveWarp : TXT.liveNode;
+            byId('ndLiveText').textContent = TXT.reading;
             show('ndLiveModal');
+            liveStop();
             livePull();
-            if (liveTimer) { clearInterval(liveTimer); }
             liveTimer = setInterval(function () {
-                if (!byId('ndLiveModal').classList.contains('show')) {
-                    clearInterval(liveTimer); liveTimer = null; return;
-                }
+                if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
                 livePull();
-            }, 2500);
+            }, 3000);
         };
         window.ndLiveClose = function () {
+            liveStop();
             hide('ndLiveModal');
-            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
         };
 
         // --------------------------------------------------------- routing
@@ -1331,7 +1369,6 @@
                     var box = document.getElementById('ndWgCards');
                     if (box) { box.innerHTML = data.cards; }
                     var grid = document.getElementById('ndGrid');
-                    if (grid) { grid.classList.toggle('nd-solo', wgState.nodes.length === 0); }
                 }
                 var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
                 wgState.active = keep;

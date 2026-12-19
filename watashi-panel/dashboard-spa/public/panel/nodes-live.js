@@ -65,6 +65,9 @@
             liveAt: "\u0632\u0646\u062f\u0647",
             liveWarp: "\u0644\u0627\u06af \u0632\u0646\u062f\u0647\u0654 \u0648\u0627\u0631\u067e",
             liveNode: "\u0644\u0627\u06af \u0632\u0646\u062f\u0647\u0654 \u0646\u0648\u062f",
+            reading: "\u062f\u0631 \u062d\u0627\u0644 \u062e\u0648\u0627\u0646\u062f\u0646 \u0644\u0627\u06af...",
+            loggingOff: "\u0647\u0633\u062a\u0647 \u062f\u0631 \u0627\u06cc\u0646 \u0644\u062d\u0638\u0647 \u0647\u06cc\u0686 \u0644\u0627\u06af\u06cc \u0646\u0645\u06cc\u200c\u0646\u0648\u06cc\u0633\u062f. \u0628\u0631\u0627\u06cc \u062f\u06cc\u062f\u0646 \u0627\u062a\u0635\u0627\u0644\u200c\u0647\u0627\u06cc \u0627\u06cc\u0646 \u0646\u0648\u062f\u060c \u0644\u0627\u06af \u062f\u0633\u062a\u0631\u0633\u06cc \u0631\u0627 \u062f\u0631 \u062a\u0646\u0638\u06cc\u0645\u0627\u062a \u0631\u0648\u0634\u0646 \u06a9\u0646\u06cc\u062f \u06cc\u0627 \u0633\u0637\u062d \u0644\u0627\u06af \u0631\u0627 \u0631\u0648\u06cc info \u0628\u06af\u0630\u0627\u0631\u06cc\u062f \u0648 \u062a\u063a\u06cc\u06cc\u0631\u0627\u062a \u0631\u0627 \u0627\u0639\u0645\u0627\u0644 \u06a9\u0646\u06cc\u062f.",
+            noMatch: "\u0647\u0646\u0648\u0632 \u0647\u06cc\u0686 \u062e\u0637\u06cc \u0627\u0632 \u0644\u0627\u06af \u0647\u0633\u062a\u0647 \u0628\u0647 \u0627\u06cc\u0646 \u0646\u0648\u062f \u0627\u0634\u0627\u0631\u0647 \u0646\u06a9\u0631\u062f\u0647. \u0627\u06cc\u0646\u200c\u0647\u0627 \u062a\u0627\u0632\u0647\u200c\u062a\u0631\u06cc\u0646 \u062e\u0637\u0648\u0637 \u0647\u0633\u062a\u0647 \u0647\u0633\u062a\u0646\u062f:",
             soon: "\u062a\u063a\u06cc\u06cc\u0631 \u0622\u06cc\u067e\u06cc \u0628\u0631\u0627\u06cc \u0648\u0627\u06cc\u0631\u06af\u0627\u0631\u062f \u062f\u0631 \u0631\u0627\u0647 \u0627\u0633\u062a.",
             noType: "\u0647\u0646\u0648\u0632 \u0646\u0648\u0639 \u06a9\u0627\u0646\u0641\u06cc\u06af\u06cc \u0646\u06cc\u0633\u062a. \u0627\u0648\u0644 \u06cc\u06a9 \u067e\u0631\u0648\u06a9\u0633\u06cc \u0631\u0627 \u062f\u0631 \u067e\u0646\u0644 \u0631\u0648\u0634\u0646 \u06a9\u0646\u060c \u0628\u0639\u062f \u0628\u0647 \u0627\u06cc\u0646\u062c\u0627 \u0628\u0631\u06af\u0631\u062f."
         };
@@ -371,36 +374,71 @@
 
         var liveTimer = null;
         var liveTarget = 'warp';
-        function livePaint(text) {
+        var liveBusy = false;
+        var liveAbort = null;
+        function livePaint(data) {
             var box = byId('ndLiveText');
+            var text = (data && data.log) || '';
+            if (data && data.hint === 'logging_off') {
+                text = TXT.loggingOff;
+            } else if (data && data.hint === 'no_match') {
+                text = TXT.noMatch + (text ? '\n\n' + text : '');
+            }
+            if (!text) { text = TXT.nothing; }
             var stay = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-            box.textContent = text || TXT.nothing;
+            box.textContent = text;
             if (stay) { box.scrollTop = box.scrollHeight; }
             byId('ndLiveAt').textContent = TXT.liveAt;
         }
+        function liveStop() {
+            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+            if (liveAbort) { try { liveAbort.abort(); } catch (e) {} liveAbort = null; }
+            liveBusy = false;
+        }
         function livePull() {
+            if (liveBusy) { return; }
+            if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
             var url = liveTarget === 'warp' ? URLS.warpLog : URLS.wgLog + '?name=' + encodeURIComponent(liveTarget.slice(3));
-            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', { headers: { 'X-CSRFToken': CSRF } })
+            var ctl = (window.AbortController ? new AbortController() : null);
+            liveBusy = true;
+            liveAbort = ctl;
+            var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 7000);
+            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', {
+                headers: { 'X-CSRFToken': CSRF },
+                signal: ctl ? ctl.signal : undefined
+            })
                 .then(function (r) { return r.json(); })
-                .then(function (data) { livePaint(data.log || ''); })
-                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; });
+                .then(function (data) {
+                    if (data && data.busy) { return; }
+                    if (!data || data.ok === false) {
+                        livePaint({ log: (data && data.log) || TXT.failed, hint: '' });
+                        byId('ndLiveAt').textContent = TXT.failed;
+                        return;
+                    }
+                    livePaint(data);
+                })
+                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; })
+                .then(function () {
+                    clearTimeout(timer);
+                    liveBusy = false;
+                    if (liveAbort === ctl) { liveAbort = null; }
+                });
         }
         window.ndLiveOpen = function (target) {
             liveTarget = target || 'warp';
             byId('ndLiveTitle').textContent = liveTarget === 'warp' ? TXT.liveWarp : TXT.liveNode;
+            byId('ndLiveText').textContent = TXT.reading;
             show('ndLiveModal');
+            liveStop();
             livePull();
-            if (liveTimer) { clearInterval(liveTimer); }
             liveTimer = setInterval(function () {
-                if (!byId('ndLiveModal').classList.contains('show')) {
-                    clearInterval(liveTimer); liveTimer = null; return;
-                }
+                if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
                 livePull();
-            }, 2500);
+            }, 3000);
         };
         window.ndLiveClose = function () {
+            liveStop();
             hide('ndLiveModal');
-            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
         };
 
         // --------------------------------------------------------- routing
@@ -1331,7 +1369,6 @@
                     var box = document.getElementById('ndWgCards');
                     if (box) { box.innerHTML = data.cards; }
                     var grid = document.getElementById('ndGrid');
-                    if (grid) { grid.classList.toggle('nd-solo', wgState.nodes.length === 0); }
                 }
                 var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
                 wgState.active = keep;

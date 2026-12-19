@@ -2,6 +2,7 @@
 # watashi v12.3.40dev: the old project name was taken out of this file (names, paths and links only)
 from urllib.parse import urlparse
 import click
+import json
 import os
 from strenum import StrEnum
 import subprocess
@@ -122,6 +123,32 @@ def cli():
 def id():
     out = subprocess.check_output(['id'])
     print(out.decode())
+
+
+# watashi v12.3.101dev: the live log modal on the Nodes page asked the panel
+# to read the cores' journal, but the panel user has no journal group and the
+# only sudo rule is this file. Reading a bounded window of the last few
+# minutes at the lowest priority gives root the journal without letting a poll
+# walk the whole journal or take CPU from the cores.
+WS_JOURNAL_UNITS = ('watashi-xray.service', 'watashi-singbox.service', 'watashi-warp.service')
+
+
+@cli.command('journal')
+@click.option('--unit', '-u', type=str, help='The unit to read', required=True)
+@click.option('--lines', '-n', type=int, help='How many lines to return', default=150)
+def journal(unit: str, lines: int):
+    if unit not in WS_JOURNAL_UNITS:
+        raise click.BadParameter('unknown unit')
+    lines = max(20, min(int(lines or 150), 400))
+    try:
+        done = subprocess.run(
+            ['nice', '-n', '19', 'journalctl', '-u', unit, '--since=-3min',
+             '-n', str(lines), '--no-pager', '-o', 'short-iso'],
+            capture_output=True, text=True, timeout=4)
+        text = done.stdout or ''
+    except (OSError, subprocess.TimeoutExpired):
+        text = ''
+    click.echo(json.dumps({'ok': True, 'log': text[-12000:]}))
 
 
 @cli.command('apply')

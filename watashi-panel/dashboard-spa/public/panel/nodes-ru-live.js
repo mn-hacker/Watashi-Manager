@@ -65,6 +65,9 @@
             liveAt: "\u0416\u0438\u0432\u043e\u0439",
             liveWarp: "\u0416\u0438\u0432\u043e\u0439 \u0436\u0443\u0440\u043d\u0430\u043b WARP",
             liveNode: "\u0416\u0438\u0432\u043e\u0439 \u0436\u0443\u0440\u043d\u0430\u043b \u0443\u0437\u043b\u0430",
+            reading: "\u0427\u0442\u0435\u043d\u0438\u0435 \u0436\u0443\u0440\u043d\u0430\u043b\u0430...",
+            loggingOff: "\u042f\u0434\u0440\u043e \u0441\u0435\u0439\u0447\u0430\u0441 \u043d\u0435 \u043f\u0438\u0448\u0435\u0442 \u0436\u0443\u0440\u043d\u0430\u043b\u044b. \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0436\u0443\u0440\u043d\u0430\u043b \u0434\u043e\u0441\u0442\u0443\u043f\u0430 \u0438\u043b\u0438 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 \u0443\u0440\u043e\u0432\u0435\u043d\u044c \u0436\u0443\u0440\u043d\u0430\u043b\u0430 info \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445 \u0438 \u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f, \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f \u044d\u0442\u043e\u0433\u043e \u0443\u0437\u043b\u0430.",
+            noMatch: "\u041f\u043e\u043a\u0430 \u043d\u0438 \u043e\u0434\u043d\u0430 \u0441\u0442\u0440\u043e\u043a\u0430 \u0436\u0443\u0440\u043d\u0430\u043b\u0430 \u044f\u0434\u0440\u0430 \u043d\u0435 \u0443\u043f\u043e\u043c\u0438\u043d\u0430\u0435\u0442 \u044d\u0442\u043e\u0442 \u0443\u0437\u0435\u043b. \u0412\u043e\u0442 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 \u0441\u0442\u0440\u043e\u043a\u0438 \u044f\u0434\u0440\u0430:",
             soon: "\u0421\u043c\u0435\u043d\u0430 IP \u0434\u043b\u044f WireGuard \u0441\u043a\u043e\u0440\u043e \u043f\u043e\u044f\u0432\u0438\u0442\u0441\u044f.",
             noType: "\u0422\u0438\u043f\u043e\u0432 \u043a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442. \u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u043f\u0440\u043e\u043a\u0441\u0438 \u0432 \u043f\u0430\u043d\u0435\u043b\u0438, \u0437\u0430\u0442\u0435\u043c \u0432\u0435\u0440\u043d\u0438\u0442\u0435\u0441\u044c \u0441\u044e\u0434\u0430."
         };
@@ -371,36 +374,71 @@
 
         var liveTimer = null;
         var liveTarget = 'warp';
-        function livePaint(text) {
+        var liveBusy = false;
+        var liveAbort = null;
+        function livePaint(data) {
             var box = byId('ndLiveText');
+            var text = (data && data.log) || '';
+            if (data && data.hint === 'logging_off') {
+                text = TXT.loggingOff;
+            } else if (data && data.hint === 'no_match') {
+                text = TXT.noMatch + (text ? '\n\n' + text : '');
+            }
+            if (!text) { text = TXT.nothing; }
             var stay = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-            box.textContent = text || TXT.nothing;
+            box.textContent = text;
             if (stay) { box.scrollTop = box.scrollHeight; }
             byId('ndLiveAt').textContent = TXT.liveAt;
         }
+        function liveStop() {
+            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+            if (liveAbort) { try { liveAbort.abort(); } catch (e) {} liveAbort = null; }
+            liveBusy = false;
+        }
         function livePull() {
+            if (liveBusy) { return; }
+            if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
             var url = liveTarget === 'warp' ? URLS.warpLog : URLS.wgLog + '?name=' + encodeURIComponent(liveTarget.slice(3));
-            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', { headers: { 'X-CSRFToken': CSRF } })
+            var ctl = (window.AbortController ? new AbortController() : null);
+            liveBusy = true;
+            liveAbort = ctl;
+            var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 7000);
+            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', {
+                headers: { 'X-CSRFToken': CSRF },
+                signal: ctl ? ctl.signal : undefined
+            })
                 .then(function (r) { return r.json(); })
-                .then(function (data) { livePaint(data.log || ''); })
-                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; });
+                .then(function (data) {
+                    if (data && data.busy) { return; }
+                    if (!data || data.ok === false) {
+                        livePaint({ log: (data && data.log) || TXT.failed, hint: '' });
+                        byId('ndLiveAt').textContent = TXT.failed;
+                        return;
+                    }
+                    livePaint(data);
+                })
+                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; })
+                .then(function () {
+                    clearTimeout(timer);
+                    liveBusy = false;
+                    if (liveAbort === ctl) { liveAbort = null; }
+                });
         }
         window.ndLiveOpen = function (target) {
             liveTarget = target || 'warp';
             byId('ndLiveTitle').textContent = liveTarget === 'warp' ? TXT.liveWarp : TXT.liveNode;
+            byId('ndLiveText').textContent = TXT.reading;
             show('ndLiveModal');
+            liveStop();
             livePull();
-            if (liveTimer) { clearInterval(liveTimer); }
             liveTimer = setInterval(function () {
-                if (!byId('ndLiveModal').classList.contains('show')) {
-                    clearInterval(liveTimer); liveTimer = null; return;
-                }
+                if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
                 livePull();
-            }, 2500);
+            }, 3000);
         };
         window.ndLiveClose = function () {
+            liveStop();
             hide('ndLiveModal');
-            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
         };
 
         // --------------------------------------------------------- routing
@@ -1331,7 +1369,6 @@
                     var box = document.getElementById('ndWgCards');
                     if (box) { box.innerHTML = data.cards; }
                     var grid = document.getElementById('ndGrid');
-                    if (grid) { grid.classList.toggle('nd-solo', wgState.nodes.length === 0); }
                 }
                 var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
                 wgState.active = keep;

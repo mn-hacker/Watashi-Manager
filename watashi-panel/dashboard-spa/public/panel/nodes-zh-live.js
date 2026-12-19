@@ -65,6 +65,9 @@
             liveAt: "\u5b9e\u65f6",
             liveWarp: "WARP \u5b9e\u65f6\u65e5\u5fd7",
             liveNode: "\u8282\u70b9\u5b9e\u65f6\u65e5\u5fd7",
+            reading: "\u6b63\u5728\u8bfb\u53d6\u65e5\u5fd7\u2026",
+            loggingOff: "\u6838\u5fc3\u5f53\u524d\u6ca1\u6709\u5199\u5165\u65e5\u5fd7\u3002\u8bf7\u5728\u8bbe\u7f6e\u4e2d\u5f00\u542f\u8bbf\u95ee\u65e5\u5fd7\u6216\u5c06\u65e5\u5fd7\u7ea7\u522b\u8bbe\u4e3a info\uff0c\u5e76\u5e94\u7528\u66f4\u6539\uff0c\u624d\u80fd\u770b\u5230\u6b64\u8282\u70b9\u7684\u8fde\u63a5\u3002",
+            noMatch: "\u6838\u5fc3\u65e5\u5fd7\u4e2d\u8fd8\u6ca1\u6709\u63d0\u5230\u6b64\u8282\u70b9\u7684\u884c\u3002\u4ee5\u4e0b\u662f\u6838\u5fc3\u6700\u65b0\u7684\u65e5\u5fd7\u884c\uff1a",
             soon: "WireGuard \u7684\u66f4\u6362 IP \u529f\u80fd\u5373\u5c06\u4e0a\u7ebf\u3002",
             noType: "\u8fd8\u6ca1\u6709\u53ef\u7528\u7684\u914d\u7f6e\u7c7b\u578b\u3002\u8bf7\u5148\u5728\u9762\u677f\u4e2d\u542f\u7528\u4e00\u4e2a\u4ee3\u7406\uff0c\u7136\u540e\u518d\u56de\u5230\u8fd9\u91cc\u3002"
         };
@@ -371,36 +374,71 @@
 
         var liveTimer = null;
         var liveTarget = 'warp';
-        function livePaint(text) {
+        var liveBusy = false;
+        var liveAbort = null;
+        function livePaint(data) {
             var box = byId('ndLiveText');
+            var text = (data && data.log) || '';
+            if (data && data.hint === 'logging_off') {
+                text = TXT.loggingOff;
+            } else if (data && data.hint === 'no_match') {
+                text = TXT.noMatch + (text ? '\n\n' + text : '');
+            }
+            if (!text) { text = TXT.nothing; }
             var stay = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-            box.textContent = text || TXT.nothing;
+            box.textContent = text;
             if (stay) { box.scrollTop = box.scrollHeight; }
             byId('ndLiveAt').textContent = TXT.liveAt;
         }
+        function liveStop() {
+            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+            if (liveAbort) { try { liveAbort.abort(); } catch (e) {} liveAbort = null; }
+            liveBusy = false;
+        }
         function livePull() {
+            if (liveBusy) { return; }
+            if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
             var url = liveTarget === 'warp' ? URLS.warpLog : URLS.wgLog + '?name=' + encodeURIComponent(liveTarget.slice(3));
-            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', { headers: { 'X-CSRFToken': CSRF } })
+            var ctl = (window.AbortController ? new AbortController() : null);
+            liveBusy = true;
+            liveAbort = ctl;
+            var timer = setTimeout(function () { if (ctl) { ctl.abort(); } }, 7000);
+            window.fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'lines=150', {
+                headers: { 'X-CSRFToken': CSRF },
+                signal: ctl ? ctl.signal : undefined
+            })
                 .then(function (r) { return r.json(); })
-                .then(function (data) { livePaint(data.log || ''); })
-                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; });
+                .then(function (data) {
+                    if (data && data.busy) { return; }
+                    if (!data || data.ok === false) {
+                        livePaint({ log: (data && data.log) || TXT.failed, hint: '' });
+                        byId('ndLiveAt').textContent = TXT.failed;
+                        return;
+                    }
+                    livePaint(data);
+                })
+                .catch(function () { byId('ndLiveAt').textContent = TXT.failed; })
+                .then(function () {
+                    clearTimeout(timer);
+                    liveBusy = false;
+                    if (liveAbort === ctl) { liveAbort = null; }
+                });
         }
         window.ndLiveOpen = function (target) {
             liveTarget = target || 'warp';
             byId('ndLiveTitle').textContent = liveTarget === 'warp' ? TXT.liveWarp : TXT.liveNode;
+            byId('ndLiveText').textContent = TXT.reading;
             show('ndLiveModal');
+            liveStop();
             livePull();
-            if (liveTimer) { clearInterval(liveTimer); }
             liveTimer = setInterval(function () {
-                if (!byId('ndLiveModal').classList.contains('show')) {
-                    clearInterval(liveTimer); liveTimer = null; return;
-                }
+                if (!byId('ndLiveModal').classList.contains('show')) { liveStop(); return; }
                 livePull();
-            }, 2500);
+            }, 3000);
         };
         window.ndLiveClose = function () {
+            liveStop();
             hide('ndLiveModal');
-            if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
         };
 
         // --------------------------------------------------------- routing
@@ -1331,7 +1369,6 @@
                     var box = document.getElementById('ndWgCards');
                     if (box) { box.innerHTML = data.cards; }
                     var grid = document.getElementById('ndGrid');
-                    if (grid) { grid.classList.toggle('nd-solo', wgState.nodes.length === 0); }
                 }
                 var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
                 wgState.active = keep;
