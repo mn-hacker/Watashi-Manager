@@ -35,9 +35,13 @@
     @media (max-width: 1150px) { .nd-grid { grid-template-columns: 1fr; } }
     /* watashi v12.3.78dev: the two nodes share one row at the same shape, so
        the card inside is a touch tighter everywhere (padding, type, tiles). */
-    .nd-grid.nd-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    /* watashi v12.3.82dev: every card keeps its own height; one card changing
+       size (a message bar, a long name) never stretches the card next to it.
+       With only the WARP card the row is one full-width card. */
+    .nd-grid.nd-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     @media (max-width: 1150px) { .nd-grid.nd-duo { grid-template-columns: 1fr; } }
-    .nd-duo > .nd-card { height: 100%; }
+    .nd-grid.nd-duo.nd-solo { grid-template-columns: minmax(0, 1fr); }
+    .nd-wg-list { display: contents; }
     .nd-duo .nd-card-body { display: flex; flex-direction: column; gap: 9px; padding: 13px 14px; }
     .nd-duo .nd-mark { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
     .nd-duo .nd-name { font-size: 14px; }
@@ -343,7 +347,7 @@
         </form>
     </div>
 
-    <div class="nd-grid nd-duo">
+    <div class="nd-grid nd-duo" id="ndGrid">
         <div class="nd-card animated-item delay-2 nd-up" id="ndCard">
             <div class="nd-beam"></div>
             <div class="nd-card-body">
@@ -440,168 +444,168 @@
         </div>
 
         
-        
-        
-        
-        
-        <div class="nd-card nd-wg-card animated-item delay-2 nd-up" data-node="frankfurt">
-            <div class="nd-beam"></div>
-            <div class="nd-card-body">
-                <div class="nd-card-head">
-                    <div class="nd-id">
-                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
-                        <div class="nd-name-group">
-                            <div class="nd-name nd-ltr">frankfurt</div>
-                            <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
-                        </div>
-                    </div>
-                    <div class="nd-head-side">
-                        <span class="nd-badge up nd-wg-badge"><span class="nd-dot"></span>
-                            <span class="nd-wg-badge-word">کار می‌کند</span></span>
-                        <label class="toggle-switch" title="ترافیک را از این نود بفرست">
-                            <input type="checkbox" data-wg-toggle="1" data-node="frankfurt" onchange="ndWgPower('frankfurt', this.checked)" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-                <div class="nd-path">
-                    <div class="nd-hop">
-                        <span class="nd-hop-k">اندپوینت</span>
-                        <span class="nd-hop-v nd-ltr">198.51.100.7:51820</span>
-                    </div>
-                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
-                    <div class="nd-hop nd-hop-node">
-                        <span class="nd-hop-k">نشانی تونل</span>
-                        <span class="nd-hop-v nd-ltr">10.66.66.2/32</span>
-                    </div>
-                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
-                    <div class="nd-hop">
-                        <span class="nd-hop-k">خروج</span>
-                        <span class="nd-hop-v nd-ltr">198.51.100.7</span>
-                    </div>
-                </div>
-                <div class="nd-tiles">
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
-                        <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="frankfurt">DE</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
-                        <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="frankfurt">Hetzner Online GmbH</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
-                        <span class="nd-tile-v nd-wg-route-say">خاموش</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
-                        <span class="nd-tile-v nd-ltr">xray</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
-                        <span class="nd-tile-v nd-wg-service">کار می‌کند</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
-                        <span class="nd-tile-v">0</span>
-                    </div>
-                </div>
-                <div class="nd-job" style="display: none;">
-                    <i class="fa-solid fa-circle-notch nd-spin"></i>
-                    <span class="nd-job-say nd-ltr"></span>
-                </div>
-                <div class="nd-acts">
-                    <button type="button" class="nd-act ip" onclick="ndWgAct('frankfurt', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
-                    <button type="button" class="nd-act route" onclick="ndWgAct('frankfurt', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
-                    <button type="button" class="nd-act conf" onclick="ndWgAct('frankfurt', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
-                    <button type="button" class="nd-act speed" onclick="ndWgAct('frankfurt', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
-                    <button type="button" class="nd-act log" onclick="ndWgAct('frankfurt', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
-                    <button type="button" class="nd-act del" onclick="ndWgAct('frankfurt', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
+        <div class="nd-wg-list" id="ndWgCards">
+
+
+
+
+<div class="nd-card nd-wg-card animated-item delay-2 nd-up" data-node="frankfurt">
+    <div class="nd-beam"></div>
+    <div class="nd-card-body">
+        <div class="nd-card-head">
+            <div class="nd-id">
+                <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
+                <div class="nd-name-group">
+                    <div class="nd-name nd-ltr">frankfurt</div>
+                    <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
                 </div>
             </div>
-        </div>
-        
-        
-        
-        
-        <div class="nd-card nd-wg-card animated-item delay-3 nd-warn" data-node="amsterdam">
-            <div class="nd-beam"></div>
-            <div class="nd-card-body">
-                <div class="nd-card-head">
-                    <div class="nd-id">
-                        <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
-                        <div class="nd-name-group">
-                            <div class="nd-name nd-ltr">amsterdam</div>
-                            <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
-                        </div>
-                    </div>
-                    <div class="nd-head-side">
-                        <span class="nd-badge warn nd-wg-badge"><span class="nd-dot"></span>
-                            <span class="nd-wg-badge-word">جواب نمی‌دهد</span></span>
-                        <label class="toggle-switch" title="ترافیک را از این نود بفرست">
-                            <input type="checkbox" data-wg-toggle="1" data-node="amsterdam" onchange="ndWgPower('amsterdam', this.checked)" checked>
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
-                <div class="nd-path">
-                    <div class="nd-hop">
-                        <span class="nd-hop-k">اندپوینت</span>
-                        <span class="nd-hop-v nd-ltr">203.0.113.24:51820</span>
-                    </div>
-                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
-                    <div class="nd-hop nd-hop-node">
-                        <span class="nd-hop-k">نشانی تونل</span>
-                        <span class="nd-hop-v nd-ltr">10.66.66.6/32</span>
-                    </div>
-                    <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
-                    <div class="nd-hop">
-                        <span class="nd-hop-k">خروج</span>
-                        <span class="nd-hop-v nd-ltr">203.0.113.24</span>
-                    </div>
-                </div>
-                <div class="nd-tiles">
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
-                        <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="amsterdam">NL</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
-                        <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="amsterdam">DigitalOcean, LLC</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
-                        <span class="nd-tile-v nd-wg-route-say">خاموش</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
-                        <span class="nd-tile-v nd-ltr">xray</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
-                        <span class="nd-tile-v nd-wg-service">جواب نمی‌دهد</span>
-                    </div>
-                    <div class="nd-tile">
-                        <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
-                        <span class="nd-tile-v">0</span>
-                    </div>
-                </div>
-                <div class="nd-job" style="display: none;">
-                    <i class="fa-solid fa-circle-notch nd-spin"></i>
-                    <span class="nd-job-say nd-ltr"></span>
-                </div>
-                <div class="nd-acts">
-                    <button type="button" class="nd-act ip" onclick="ndWgAct('amsterdam', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
-                    <button type="button" class="nd-act route" onclick="ndWgAct('amsterdam', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
-                    <button type="button" class="nd-act conf" onclick="ndWgAct('amsterdam', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
-                    <button type="button" class="nd-act speed" onclick="ndWgAct('amsterdam', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
-                    <button type="button" class="nd-act log" onclick="ndWgAct('amsterdam', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
-                    <button type="button" class="nd-act del" onclick="ndWgAct('amsterdam', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
-                </div>
+            <div class="nd-head-side">
+                <span class="nd-badge up nd-wg-badge"><span class="nd-dot"></span>
+                    <span class="nd-wg-badge-word">کار می‌کند</span></span>
+                <label class="toggle-switch" title="ترافیک را از این نود بفرست">
+                    <input type="checkbox" data-wg-toggle="1" data-node="frankfurt" onchange="ndWgPower('frankfurt', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
             </div>
         </div>
-        
-        
+        <div class="nd-path">
+            <div class="nd-hop">
+                <span class="nd-hop-k">اندپوینت</span>
+                <span class="nd-hop-v nd-ltr">198.51.100.7:51820</span>
+            </div>
+            <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+            <div class="nd-hop nd-hop-node">
+                <span class="nd-hop-k">نشانی تونل</span>
+                <span class="nd-hop-v nd-ltr">10.66.66.2/32</span>
+            </div>
+            <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+            <div class="nd-hop">
+                <span class="nd-hop-k">خروج</span>
+                <span class="nd-hop-v nd-ltr">198.51.100.7</span>
+            </div>
+        </div>
+        <div class="nd-tiles">
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
+                <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="frankfurt">DE</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
+                <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="frankfurt">Hetzner Online GmbH</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
+                <span class="nd-tile-v nd-wg-route-say">خاموش</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
+                <span class="nd-tile-v nd-ltr">xray</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
+                <span class="nd-tile-v nd-wg-service">کار می‌کند</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
+                <span class="nd-tile-v">0</span>
+            </div>
+        </div>
+        <div class="nd-job" style="display: none;">
+            <i class="fa-solid fa-circle-notch nd-spin"></i>
+            <span class="nd-job-say nd-ltr"></span>
+        </div>
+        <div class="nd-acts">
+            <button type="button" class="nd-act ip" onclick="ndWgAct('frankfurt', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
+            <button type="button" class="nd-act route" onclick="ndWgAct('frankfurt', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
+            <button type="button" class="nd-act conf" onclick="ndWgAct('frankfurt', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
+            <button type="button" class="nd-act speed" onclick="ndWgAct('frankfurt', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
+            <button type="button" class="nd-act log" onclick="ndWgAct('frankfurt', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
+            <button type="button" class="nd-act del" onclick="ndWgAct('frankfurt', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="nd-card nd-wg-card animated-item delay-3 nd-warn" data-node="amsterdam">
+    <div class="nd-beam"></div>
+    <div class="nd-card-body">
+        <div class="nd-card-head">
+            <div class="nd-id">
+                <span class="nd-mark" style="background: linear-gradient(140deg, #f59e0bCC, #ef4444CC);"><i class="fa-solid fa-shield-halved"></i></span>
+                <div class="nd-name-group">
+                    <div class="nd-name nd-ltr">amsterdam</div>
+                    <div class="nd-sub">یک خروجی واقعی وایرگارد از کانفیگی که می‌چسبانی؛ اینباندها می‌توانند انتخابش کنند.</div>
+                </div>
+            </div>
+            <div class="nd-head-side">
+                <span class="nd-badge warn nd-wg-badge"><span class="nd-dot"></span>
+                    <span class="nd-wg-badge-word">جواب نمی‌دهد</span></span>
+                <label class="toggle-switch" title="ترافیک را از این نود بفرست">
+                    <input type="checkbox" data-wg-toggle="1" data-node="amsterdam" onchange="ndWgPower('amsterdam', this.checked)" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="nd-path">
+            <div class="nd-hop">
+                <span class="nd-hop-k">اندپوینت</span>
+                <span class="nd-hop-v nd-ltr">203.0.113.24:51820</span>
+            </div>
+            <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+            <div class="nd-hop nd-hop-node">
+                <span class="nd-hop-k">نشانی تونل</span>
+                <span class="nd-hop-v nd-ltr">10.66.66.6/32</span>
+            </div>
+            <span class="nd-arrow"><i class="fa-solid fa-chevron-left"></i></span>
+            <div class="nd-hop">
+                <span class="nd-hop-k">خروج</span>
+                <span class="nd-hop-v nd-ltr">203.0.113.24</span>
+            </div>
+        </div>
+        <div class="nd-tiles">
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-earth-americas"></i> از کجا بیرون می‌آید</span>
+                <span class="nd-tile-v nd-ltr nd-geo-loc" data-geo-node="amsterdam">NL</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-building"></i> ارائه‌دهنده</span>
+                <span class="nd-tile-v nd-ltr nd-geo-org" data-geo-node="amsterdam">DigitalOcean, LLC</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-route"></i> مسیریابی</span>
+                <span class="nd-tile-v nd-wg-route-say">خاموش</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-microchip"></i> موتور</span>
+                <span class="nd-tile-v nd-ltr">xray</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-plug-circle-check"></i> سرویس</span>
+                <span class="nd-tile-v nd-wg-service">جواب نمی‌دهد</span>
+            </div>
+            <div class="nd-tile">
+                <span class="nd-tile-k"><i class="fa-solid fa-diagram-project"></i> پشت این نود</span>
+                <span class="nd-tile-v">0</span>
+            </div>
+        </div>
+        <div class="nd-job" style="display: none;">
+            <i class="fa-solid fa-circle-notch nd-spin"></i>
+            <span class="nd-job-say nd-ltr"></span>
+        </div>
+        <div class="nd-acts">
+            <button type="button" class="nd-act ip" onclick="ndWgAct('amsterdam', 'ip')"><i class="fa-solid fa-arrows-rotate"></i> تغییر آی‌پی</button>
+            <button type="button" class="nd-act route" onclick="ndWgAct('amsterdam', 'route')"><i class="fa-solid fa-route"></i> چه چیزی پشت نود</button>
+            <button type="button" class="nd-act conf" onclick="ndWgAct('amsterdam', 'conf')"><i class="fa-solid fa-sliders"></i> تنظیمات موتور</button>
+            <button type="button" class="nd-act speed" onclick="ndWgAct('amsterdam', 'speed')"><i class="fa-solid fa-gauge-high"></i> تست سرعت</button>
+            <button type="button" class="nd-act log" onclick="ndWgAct('amsterdam', 'live')"><i class="fa-solid fa-terminal"></i> لاگ زنده</button>
+            <button type="button" class="nd-act del" onclick="ndWgAct('amsterdam', 'del')"><i class="fa-solid fa-trash"></i> حذف</button>
+        </div>
+    </div>
+</div>
+</div>
     </div>
 
     <div class="modal-overlay" id="ndWgModal">

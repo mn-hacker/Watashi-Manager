@@ -77,6 +77,12 @@
         var inFlight = null;
         var ticks = 0;
         var jobSince = state.busy ? Date.now() : 0;
+        // watashi v12.3.82dev: the job line is temporary. It shows while the
+        // work runs and for a few seconds after it ends, then goes away so a
+        // finished message never sits on the card forever.
+        var jobHideTimer = null;
+        var jobDoneLine = '';
+        var JOB_LINE_MS = 8000;
 
         function byId(id) { return document.getElementById(id); }
         function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
@@ -212,8 +218,24 @@
             if (node.job_log) { lastLog = node.job_log; }
             
             var jobLine = node.busy ? (node.job_log || TXT.busy) : (node.job_log || '');
+            if (node.busy) {
+                if (jobHideTimer) { window.clearTimeout(jobHideTimer); jobHideTimer = null; }
+                jobDoneLine = '';
+            } else if (jobLine && jobLine === jobDoneLine) {
+                jobLine = '';
+            }
+            if (jobHideTimer) { window.clearTimeout(jobHideTimer); jobHideTimer = null; }
             byId('ndJobSay').textContent = jobLine;
             job.style.display = jobLine ? '' : 'none';
+            if (!node.busy && jobLine) {
+                var shownLine = jobLine;
+                jobHideTimer = window.setTimeout(function () {
+                    jobHideTimer = null;
+                    jobDoneLine = shownLine;
+                    byId('ndJobSay').textContent = '';
+                    byId('ndJob').style.display = 'none';
+                }, JOB_LINE_MS);
+            }
             
             if (node.busy) {
                 if (!jobSince) { jobSince = Date.now(); }
@@ -969,19 +991,10 @@
             btn.disabled = false;
             if (data.ok) {
                 after(data);
-                // watashi v12.3.61dev: a new node stays open on its settings
-                // tab, so the roles, the domain and the configs come next
-                // without opening the card again.
-                if (!wgState.editing) {
-                    wgBy('ndWgOrig').value = body.name;
-                    wgBy('ndWgName').disabled = true;
-                    wgState.editing = body.name;
-                    wgLoad();
-                    ndWgTab('settings');
-                } else {
-                    window.ndHide('ndWgModal');
-                    wgLoad();
-                }
+                // watashi v12.3.82dev: saving a node closes its popup and the
+                // card list refreshes at once, so the new card is right there.
+                window.ndHide('ndWgModal');
+                wgLoad();
             } else {
                 wgSay(data.log || "\u0646\u0648\u062f \u0630\u062e\u06cc\u0631\u0647 \u0646\u0634\u062f.");
             }
@@ -995,15 +1008,32 @@
     wgState.active = null;
     wgState.settings = {};
 
+    // watashi v12.3.82dev: the line on a node card is temporary. It stays while
+    // the work runs and a few seconds after it ends, then it clears itself so
+    // no finished message sits on the card forever.
+    var wgBarTimers = {};
+    var WG_BAR_MS = 8000;
     window.ndWgBar = function (text, spinning, name) {
-        var card = wgCardOf(name || wgState.active);
+        var key = name || wgState.active;
+        var card = wgCardOf(key);
         if (!card) { return; }
         var bar = card.querySelector('.nd-job');
         var box = card.querySelector('.nd-job-say');
+        if (wgBarTimers[key]) { window.clearTimeout(wgBarTimers[key]); delete wgBarTimers[key]; }
         if (box) { box.textContent = text || ''; }
         if (bar) {
             bar.classList.toggle('nd-busy', !!spinning);
             bar.style.display = text || spinning ? '' : 'none';
+        }
+        if (!spinning && text) {
+            wgBarTimers[key] = window.setTimeout(function () {
+                delete wgBarTimers[key];
+                if (!card.isConnected) { return; }
+                var b = card.querySelector('.nd-job');
+                var s = card.querySelector('.nd-job-say');
+                if (s) { s.textContent = ''; }
+                if (b) { b.style.display = 'none'; }
+            }, WG_BAR_MS);
         }
     };
 
@@ -1067,7 +1097,10 @@
             body: JSON.stringify({ csrf_token: CSRF, name: name })
         }).then(function (r) { return r.json(); }).then(function (data) {
             if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
-            window.location.reload();
+            // watashi v12.3.82dev: the card goes away as soon as the node is
+            // removed; no reload needed. The apply notice comes from after().
+            after(data);
+            wgLoad();
         }).catch(function () { ndWgBar(TXT.failed, false, name); });
     };
 
@@ -1290,8 +1323,20 @@
                 settings: r.settings || r.opts || {},
                     };
                 });
+                // watashi v12.3.82dev: the server draws the cards again on every
+                // list refresh, so a saved or deleted node shows on the page at
+                // once — no apply, no reload. With no node only WARP is left and
+                // it takes the whole row.
+                if (typeof data.cards === 'string') {
+                    var box = document.getElementById('ndWgCards');
+                    if (box) { box.innerHTML = data.cards; }
+                    var grid = document.getElementById('ndGrid');
+                    if (grid) { grid.classList.toggle('nd-solo', wgState.nodes.length === 0); }
+                }
                 var keep = wgNodeOf(wgState.active) ? wgState.active : (wgState.nodes[0] ? wgState.nodes[0].name : null);
+                wgState.active = keep;
                 if (keep) { ndWgPick(keep); }
+                wgGeoLoad();
                 var modal = document.getElementById('ndWgModal');
                 if (modal && modal.classList.contains('show') && wgTab === 'settings') { ndWgSettingsFill(); }
             });

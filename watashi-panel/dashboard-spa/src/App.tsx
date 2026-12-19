@@ -1466,7 +1466,10 @@ export default function App() {
       return { key: ROUTES[path] || null, search: at >= 0 ? hash.slice(at) : '' };
     }
 
-    /** The page a real panel address belongs to, if the SPA has that page. */
+    /** The page a real panel address belongs to, if the SPA has that page.
+     *  A sub-address of a page (actions/apply_configs, actions/log_key) belongs
+     *  to that page, so posting it from another page lands on that page's own
+     *  address instead of staying on the page the form was sent from. */
     function pageForUrl(url: URL): PageKey | null {
       if (!panelPages) return null;
       const path = url.pathname.replace(/\/+$/, '');
@@ -1476,7 +1479,10 @@ export default function App() {
         const target = panelPages![key];
         if (!target) return;
         const own = new URL(target, location.origin).pathname.replace(/\/+$/, '');
-        if (own === path && own.length > bestLen) { best = key; bestLen = own.length; }
+        if ((own === path || path.startsWith(own + '/')) && own.length > bestLen) {
+          best = key;
+          bestLen = own.length;
+        }
       });
       return best as PageKey | null;
     }
@@ -1611,9 +1617,10 @@ export default function App() {
         if (!page) { page = pageForUrl(url) || here; search = ''; }
         const key = page || here;
         if (!key) return;
-        // the panel drew the answer itself (a wizard step): draw that, because
-        // asking for the page again would start it over at the first step
-        if (html && !res.redirected && key === here) postedPage = { key, html };
+        // the panel drew the answer itself (a wizard step, the apply result):
+        // draw that under its own page, because asking for the page again
+        // would start it over or show a different page than the answer
+        if (html && !res.redirected && key) postedPage = { key, html };
         // the post changed rows, a setting or the session: the kept copies of
         // these pages would draw the old answer over it
         dropPage(key);

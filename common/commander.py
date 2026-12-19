@@ -656,17 +656,20 @@ def test_connect(core: str, download: bool = False):
     import tempfile
     import subprocess
     import socket
-    import urllib.request
     assert core in ('xray', 'singbox'), f"Error: {core} is not a core"
     candidate = ws_probe(click.get_text_stream('stdin').read(WS_CONNECT_MAX + 1))
     outbound = candidate['outbound']
-    tag = outbound.get('tag', 'probe')
     port = ws_free_port()
+    tag = outbound.get('tag') or 'probe'
+    outbound['tag'] = tag
+    # watashi v12.3.82dev: a fixed fallback tag clashed when the candidate
+    # itself was tagged 'direct' (xray refused to start: existing tag found)
+    direct_tag = f'ws-probe-direct-{port}'
     if core == 'xray':
         config = {'log': {'loglevel': 'warning'},
                   'inbounds': [{'tag': 'probe-in', 'listen': '127.0.0.1', 'port': port, 'protocol': 'socks',
                                 'settings': {'auth': 'noauth', 'udp': False}}],
-                  'outbounds': [outbound, {'tag': 'direct', 'protocol': 'freedom'}],
+                  'outbounds': [outbound, {'tag': direct_tag, 'protocol': 'freedom'}],
                   'routing': {'domainStrategy': 'AsIs',
                               'rules': [{'type': 'field', 'ip': ['1.1.1.1'], 'outboundTag': 'direct'},
                                         {'type': 'field', 'domain': ['domain:ipify.org'], 'outboundTag': 'direct'}]}}
@@ -683,7 +686,7 @@ def test_connect(core: str, download: bool = False):
         config = {'log': {'level': 'warn'},
                   'inbounds': [{'type': 'socks', 'tag': 'probe-in', 'listen': '127.0.0.1',
                                 'listen_port': port}],
-                  'outbounds': [outbound, {'type': 'direct', 'tag': 'direct'}],
+                  'outbounds': [outbound, {'type': 'direct', 'tag': direct_tag}],
                   'route': {'auto_detect_interface': True, 'final': tag}}
         tmp = tempfile.mkdtemp(prefix='watashi-probe-')
         with open(os.path.join(tmp, '01_probe.json'), 'w') as handle:
@@ -696,54 +699,78 @@ def test_connect(core: str, download: bool = False):
         proc = subprocess.Popen([binary, 'run', '-c', os.path.join(tmp, '01_probe.json')],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = {'ok': False, 'exit_ip': '', 'country': '', 'latency_ms': None, 'mbps': None, 'log': ''}
+    last_err = ''
+
+    def via_tunnel(url, timeout):
+        # watashi v12.3.82dev: curl speaks SOCKS natively; urllib has no SOCKS
+        # handler without PySocks, so the old opener failed on every attempt
+        # and both the connect test and the speed test always came back empty.
+        try:
+            done = subprocess.run(
+                ['curl', '-sS', '--max-time', str(timeout), '--socks5-hostname',
+                 f'127.0.0.1:{port}', url],
+                capture_output=True, text=True, timeout=timeout + 4)
+        except (OSError, subprocess.TimeoutExpired) as problem:
+            return False, '', str(problem)
+        if done.returncode != 0:
+            return False, done.stdout or '', (done.stderr or '').strip() or f'curl exit {done.returncode}'
+        return True, done.stdout or '', ''
+
     try:
         import time
         time.sleep(1.2)  # the core's warm up
         deadline = time.time() + (WS_CONNECT_TIMEOUT - 3)
         while time.time() < deadline:
-            try:
-                started = time.time()
-                # the socks of the probe core; ipify answers with the exit IP
-                proxy = urllib.request.ProxyHandler({'http': f'socks5h://127.0.0.1:{port}',
-                                                     'https': f'socks5h://127.0.0.1:{port}'})
-                opener = urllib.request.build_opener(proxy)
-                with opener.open('https://api.ipify.org?format=json', timeout=6) as answer:
-                    body = json.loads(answer.read().decode())
-                report['exit_ip'] = str(body.get('ip') or '')
-                report['latency_ms'] = int((time.time() - started) * 1000)
-                report['ok'] = bool(report['exit_ip'])
-                # the country: the free ipapi answer, best effort
-                if report['ok']:
-                    try:
-                        with opener.open(f'http://ip-api.com/json/{report["exit_ip"]}', timeout=6) as answer:
-                            geo = json.loads(answer.read().decode())
-                        report['country'] = str(geo.get('countryCode') or '')
-                    except Exception:
-                        pass
-                # the rate: a real body pulled through the same tunnel, only
-                # when the caller asked for it (the WireGuard card's speed test)
-                if download and report['ok']:
-                    try:
-                        got = 0
-                        started_dl = time.time()
-                        with opener.open('https://speed.cloudflare.com/__down?bytes=10000000',
-                                         timeout=20) as answer:
-                            while True:
-                                piece = answer.read(65536)
-                                if not piece:
-                                    break
-                                got += len(piece)
-                        seconds = max(time.time() - started_dl, 0.001)
-                        report['mbps'] = round(got * 8 / seconds / 1000000, 1)
-                    except Exception:
-                        report['mbps'] = None
-                break
-            except Exception:
+            started = time.time()
+            good, body, err = via_tunnel('https://api.ipify.org?format=json', 6)
+            if not good:
+                last_err = err
                 time.sleep(0.6)
+                continue
+            try:
+                data = json.loads(body)
+            except ValueError:
+                last_err = 'ipify answered with something that is not JSON'
+                time.sleep(0.6)
+                continue
+            report['exit_ip'] = str(data.get('ip') or '')
+            report['latency_ms'] = int((time.time() - started) * 1000)
+            report['ok'] = bool(report['exit_ip'])
+            # the country: the free ipapi answer, best effort
+            if report['ok']:
+                good, geo_body, _ = via_tunnel(f'http://ip-api.com/json/{report["exit_ip"]}', 6)
+                if good:
+                    try:
+                        geo = json.loads(geo_body)
+                        report['country'] = str(geo.get('countryCode') or '')
+                    except ValueError:
+                        pass
+            # the rate: a real body pulled through the same tunnel, only when
+            # the caller asked for it (the WireGuard card's speed test)
+            if download and report['ok']:
+                try:
+                    done = subprocess.run(
+                        ['curl', '-sS', '--max-time', '30', '--socks5-hostname',
+                         f'127.0.0.1:{port}', '-o', os.devnull,
+                         '-w', '%{size_download} %{time_total}',
+                         'https://speed.cloudflare.com/__down?bytes=10000000'],
+                        capture_output=True, text=True, timeout=36)
+                    bits = (done.stdout or '').strip().split()
+                    if len(bits) >= 2:
+                        got, seconds = float(bits[0]), max(float(bits[1]), 0.001)
+                        if got > 0:
+                            report['mbps'] = round(got * 8 / seconds / 1000000, 1)
+                    if report['mbps'] is None:
+                        last_err = (done.stderr or '').strip() or 'the download did not answer'
+                except (OSError, subprocess.TimeoutExpired, ValueError):
+                    report['mbps'] = None
+            break
     finally:
         proc.terminate()
         try:
             report['log'] = (proc.stdout.read() or '')[:500] if proc.stdout else ''
+            if not report['ok'] and last_err:
+                report['log'] = ((report['log'] or '') + '\nprobe: ' + last_err).strip()[:500]
         except Exception:
             pass
         try:
