@@ -74,12 +74,23 @@
                 <a href="#tunnel" class="nav-item "><i class="fa-solid fa-route"></i> <span class="nav-text">تانل</span></a>
                 
                 <a href="#nodes" class="nav-item "><i class="fa-solid fa-circle-nodes"></i> <span class="nav-text">نودها</span></a>
-                
-                
-                
-                
-                
-                
+            </div>
+        </div>
+        
+
+        
+        <div class="nav-item-group " id="navAdvGroup" data-ws-adv-group>
+            <div class="nav-item-header " onclick="document.querySelectorAll('.nav-item-group').forEach(el => { if(el !== this.parentElement) el.classList.remove('open') }); this.parentElement.classList.toggle('open');">
+                <div class="nav-header-left">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="nav-text">حالت پیشرفته</span>
+                </div>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="nav-accordion">
+                <a href="#inbounds" class="nav-item "><i class="fa-solid fa-plug-circle-bolt"></i> <span class="nav-text">اینباندها</span></a>
+                <a href="#outbounds" class="nav-item "><i class="fa-solid fa-paper-plane"></i> <span class="nav-text">اوتباندها</span></a>
+                <a href="#routing" class="nav-item "><i class="fa-solid fa-route"></i> <span class="nav-text">مسیریابی</span></a>
             </div>
         </div>
         

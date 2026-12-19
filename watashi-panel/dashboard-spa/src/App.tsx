@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage' | 'bot' | 'quicksetup';
+type PageKey = 'dashboard' | 'monitoring' | 'usage' | 'users' | 'admins' | 'account' | 'domains' | 'proxies' | 'health' | 'tunnels' | 'nodes' | 'settings' | 'actions' | 'backup' | 'cores' | 'api' | 'personalize' | 'userpage' | 'bot' | 'quicksetup' | 'inbounds' | 'outbounds' | 'routing';
 
 interface PageDef {
   fragment: string;
@@ -72,10 +72,13 @@ const PAGES: Record<PageKey, PageDef> = {
   userpage: { fragment: 'panel/userpage.html', live: 'panel/userpage-live.js', title: 'صفحهٔ کاربر', links: ['#userpage'] },
   bot: { fragment: 'panel/bot.html', live: 'panel/bot-live.js', title: 'ربات تلگرام', links: ['#bot'] },
   quicksetup: { fragment: 'panel/quicksetup.html', live: 'panel/quicksetup-live.js', title: 'راه‌اندازی سریع', links: ['#quicksetup'] },
+  inbounds: { fragment: 'panel/inbounds.html', live: 'panel/inbounds-live.js', title: 'اینباندها', links: ['#inbounds'] },
+  outbounds: { fragment: 'panel/outbounds.html', live: 'panel/outbounds-live.js', title: 'اوتباندها', links: ['#outbounds'] },
+  routing: { fragment: 'panel/routing.html', live: 'panel/routing-live.js', title: 'مسیریابی', links: ['#routing'] },
 };
 
 /** Menu links that map to a page ported into the SPA. Everything else inert. */
-const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage', '#bot': 'bot', '#quicksetup': 'quicksetup' };
+const ROUTES: Record<string, PageKey> = { '#dashboard': 'dashboard', '#monitoring': 'monitoring', '#usage': 'usage', '#users': 'users', '#admins': 'admins', '#account': 'account', '#domains': 'domains', '#proxies': 'proxies', '#health': 'health', '#tunnel': 'tunnels', '#tunnels': 'tunnels', '#nodes': 'nodes', '#settings': 'settings', '#actions': 'actions', '#backup': 'backup', '#cores': 'cores', '#api': 'api', '#personalize': 'personalize', '#userpage': 'userpage', '#bot': 'bot', '#quicksetup': 'quicksetup', '#inbounds': 'inbounds', '#outbounds': 'outbounds', '#routing': 'routing' };
 
 interface PageScope {
   timers: Set<number>;
@@ -509,6 +512,38 @@ function ensureApiStub() {
         return JSON.stringify({ ok: true, log: 'The config was saved. Apply it when you are ready.', error: '', needs_apply: true });
       }
       if (url.includes('nodes/wg-node/')) return JSON.stringify({ ok: true, log: 'The node answered in 84 ms.', error: '' });
+      /* the advanced mode pages: the preview has no panel backend behind the
+         switch, the API keys or the four advanced pages */
+      if (url.includes('advmode/set')) {
+        let req: any = {};
+        try { req = JSON.parse(String((init && init.body) || '{}')); } catch { req = {}; }
+        return JSON.stringify({ ok: true, mode: req.mode === 'advanced' ? 'advanced' : 'simple',
+          message: 'The mode was switched.', go: '' });
+      }
+      if (url.includes('advkeys/list')) {
+        return JSON.stringify({ ok: true, keys: [
+          { id: 1, name: 'CI deploy', prefix: 'wtk_3f7c…', scopes: ['read', 'configs'], enable: true, last_used_at: '2026-12-18 09:12:00' },
+          { id: 2, name: 'Old desk', prefix: 'wtk_91de…', scopes: ['read'], enable: false, last_used_at: '' },
+        ] });
+      }
+      if (url.includes('advkeys/create')) {
+        return JSON.stringify({ ok: true, token: 'wtk_demo_00000000000000000000000000000000',
+          message: 'The key was created. Copy it now: it will not be shown again.' });
+      }
+      if (url.includes('advkeys/revoke') || url.includes('advkeys/toggle')) {
+        return JSON.stringify({ ok: true, message: 'Done' });
+      }
+      if (url.includes('inbounds/state')) {
+        return JSON.stringify({ ok: true, state: { rows: [], rev: 'demo', running: true,
+          status: { state: 'ok', rejected: [], held: [], lines: [] }, log: '', applied: true,
+          mode: { advanced: true, keep: true, on: true } }, error: '' });
+      }
+      if (url.includes('outbounds/')) {
+        return JSON.stringify({ ok: true, rows: [], error: '', message: 'Done', log: '' });
+      }
+      if (url.includes('routing/')) {
+        return JSON.stringify({ ok: true, rows: [], error: '', message: 'Done', log: '' });
+      }
       if (url.includes('api-guide/facts/')) {
         return JSON.stringify({
           root: 'https://demo.watashi-panel.net/GqNpzzps9wiLJ7z',
@@ -611,13 +646,13 @@ const MISSING_TEXT: Record<Lang, { title: string; body: string; retry: string }>
 const TITLE_TEXT: Record<Lang, Partial<Record<PageKey, string>>> = {
   fa: {},
   en: {
-    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', admins: 'Admins', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', bot: 'Telegram Bot', quicksetup: 'Quick Setup',
+    dashboard: 'Dashboard', monitoring: 'Monitoring', usage: 'Usage', users: 'Users', admins: 'Admins', account: 'My Account', domains: 'Domains', proxies: 'Proxies', health: 'Config Health', tunnels: 'Tunnels', nodes: 'Nodes', settings: 'Settings', actions: 'Actions', backup: 'Backup & Restore', cores: 'Cores', api: 'API', personalize: 'Personalization', userpage: 'User Page', bot: 'Telegram Bot', quicksetup: 'Quick Setup', inbounds: 'Inbounds', outbounds: 'Outbounds', routing: 'Routing',
   },
   ru: {
-    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', admins: 'Админы', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', bot: 'Телеграм-бот', quicksetup: 'Быстрая настройка',
+    dashboard: 'Панель', monitoring: 'Мониторинг', usage: 'Трафик', users: 'Пользователи', admins: 'Админы', account: 'Мой аккаунт', domains: 'Домены', proxies: 'Прокси', health: 'Проверка конфигов', tunnels: 'Туннели', nodes: 'Узлы', settings: 'Настройки', actions: 'Действия', backup: 'Резервная копия', cores: 'Ядра', api: 'API', personalize: 'Персонализация', userpage: 'Страница пользователя', bot: 'Телеграм-бот', quicksetup: 'Быстрая настройка', inbounds: 'Инбаунды', outbounds: 'Аутбаунды', routing: 'Маршрутизация',
   },
   zh: {
-    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', admins: '管理员', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', bot: 'Telegram 机器人', quicksetup: '快速设置',
+    dashboard: '仪表板', monitoring: '监控', usage: '用量', users: '用户', admins: '管理员', account: '我的账户', domains: '域名', proxies: '代理', health: '配置健康', tunnels: '隧道', nodes: '节点', settings: '设置', actions: '操作', backup: '备份与恢复', cores: '内核', api: 'API', personalize: '个性化', userpage: '用户页面', bot: 'Telegram 机器人', quicksetup: '快速设置', inbounds: '入站', outbounds: '出站', routing: '路由',
   },
 };
 function installStyles() {
@@ -945,6 +980,8 @@ export default function App() {
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': 'Simple', 'پیشرفته': 'Advanced',
         'حالت ساده یا پیشرفته': 'Simple or advanced mode',
         'سیستم': 'System', 'ربات تلگرام': 'Telegram Bot', 'مانیتورینگ ': 'Monitoring',
+        'حالت پیشرفته': 'Advanced mode', 'اینباندها': 'Inbounds', 'اوتباندها': 'Outbounds',
+        'مسیریابی': 'Routing', 'تنظیمات پیشرفته': 'Advanced settings',
       },
       ru: {
         'نمای کلی': 'Обзор', 'داشبورد': 'Панель', 'مانیتورینگ': 'Мониторинг', 'مصرف': 'Трафик',
@@ -957,6 +994,8 @@ export default function App() {
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': 'Простой', 'پیشرفته': 'Расширенный',
         'حالت ساده یا پیشرفته': 'Простой или расширенный режим',
         'سیستم': 'Система', 'ربات تلگرام': 'Телеграм-бот',
+        'حالت پیشرفته': 'Расширенный режим', 'اینباندها': 'Инбаунды', 'اوتباندها': 'Аутбаунды',
+        'مسیریابی': 'Маршрутизация', 'تنظیمات پیشرفته': 'Расширенные настройки',
       },
       zh: {
         'نمای کلی': '总览', 'داشبورد': '仪表板', 'مانیتورینگ': '监控', 'مصرف': '用量',
@@ -969,6 +1008,8 @@ export default function App() {
         'راست‌چین': 'RTL', 'چپ‌چین': 'LTR', 'ساده': '简单', 'پیشرفته': '高级',
         'حالت ساده یا پیشرفته': '简单或高级模式',
         'سیستم': '系统', 'ربات تلگرام': 'Telegram 机器人',
+        'حالت پیشرفته': '高级模式', 'اینباندها': '入站', 'اوتباندها': '出站',
+        'مسیریابی': '路由', 'تنظیمات پیشرفته': '高级设置',
       },
     };
 
@@ -1143,6 +1184,15 @@ export default function App() {
       try {
         const info = await readShellInfo();
         if (!info) return;
+        if (typeof info.mode === 'string') advMode = info.mode === 'advanced';
+        if (typeof info.can_advanced === 'boolean') advAllowed = info.can_advanced;
+        applyModeChrome();
+        hideForbiddenDoors();
+        const curKey = hashKey(location.hash).key;
+        if (curKey && advBlocked(curKey)) {
+          history.replaceState(null, '', '#dashboard');
+          void renderPage('dashboard', false, '');
+        }
         const name = String(info.name || info.username || '');
         if (!name) return;
         document.querySelectorAll('#ws-root .ws-prof-name, #ws-root .ws-prof-head-name').forEach((el) => {
@@ -1199,11 +1249,78 @@ export default function App() {
           });
         });
       });
-      document.querySelectorAll('#sidebar .nav-accordion').forEach((group) => {
+      document.querySelectorAll('#sidebar .nav-accordion, #sidebar .nav-item-group').forEach((group) => {
+        if (group.id === 'navAdvGroup') return;
         const items = group.querySelectorAll('a[href^="#"]');
         const shown = Array.from(items).filter((el) => (el as HTMLElement).style.display !== 'none');
         if (items.length && !shown.length) (group as HTMLElement).style.display = 'none';
       });
+    }
+
+    const ADV_PAGES: PageKey[] = ['inbounds', 'outbounds', 'routing'];
+    let advMode = true;
+    let advAllowed = true;
+
+    /** The advanced mode group and the header pill follow this admin's own
+     *  mode; the group stays hidden in the simple mode and for accounts that
+     *  may not enter the advanced pages. */
+    function applyModeChrome() {
+      const group = document.getElementById('navAdvGroup');
+      if (group) (group as HTMLElement).style.display = (advAllowed && advMode) ? '' : 'none';
+      const pill = document.getElementById('wsModePill');
+      if (pill) {
+        (pill as HTMLElement).style.display = advAllowed ? '' : 'none';
+        pill.classList.toggle('adv', advMode);
+        const span = pill.querySelector('span');
+        if (span) span.textContent = advMode ? 'پیشرفته' : 'ساده';
+        const icon = pill.querySelector('i');
+        if (icon) icon.className = 'fa-solid ' + (advMode ? 'fa-sliders' : 'fa-wand-magic-sparkles');
+        pill.setAttribute('onclick', 'wsModeAsk(' + (advMode ? "'simple'" : "'advanced'") + ')');
+        const btn = pill as HTMLButtonElement;
+        btn.setAttribute('aria-pressed', advMode ? 'true' : 'false');
+      }
+      translateChrome();
+    }
+
+    function advBlocked(key: PageKey): boolean {
+      return ADV_PAGES.indexOf(key) !== -1 && (!advAllowed || !advMode);
+    }
+
+    async function askMode(target: string) {
+      const want = target === 'advanced' ? 'advanced' : 'simple';
+      const w = window as any;
+      if (!PANEL_BASE) {
+        advMode = want === 'advanced';
+        applyModeChrome();
+        const cur = hashKey(location.hash).key;
+        if (!advMode && cur && ADV_PAGES.indexOf(cur) !== -1) location.hash = '#dashboard';
+        else if (advMode && (!cur || cur === 'dashboard')) location.hash = '#inbounds';
+        return;
+      }
+      try {
+        const info = await readShellInfo();
+        const csrf = (info && info.csrf) || '';
+        const res = await fetch(PANEL_BASE + 'advmode/set', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRFToken': csrf },
+          body: JSON.stringify({ mode: want, csrf_token: csrf }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          const err = (data.errors && data.errors[0]) || (data.message || 'Error');
+          if (typeof w.wsToast === 'function') w.wsToast(String(err), 'error');
+          return;
+        }
+        advMode = want === 'advanced';
+        if (info) info.mode = want;
+        applyModeChrome();
+        const cur = hashKey(location.hash).key;
+        if (!advMode && cur && ADV_PAGES.indexOf(cur) !== -1) location.hash = '#dashboard';
+        else if (advMode && (!cur || cur === 'dashboard')) location.hash = '#inbounds';
+        if (typeof w.wsToast === 'function' && data.message) w.wsToast(String(data.message), 'success');
+      } catch {
+        if (typeof w.wsToast === 'function') w.wsToast('Error', 'error');
+      }
     }
 
     /** A page asked for twice before the first answer arrives (the boot starts
@@ -1322,6 +1439,10 @@ export default function App() {
     async function renderPage(key: PageKey, force = false, search = '') {
       const container = document.getElementById('ws-page');
       if (!container) { pending = { key, search }; return; }
+      if (advBlocked(key)) {
+        history.replaceState(null, '', '#dashboard');
+        key = 'dashboard';
+      }
       if (router.key === key && router.search === search && !force) { syncChrome(key); return; }
       const token = ++router.token;
       const startedAt = performance.now();
@@ -1412,6 +1533,10 @@ export default function App() {
         return;
       }
       container.classList.add('ws-entering');
+      // the page's own styles go in before its markup: a popup hidden only by
+      // those styles (opacity/visibility with a transition) would otherwise be
+      // drawn for a frame and then fade away on the first paint
+      if (real) installPageAssets(real.links, real.styles);
       container.innerHTML = frag;
       router.key = key;
       router.search = search;
@@ -1422,7 +1547,6 @@ export default function App() {
       // leave the page at the entering opacity, which reads as a blank frame
       requestAnimationFrame(() => { if (!gone) container.classList.remove('ws-entering'); });
       if (real) {
-        installPageAssets(real.links, real.styles);
         for (const src of real.srcs) await loadScriptSrc(src);
         if (token !== router.token || gone) return;
         const scope = newScope();
@@ -1777,6 +1901,8 @@ export default function App() {
       w.WS_DIR_RTL = 'راست‌چین';
       w.WS_DIR_LTR = 'چپ‌چین';
       w.wsDemoTick = demoStats;
+      w.wsModeAsk = askMode;
+      if (!PANEL_BASE) applyModeChrome();
 
       // the shell's own scripts run once and stay for the whole session; the
       // page scripts are a different matter and are stopped on every switch

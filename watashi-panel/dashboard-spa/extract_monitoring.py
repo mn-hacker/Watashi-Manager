@@ -34,7 +34,7 @@ def load_po(path):
 
     def flush():
         nonlocal msgid, msgstr
-        if msgid is not None and msgstr:
+        if msgid and msgstr:
             pairs[msgid] = msgstr
         msgid, msgstr = None, None
 
@@ -227,6 +227,36 @@ API_TARGETS = {
     'admin.PersonalizeAdmin:save': 'personalize/save',
     'admin.UserPageAdmin:save': 'userpage/save',
     'admin.UserPageAdmin:design': 'userpage/design',
+    'admin.AdvKeysAdmin:list_keys': 'advkeys/list',
+    'admin.AdvKeysAdmin:create': 'advkeys/create',
+    'admin.AdvKeysAdmin:revoke': 'advkeys/revoke',
+    'admin.AdvKeysAdmin:toggle': 'advkeys/toggle',
+    'admin.AdvancedModeAdmin:state': 'advmode/state',
+    'admin.AdvancedModeAdmin:set_mode': 'advmode/set',
+    'admin.InboundAdmin:index': 'inbounds/',
+    'admin.InboundAdmin:state': 'inbounds/state',
+    'admin.InboundAdmin:keys': 'inbounds/keys',
+    'admin.InboundAdmin:port': 'inbounds/port',
+    'admin.InboundAdmin:check': 'inbounds/check',
+    'admin.InboundAdmin:save': 'inbounds/save',
+    'admin.InboundAdmin:toggle': 'inbounds/toggle',
+    'admin.InboundAdmin:delete': 'inbounds/delete',
+    'admin.InboundAdmin:apply': 'inbounds/apply',
+    'admin.InboundAdmin:mode': 'inbounds/mode',
+    'admin.OutboundAdmin:index': 'outbounds/',
+    'admin.OutboundAdmin:save': 'outbounds/save',
+    'admin.OutboundAdmin:delete': 'outbounds/delete',
+    'admin.OutboundAdmin:toggle': 'outbounds/toggle',
+    'admin.OutboundAdmin:test': 'outbounds/test',
+    'admin.OutboundAdmin:rows': 'outbounds/rows',
+    'admin.OutboundAdmin:connect': 'outbounds/connect',
+    'admin.OutboundAdmin:fallbacks': 'outbounds/fallbacks',
+    'admin.RoutingAdmin:index': 'routing/',
+    'admin.RoutingAdmin:save': 'routing/save',
+    'admin.RoutingAdmin:delete': 'routing/delete',
+    'admin.RoutingAdmin:toggle': 'routing/toggle',
+    'admin.RoutingAdmin:move': 'routing/move',
+    'admin.RoutingAdmin:test': 'routing/test',
     'admin.BotAdmin:state': 'bot/state',
     'admin.BotAdmin:save': 'bot/save',
     'admin.BotAdmin:disconnect': 'bot/disconnect',
@@ -267,6 +297,7 @@ def make_env():
         gettext=lambda s, **kw: (dic_for(CUR_LANG[0]).get(s, s) % kw if kw else dic_for(CUR_LANG[0]).get(s, s)),
         hurl_for=lambda endpoint, **kw: (API_TOKEN + API_TARGETS[endpoint]) if endpoint in API_TARGETS else ROUTES.get(endpoint, '#'),
         url_for=lambda endpoint, **kw: './' + kw.get('filename', ''),
+        ws_layout_csrf=lambda: '',
     )
     for name in ('u', 'n'):
         env.filters[name] = lambda v, *a, **k: v

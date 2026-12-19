@@ -62,6 +62,9 @@ ROUTES = {
     'admin.TunnelAdmin:index': '#tunnel',
     'admin.NodesAdmin:index': '#nodes',
     'flask.domain.index_view': '#domains',
+    'admin.InboundAdmin:index': '#inbounds',
+    'admin.OutboundAdmin:index': '#outbounds',
+    'admin.RoutingAdmin:index': '#routing',
 }
 
 def strip_comments(text):
@@ -227,10 +230,13 @@ shell = strip_set(shell)
 shell = re.sub(r'\{% set .*?%\}', '', shell, flags=re.S)
 # inner tags first: active page is the dashboard, so open/active marks resolve to it
 shell = re.sub(r'\{% if _ap in _overview %\}(.*?)\{% endif %\}', r'\1', shell, flags=re.S)
-shell = re.sub(r'\{% if _ap in (_access|_network|_system) %\}(.*?)\{% endif %\}', '', shell, flags=re.S)
+shell = re.sub(r'\{% if _ap in (_access|_network|_system|_advanced) %\}(.*?)\{% endif %\}', '', shell, flags=re.S)
 shell = re.sub(r"\{% if _ap == 'dashboard' %\}(.*?)\{% endif %\}", r'\1', shell, flags=re.S)
 shell = re.sub(r"\{% if _ap == '[a-z_]+' %\}(.*?)\{% endif %\}", '', shell, flags=re.S)
 shell = re.sub(r'\{% if _wm\.advanced %\}(.*?)\{% endif %\}', '', shell, flags=re.S)
+# the advanced menu group exists only for an admin granted an advanced page;
+# the SPA hides it again when the account has no such capability
+shell = re.sub(r'\{% if ws_can_advanced\(\) %\}(.*?)\{% endif %\}', r'\1', shell, flags=re.S)
 # a full admin: every capability door stays (no nested tags left above)
 shell = re.sub(r"\{% if ws_can\('[^']+'\)\s*%\}(.*?)\{% endif %\}", r'\1', shell, flags=re.S)
 # now the advanced-mode doors have no nested tags: drop them for the simple mode

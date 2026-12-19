@@ -97,6 +97,7 @@ def render_lang(app, lang):
                     ap_total=sum(one['n'] for one in groups),
                     ap_mine=sum(1 for one in groups for row in one['rows'] if row['mine']),
                     ap_bot=False,
+                    can_advkeys=True,
                     ap_docs=PANEL_TOKEN + 'api/docs',
                 )
                 return html

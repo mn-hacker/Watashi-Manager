@@ -1,0 +1,617 @@
+<style id="watashi-spa-page-head">.page-head { margin-bottom: 24px; } @media (max-width: 768px) { .page-head { margin-bottom: 18px; } }</style><div class="page-head" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;"><div class="page-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+<button type="button" class="btn btn-primary" id="ibRefreshBtn" onclick="ibRefresh(true)"><i class="fa-solid fa-rotate"></i> بروزرسانی</button>
+<button type="button" class="btn btn-green" id="ibNewBtn" onclick="ibNew()"><i class="fa-solid fa-plus"></i> اینباند جدید</button>
+</div></div>
+<style>
+    .ib-wrap { display: flex; flex-direction: column; gap: 13px; padding-bottom: 16px;
+        --ib-cyan: rgb(var(--ws-b-400)); --ib-violet: rgb(var(--ws-a-600)); --ib-green: #10b981; --ib-amber: #f59e0b; --ib-red: #ef4444; --ib-blue: #3b82f6; }
+
+    .ib-banner { position: relative; overflow: hidden; background:
+            radial-gradient(120% 180% at 100% 0%, rgb(var(--ws-a-600) / 0.12), transparent 60%), var(--bg-card);
+        border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 15px; display: flex;
+        align-items: flex-start; gap: 12px; color: var(--text-muted); font-size: 12px; line-height: 1.9; }
+    .ib-banner > i { color: var(--ib-violet); font-size: 15px; flex-shrink: 0; margin-top: 4px; }
+    .ib-banner b { color: var(--text-main); font-weight: 600; }
+    .ib-banner .ib-banner-text { flex: 1; min-width: 0; }
+    .ib-banner .ib-banner-text p { margin: 0; }
+    .ib-banner .ib-banner-text p + p { margin-top: 4px; }
+    .ib-banner.ib-simple { border-color: rgba(245, 158, 11, 0.45); background:
+            radial-gradient(120% 180% at 100% 0%, rgba(245, 158, 11, 0.14), transparent 60%), var(--bg-card); }
+    .ib-banner.ib-simple > i { color: var(--ib-amber); }
+    .ib-banner .btn { flex-shrink: 0; align-self: center; white-space: nowrap; }
+
+    .ib-bar { display: none; border-radius: 14px; padding: 12px 15px; border: 1px solid var(--border-color);
+        background: var(--bg-card); font-size: 12.5px; color: var(--text-main); line-height: 1.85; }
+    .ib-bar.show { display: block; }
+    .ib-bar-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ib-bar-top > i { font-size: 15px; }
+    .ib-bar-text { flex: 1; min-width: 200px; }
+    .ib-bar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ib-bar.run { border-color: rgba(59, 130, 246, 0.5); }
+    .ib-bar.run .ib-bar-top > i { color: var(--ib-blue); }
+    .ib-bar.wait { border-color: rgba(245, 158, 11, 0.5); }
+    .ib-bar.wait .ib-bar-top > i { color: var(--ib-amber); }
+    .ib-bar.bad { border-color: rgba(239, 68, 68, 0.5); }
+    .ib-bar.bad .ib-bar-top > i { color: var(--ib-red); }
+    .ib-bar ul { margin: 8px 0 0; padding-inline-start: 22px; color: var(--text-muted); font-size: 12px; }
+    .ib-bar ul li b { color: var(--text-main); }
+    .ib-bar ul li code { direction: ltr; unicode-bidi: embed; }
+
+    .ib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 13px; }
+    .ib-card { position: relative; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 14px; padding: 15px 15px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .ib-beam { position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--border-color); }
+    .ib-card.st-serving .ib-beam { background: linear-gradient(90deg, transparent, var(--ib-green), var(--ib-cyan), transparent); }
+    .ib-card.st-pending .ib-beam, .ib-card.st-held .ib-beam { background: linear-gradient(90deg, transparent, var(--ib-amber), transparent); }
+    .ib-card.st-rejected .ib-beam, .ib-card.st-down .ib-beam { background: linear-gradient(90deg, transparent, var(--ib-red), transparent); }
+    .ib-card.st-off, .ib-card.st-paused { opacity: 0.82; }
+
+    .ib-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ib-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ib-name { font-size: 14px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ib-tagline { font-size: 11px; color: var(--text-muted); direction: ltr; text-align: start; unicode-bidi: plaintext; }
+    .ib-head .toggle-switch { transform: scale(0.8); transform-origin: center; flex-shrink: 0; }
+
+    .ib-state { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px;
+        border-radius: 999px; white-space: nowrap; border: 1px solid var(--border-color); color: var(--text-muted); flex-shrink: 0; }
+    .ib-state.st-serving { color: var(--ib-green); background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .3); }
+    .ib-state.st-pending, .ib-state.st-held { color: var(--ib-amber); background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .3); }
+    .ib-state.st-rejected, .ib-state.st-down { color: var(--ib-red); background: rgba(239, 68, 68, .12); border-color: rgba(239, 68, 68, .3); }
+
+    .ib-chips { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; justify-content: flex-start; }
+    .ib-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 8px; background: var(--bg-body);
+        border: 1px solid var(--border-color); color: var(--text-main); white-space: nowrap; }
+    .ib-chip.p { color: rgb(var(--ws-a-400)); border-color: rgb(var(--ws-a-400) / .35); }
+    .ib-chip.n { color: #60a5fa; border-color: rgba(96, 165, 250, .35); }
+    .ib-chip.s { color: #34d399; border-color: rgba(52, 211, 153, .35); }
+    .ib-chip.port { color: var(--ib-amber); border-color: rgba(245, 158, 11, .35); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ib-chip.dim { color: var(--text-muted); }
+    /* watashi v12.3.42dev: the core that serves a row, and the two rows of protocols */
+    .ib-chip.c { color: #f472b6; border-color: rgba(244, 114, 182, .35); }
+    .ib-proto-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ib-proto-group + .ib-proto-group { margin-top: 8px; }
+    .ib-core-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); min-width: 56px; direction: ltr; text-align: start; }
+
+    .ib-problem { font-size: 11.5px; color: var(--ib-red); background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .25);
+        border-radius: 9px; padding: 7px 10px; line-height: 1.8; }
+    .ib-problem.soft { color: var(--ib-amber); background: rgba(245, 158, 11, .08); border-color: rgba(245, 158, 11, .25); }
+
+    .ib-numbers { display: flex; gap: 14px; font-size: 11.5px; color: var(--text-muted); flex-wrap: wrap; }
+    .ib-numbers span { display: inline-flex; align-items: center; gap: 5px; }
+    .ib-numbers b { color: var(--text-main); font-weight: 600; direction: ltr; unicode-bidi: embed; }
+
+    .ib-link { display: flex; align-items: center; gap: 8px; background: var(--bg-body); border: 1px solid var(--border-color);
+        border-radius: 9px; min-width: 0; }
+    .ib-link:where(:root:not([dir="rtl"]), :root:not([dir="rtl"]) *) { padding: 6px 8px 6px 10px; }
+    .ib-link:where(:root[dir="rtl"], :root[dir="rtl"] *) { padding: 6px 10px 6px 8px; }
+    .ib-link code { flex: 1; min-width: 0; font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden;
+        text-overflow: ellipsis; direction: ltr; text-align: left; }
+    .ib-icon-btn { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px;
+        padding: 5px 9px; cursor: pointer; font-size: 12px; flex-shrink: 0; }
+    .ib-icon-btn:hover { border-color: var(--ib-violet); color: rgb(var(--ws-a-400)); }
+
+    .ib-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
+    .ib-actions .ib-icon-btn.danger:hover { border-color: var(--ib-red); color: var(--ib-red); }
+
+    .ib-empty { display: none; text-align: center; padding: 40px 20px; background: var(--bg-card); border: 1px dashed var(--border-color);
+        border-radius: 14px; color: var(--text-muted); font-size: 13px; line-height: 1.9; }
+    .ib-empty.show { display: block; }
+    .ib-empty i.ib-empty-icon { font-size: 32px; color: var(--ib-violet); margin-bottom: 10px; display: block; }
+    .ib-empty .btn { margin-top: 12px; }
+
+    /* the editor */
+    .ib-sec { padding: 2px 2px 6px; margin-top: 14px; border-top: 1px solid var(--border-color); }
+    .ib-sec:first-of-type { margin-top: 0; border-top: 0; padding-top: 2px; }
+    .ib-sec-title { font-size: 11px; font-weight: 700; color: rgb(var(--ws-a-400)); letter-spacing: .4px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ib-sec-title::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
+    .ib-field { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-width: 0; }
+    .ib-field > label { font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .ib-hint { font-size: 11px; color: var(--text-muted); line-height: 1.85; }
+    .ib-field input.form-input, .ib-field select.form-input, .ib-field textarea.form-input { direction: ltr; text-align: left; }
+    .ib-field textarea.form-input { min-height: 120px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .ib-field select.form-input option { background: var(--bg-card); color: var(--text-main); }
+    .ib-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    @media (max-width: 640px) { .ib-row { grid-template-columns: 1fr; } }
+    .ib-with-btn { display: flex; gap: 8px; }
+    .ib-with-btn .form-input { flex: 1; min-width: 0; }
+    .ib-with-btn .btn { white-space: nowrap; padding-inline: 12px; }
+    .ib-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ib-seg button { padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-body);
+        color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .2s, background .2s; }
+    .ib-seg button:hover:not(:disabled) { border-color: rgb(var(--ws-a-600) / .6); color: rgb(var(--ws-a-400)); }
+    .ib-seg button.on { border-color: rgb(var(--ws-a-600)); background: rgb(var(--ws-a-600) / .14); color: rgb(var(--ws-a-400)); }
+    .ib-seg button:disabled { opacity: .38; cursor: not-allowed; }
+    .ib-hidden { display: none !important; }
+    .ib-switches { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .ib-switches .toggle-wrapper { padding: 9px 12px; gap: 12px; }
+    .ib-switches .toggle-label { display: flex; flex-direction: column; gap: 2px; }
+    .ib-switches .toggle-label small { font-size: 11px; color: var(--text-muted); font-weight: 400; line-height: 1.7; }
+    .ib-msg { display: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.85; margin-bottom: 12px; }
+    .ib-msg.show { display: block; }
+    .ib-msg.bad { color: var(--ib-red); background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .3); }
+    .ib-msg.good { color: var(--ib-green); background: rgba(16, 185, 129, .08); border: 1px solid rgba(16, 185, 129, .3); }
+    .ib-msg ul { margin: 0; padding-inline-start: 18px; }
+    .ib-msg details { margin-top: 6px; color: var(--text-muted); }
+    .ib-msg pre, .ib-log { direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-word; font-size: 11px; margin: 6px 0 0;
+        background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; max-height: 260px; overflow: auto; color: var(--text-main); }
+    .ib-log { max-height: 420px; margin: 0; }
+    .ib-details { margin-top: 12px; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 13px; }
+    .ib-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text-main); }
+    .ib-warn-line { font-size: 11.5px; color: var(--ib-amber); line-height: 1.8; }
+    /* watashi v12.3.58dev: the panel's own dropdown in its form flavour, the
+       same flavour users_list gives its filters */
+    .ib-select-hidden { display: none !important; }
+    .dropdown-container.form-dropdown { width: 100%; }
+    .dropdown-container.form-dropdown .dropdown-trigger { background: var(--bg-body); padding: 10px 12px; border-radius: 8px; box-shadow: none; width: 100%; box-sizing: border-box; }
+    .dropdown-container.form-dropdown .dropdown-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dropdown-container.open.form-dropdown .dropdown-trigger { border-color: var(--primary-purple); box-shadow: 0 0 0 3px rgb(var(--ws-a-600) / 0.1); }
+    .dropdown-container.dropup .dropdown-menu { top: auto; bottom: calc(100% + 8px); transform-origin: bottom center; }
+</style>
+
+<div class="ib-wrap">
+    <div class="ib-banner ib-simple ib-hidden" id="ibSimpleBanner">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <div class="ib-banner-text"><p id="ibSimpleText"></p></div>
+        <button type="button" class="btn btn-primary" onclick="ibGoAdvanced()"><i class="fa-solid fa-sliders"></i> رفتن به حالت پیشرفته</button>
+    </div>
+
+    <div class="ib-banner">
+        <i class="fa-solid fa-plug-circle-bolt"></i>
+        <div class="ib-banner-text">
+            <p>هر اینباندی که اینجا می‌سازید برای همهٔ کاربران پنل است: هر کاربر به آن وصل می‌شود و کانفیگ‌هایش در لینک اشتراک او نمایش داده می‌شود. ذخیره کردن، هستهٔ مربوطه را حدود یک ثانیه ری‌استارت می‌کند.</p>
+        </div>
+    </div>
+
+    <div class="ib-bar" id="ibBar">
+        <div class="ib-bar-top">
+            <i class="fa-solid fa-circle-info" id="ibBarIcon"></i>
+            <div class="ib-bar-text" id="ibBarText"></div>
+            <div class="ib-bar-btns">
+                <button type="button" class="btn btn-primary ib-hidden" id="ibBarLog" onclick="ibShowLog()"><i class="fa-solid fa-file-lines"></i> نمایش لاگ</button>
+                <button type="button" class="btn btn-green ib-hidden" id="ibBarApply" onclick="ibApply()"><i class="fa-solid fa-bolt"></i> <span id="ibBarApplyText">اعمال کن</span></button>
+            </div>
+        </div>
+        <ul id="ibBarList" class="ib-hidden"></ul>
+    </div>
+
+    <div class="ib-grid" id="ibGrid"></div>
+
+    <div class="ib-empty" id="ibEmpty">
+        <i class="fa-solid fa-plug-circle-plus ib-empty-icon"></i>
+        <div>هنوز هیچ اینباندی ساخته نشده. پنل مثل همیشه کانفیگ‌های خودش را سرویس می‌دهد.</div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ibEditModal">
+    <div class="modal-box" style="max-width: 880px; padding: 0; overflow: hidden;">
+        <div class="modal-split">
+        <aside class="modal-rail">
+            <button type="button" class="modal-close" onclick="ibHide('ibEditModal')"><i class="fa-solid fa-xmark"></i></button>
+            <span class="modal-rail-icon"><i class="fa-solid fa-plug-circle-bolt"></i></span>
+            <h3 class="modal-rail-title" id="ibEditTitle"></h3>
+            <p class="modal-rail-text">کانفیگ را دستی بساز: پروتکل، بستر و امنیت را انتخاب کن.</p>
+            <span class="modal-rail-foot"><i class="fa-solid fa-vial"></i> قبل از ذخیره تستش کن</span>
+        </aside>
+        <div class="modal-main">
+        <div class="modal-body" style="overflow-x: hidden;">
+            <div class="ib-msg bad" id="ibErrors"></div>
+            <div class="ib-msg good" id="ibPassed"></div>
+
+            <div class="ib-sec">
+                <div class="ib-sec-title"><i class="fa-solid fa-sliders"></i> پایه</div>
+                <div class="ib-field">
+                    <label for="ibF_remark">نام</label>
+                    <input type="text" class="form-input" dir="auto" style="text-align: start;" id="ibF_remark" maxlength="64" autocomplete="off" spellcheck="false" placeholder="مثلاً: Reality روی 8443">
+                    <span class="ib-hint">نامی که کاربرانت کنار این کانفیگ در برنامه‌شان می‌بینند.</span>
+                </div>
+                <div class="ib-field">
+                    <label>پروتکل</label>
+                    
+                    <div class="ib-proto-group">
+                        <span class="ib-core-label">xray</span>
+                        <div class="ib-seg" data-k="protocol">
+                            <button type="button" data-v="vless">VLESS</button>
+                            <button type="button" data-v="vmess">VMess</button>
+                            <button type="button" data-v="trojan">Trojan</button>
+                            <button type="button" data-v="shadowsocks">Shadowsocks</button>
+                        </div>
+                    </div>
+                    <div class="ib-proto-group">
+                        <span class="ib-core-label">sing-box</span>
+                        <div class="ib-seg" data-k="protocol">
+                            <button type="button" data-v="hysteria2">Hysteria2</button>
+                            <button type="button" data-v="tuic">TUIC</button>
+                            <button type="button" data-v="anytls">AnyTLS</button>
+                            <button type="button" data-v="naive">Naive</button>
+                            <button type="button" data-v="shadowtls">ShadowTLS</button>
+                            <button type="button" data-v="ss2022">SS2022</button>
+                            <button type="button" data-v="snell">Snell</button>
+                        </div>
+                    </div>
+                    
+                    <span class="ib-hint ib-hidden" id="ibW_corenote">این اینباند را sing-box سرویس می‌دهد، کنار اینباندهای sing-box خودِ پنل. ذخیره کردن sing-box را یک بار ری‌استارت می‌کند؛ xray و اینباندهایش روشن می‌مانند.</span>
+                </div>
+                <div class="ib-row">
+                    <div class="ib-field">
+                        <label for="ibF_port">پورت</label>
+                        <div class="ib-with-btn">
+                            <input type="number" class="form-input" id="ibF_port" min="1" max="65535" autocomplete="off">
+                            <button type="button" class="btn btn-primary" onclick="ibRandomPort()" title="انتخاب یک پورت آزاد"><i class="fa-solid fa-dice"></i> تصادفی</button>
+                        </div>
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_listen">گوش‌دادن روی</label>
+                        <input type="text" class="form-input" id="ibF_listen" autocomplete="off" spellcheck="false" placeholder="همهٔ آدرس‌های این سرور">
+                    </div>
+                </div>
+            </div>
+
+            <div class="ib-sec" id="ibSecTransport">
+                <div class="ib-sec-title"><i class="fa-solid fa-route"></i> بستر</div>
+                <div class="ib-field" id="ibW_network">
+                    <div class="ib-seg" data-k="network">
+                        <button type="button" data-v="tcp">TCP</button>
+                        <button type="button" data-v="ws">WebSocket</button>
+                        <button type="button" data-v="grpc">gRPC</button>
+                        <button type="button" data-v="httpupgrade">HTTPUpgrade</button>
+                        <button type="button" data-v="xhttp">XHTTP</button>
+                    </div>
+                </div>
+                <div class="ib-hint ib-hidden" id="ibW_ssnote" style="margin-top: 8px;">Shadowsocks روی TCP ساده و بدون TLS ارائه می‌شود؛ همان‌طور که همهٔ کلاینت‌های Shadowsocks انتظار دارند.</div>
+                <div class="ib-field" id="ibW_tcp_header">
+                    <label>استتار TCP</label>
+                    <div class="ib-seg" data-k="tcp_header">
+                        <button type="button" data-v="none">هیچ</button>
+                        <button type="button" data-v="http">هدر HTTP</button>
+                    </div>
+                </div>
+                <div class="ib-row" id="ibW_pathhost">
+                    <div class="ib-field">
+                        <label for="ibF_path">مسیر</label>
+                        <input type="text" class="form-input" id="ibF_path" autocomplete="off" spellcheck="false" placeholder="خالی بماند، تصادفی ساخته می‌شود">
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_host">هدر Host</label>
+                        <input type="text" class="form-input" id="ibF_host" autocomplete="off" spellcheck="false" placeholder="اختیاری">
+                    </div>
+                </div>
+                <div class="ib-field" id="ibW_ws_early">
+                    <label for="ibF_ws_max_early_data">دادهٔ اولیهٔ WebSocket</label>
+                    <input type="number" class="form-input" id="ibF_ws_max_early_data" min="0" max="65536" autocomplete="off" placeholder="0">
+                    <span class="ib-hint">۰ یعنی خاموش. عددی مثل 2080 باعث می‌شود بایت‌های اول همراه هندشیک بروند؛ کلاینت‌ها هم آن را در لینک می‌گیرند.</span>
+                </div>
+                <div class="ib-field" id="ibW_xhttp_mode">
+                    <label>حالت XHTTP</label>
+                    <div class="ib-seg" data-k="xhttp_mode">
+                        <button type="button" data-v="auto">auto</button>
+                        <button type="button" data-v="packet-up">packet-up</button>
+                        <button type="button" data-v="stream-up">stream-up</button>
+                        <button type="button" data-v="stream-one">stream-one</button>
+                    </div>
+                </div>
+                <div class="ib-field" id="ibW_service_name">
+                    <label for="ibF_service_name">نام سرویس gRPC</label>
+                    <input type="text" class="form-input" id="ibF_service_name" autocomplete="off" spellcheck="false" placeholder="خالی بماند، تصادفی ساخته می‌شود">
+                </div>
+                <div class="ib-row" id="ibW_ss">
+                    <div class="ib-field">
+                        <label for="ibF_ss_method">متد Shadowsocks</label>
+                        <select class="form-input" id="ibF_ss_method">
+                            <option value="aes-128-gcm">aes-128-gcm</option><option value="aes-256-gcm">aes-256-gcm</option><option value="chacha20-ietf-poly1305">chacha20-ietf-poly1305</option>
+                        </select>
+                    </div>
+                    <div class="ib-field">
+                        <label>حمل می‌کند</label>
+                        <div class="ib-seg" data-k="ss_network">
+                            <button type="button" data-v="tcp,udp">TCP و UDP</button>
+                            <button type="button" data-v="tcp">فقط TCP</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="ib-field" id="ibW_vmess_security">
+                    <label for="ibF_vmess_security">امنیت VMess</label>
+                    <select class="form-input" id="ibF_vmess_security">
+                        <option value="auto">auto</option><option value="aes-128-gcm">aes-128-gcm</option><option value="chacha20-poly1305">chacha20-poly1305</option><option value="none">none</option>
+                    </select>
+                </div>
+                
+                <div class="ib-hint ib-hidden" id="ibW_sbnote" style="margin-top: 8px;"></div>
+                <div class="ib-field ib-hidden" id="ibW_hy2">
+                    <label for="ibF_hy2_obfs_password">رمز مبهم‌سازی (obfs)</label>
+                    <div class="ib-with-btn">
+                        <input type="text" class="form-input" id="ibF_hy2_obfs_password" maxlength="64" autocomplete="off" spellcheck="false" placeholder="خالی یعنی خاموش">
+                        <button type="button" class="btn btn-primary" onclick="ibRandomSecret('hy2_obfs_password', 16)"><i class="fa-solid fa-dice"></i> تصادفی</button>
+                    </div>
+                    <span class="ib-hint">Salamander پنهان می‌کند که این ترافیک QUIC است. همهٔ کلاینت‌ها همین رمز را لازم دارند و اشتراک آن را به کلاینت می‌رساند.</span>
+                </div>
+                <div class="ib-row ib-hidden" id="ibW_hy2_bw">
+                    <div class="ib-field">
+                        <label for="ibF_hy2_up_mbps">آپلود (Mbps)</label>
+                        <input type="number" class="form-input" id="ibF_hy2_up_mbps" min="0" max="100000" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_hy2_down_mbps">دانلود (Mbps)</label>
+                        <input type="number" class="form-input" id="ibF_hy2_down_mbps" min="0" max="100000" autocomplete="off" placeholder="0">
+                    </div>
+                </div>
+                <div class="ib-field ib-hidden" id="ibW_hy2_masquerade">
+                    <label for="ibF_hy2_masquerade">سایت پوششی</label>
+                    <input type="text" class="form-input" id="ibF_hy2_masquerade" maxlength="250" autocomplete="off" spellcheck="false" placeholder="https://www.speedtest.net">
+                    <span class="ib-hint">اختیاری. سایتی که به هر کس بدون کلید پورت را باز کند نشان داده می‌شود. مقدار ۰ یعنی محدودیت سرعت تعیین نشود.</span>
+                </div>
+                <div class="ib-field ib-hidden" id="ibW_tuic">
+                    <label>کنترل ازدحام</label>
+                    <div class="ib-seg" data-k="tuic_cc">
+                        <button type="button" data-v="cubic">cubic</button><button type="button" data-v="new_reno">new_reno</button><button type="button" data-v="bbr">bbr</button>
+                    </div>
+                </div>
+                <div class="ib-row ib-hidden" id="ibW_tuic_time">
+                    <div class="ib-field">
+                        <label for="ibF_tuic_auth_timeout">مهلت احراز هویت</label>
+                        <input type="text" class="form-input" id="ibF_tuic_auth_timeout" maxlength="12" autocomplete="off" spellcheck="false" placeholder="3s">
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_tuic_heartbeat">ضربان اتصال</label>
+                        <input type="text" class="form-input" id="ibF_tuic_heartbeat" maxlength="12" autocomplete="off" spellcheck="false" placeholder="10s">
+                    </div>
+                </div>
+                <div class="toggle-wrapper ib-hidden" id="ibW_tuic_zero_rtt">
+                    <span class="toggle-label">Zero RTT<small>اتصال دوباره سریع‌تر. خاموش امن‌تر است.</small></span>
+                    <label class="toggle-switch"><input type="checkbox" id="ibF_tuic_zero_rtt"><span class="toggle-slider"></span></label>
+                </div>
+                <div class="ib-hidden" id="ibW_stls">
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_stls_server">سایت handshake</label>
+                            <input type="text" class="form-input" id="ibF_stls_server" maxlength="253" autocomplete="off" spellcheck="false" placeholder="www.speedtest.net">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_stls_port">پورت handshake</label>
+                            <input type="number" class="form-input" id="ibF_stls_port" min="1" max="65535" autocomplete="off" placeholder="443">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_stls_version">نسخه</label>
+                            <select class="form-input" id="ibF_stls_version">
+                                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="toggle-wrapper">
+                        <span class="toggle-label">حالت سخت‌گیرانه<small>کلاینت‌هایی که با سایت هندشیک نمی‌خوانند را رد می‌کند.</small></span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_stls_strict"><span class="toggle-slider"></span></label>
+                    </div>
+                    <span class="ib-hint">ShadowTLS هندشیکِ TLS یک سایت واقعی با TLS 1.3 را قرض می‌گیرد، پس هر کس نگاه کند همان سایت را می‌بیند. درونش Shadowsocks 2022 جابه‌جا می‌شود.</span>
+                </div>
+                <div class="ib-hidden" id="ibW_anytls">
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_anytls_idle_check">بازهٔ بررسی بی‌کاری</label>
+                            <input type="text" class="form-input" id="ibF_anytls_idle_check" maxlength="12" autocomplete="off" spellcheck="false" placeholder="30s">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_anytls_idle_timeout">مهلت بی‌کاری</label>
+                            <input type="text" class="form-input" id="ibF_anytls_idle_timeout" maxlength="12" autocomplete="off" spellcheck="false" placeholder="30s">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_anytls_min_idle">کمینهٔ نشست‌های بی‌کار</label>
+                            <input type="number" class="form-input" id="ibF_anytls_min_idle" min="0" max="100" autocomplete="off" placeholder="0">
+                        </div>
+                    </div>
+                    <span class="ib-hint">مدت زمان عدد و واحد است: 30s، 5m، 1h.</span>
+                </div>
+                <div class="ib-hidden" id="ibW_ss2022">
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_ss2022_method">متد Shadowsocks</label>
+                            <select class="form-input" id="ibF_ss2022_method">
+                                <option value="2022-blake3-aes-128-gcm">2022-blake3-aes-128-gcm</option><option value="2022-blake3-aes-256-gcm">2022-blake3-aes-256-gcm</option>
+                            </select>
+                        </div>
+                        <div class="ib-field" id="ibW_ss2022_net">
+                            <label>حمل می‌کند</label>
+                            <div class="ib-seg" data-k="ss_network">
+                                <button type="button" data-v="tcp,udp">TCP و UDP</button>
+                                <button type="button" data-v="tcp">فقط TCP</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_ss2022_key">کلید سرور</label>
+                        <div class="ib-with-btn">
+                            <input type="text" class="form-input" id="ibF_ss2022_key" maxlength="64" autocomplete="off" spellcheck="false" placeholder="خالی بماند، یکی ساخته می‌شود">
+                            <button type="button" class="btn btn-primary" onclick="ibNewSsKey()"><i class="fa-solid fa-key"></i> کلید جدید</button>
+                        </div>
+                        <span class="ib-hint">هر کاربر هم یک کلید مخصوص خودش دارد که از شناسهٔ کاربری‌اش ساخته می‌شود، پس یک پورت به همه سرویس می‌دهد. متد تازه کلید تازه لازم دارد.</span>
+                    </div>
+                </div>
+                <div class="ib-field ib-hidden" id="ibW_snell">
+                    <label for="ibF_snell_psk">کلید Snell</label>
+                    <div class="ib-with-btn">
+                        <input type="text" class="form-input" id="ibF_snell_psk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="خالی بماند، یکی ساخته می‌شود">
+                        <button type="button" class="btn btn-primary" onclick="ibRandomSecret('snell_psk', 24)"><i class="fa-solid fa-dice"></i> تصادفی</button>
+                    </div>
+                    <div class="ib-field">
+                        <label for="ibF_snell_version">نسخهٔ Snell</label>
+                        <select class="form-input" id="ibF_snell_version">
+                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                        </select>
+                    </div>
+                    <span class="ib-hint">Snell، پروتکل Surge. هر کاربر هم کلید مخصوص خودش (شناسهٔ کاربر) را دارد.</span>
+                </div>
+            </div>
+
+            <div class="ib-sec" id="ibSecSecurity">
+                <div class="ib-sec-title"><i class="fa-solid fa-lock"></i> امنیت</div>
+                
+                <div class="ib-field" id="ibW_secseg">
+                    <div class="ib-seg" data-k="security">
+                        <button type="button" data-v="none">هیچ</button>
+                        <button type="button" data-v="tls">TLS</button>
+                        <button type="button" data-v="reality">REALITY</button>
+                    </div>
+                    <span class="ib-hint" id="ibW_realitynote">REALITY با VLESS و Trojan، روی TCP، gRPC یا XHTTP کار می‌کند.</span>
+                </div>
+                <div class="ib-field" id="ibW_flow">
+                    <label>Flow</label>
+                    <div class="ib-seg" data-k="flow">
+                        <button type="button" data-v="">هیچ</button>
+                        <button type="button" data-v="xtls-rprx-vision">xtls-rprx-vision</button>
+                    </div>
+                </div>
+                <div id="ibW_tls">
+                    <div class="ib-field">
+                        <label for="ibF_tls_domain">گواهی دامنهٔ</label>
+                        <select class="form-input" id="ibF_tls_domain">
+                            
+                        </select>
+                        <span class="ib-warn-line">این پنل هنوز دامنه‌ای ندارد که TLS بتواند از گواهی‌اش استفاده کند. اول از صفحهٔ دامنه‌ها یک دامنه اضافه کن.</span>
+                        <span class="ib-hint">TLS همان گواهی‌ای را نشان می‌دهد که پنل برای این دامنه نگه می‌دارد، پس خودش تمدید می‌شود.</span>
+                    </div>
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_sni">SNI</label>
+                            <input type="text" class="form-input" id="ibF_sni" autocomplete="off" spellcheck="false" placeholder="خالی بماند، از خود دامنه استفاده می‌شود">
+                        </div>
+                        
+                        <div class="ib-field" id="ibW_alpn">
+                            <label for="ibF_alpn">ALPN</label>
+                            <select class="form-input" id="ibF_alpn">
+                                <option value="h2,http/1.1">h2,http/1.1</option><option value="h2">h2</option><option value="http/1.1">http/1.1</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ib-row" id="ibW_tls_versions">
+                        <div class="ib-field">
+                            <label for="ibF_tls_min_version">کمینهٔ نسخهٔ TLS</label>
+                            <select class="form-input" id="ibF_tls_min_version">
+                                <option value="1.2">1.2</option><option value="1.3">1.3</option>
+                            </select>
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_tls_max_version">بیشینهٔ نسخهٔ TLS</label>
+                            <select class="form-input" id="ibF_tls_max_version">
+                                <option value="1.2">1.2</option><option value="1.3">1.3</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="ibW_reality">
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_reality_dest">مقصد</label>
+                            <input type="text" class="form-input" id="ibF_reality_dest" autocomplete="off" spellcheck="false" placeholder="www.speedtest.net:443">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_reality_server_names">Server names</label>
+                            <input type="text" class="form-input" id="ibF_reality_server_names" autocomplete="off" spellcheck="false" placeholder="www.speedtest.net">
+                        </div>
+                    </div>
+                    <span class="ib-hint">یک سایت واقعی با TLS 1.3 و HTTP/2. هر کسی بدون کلید در بزند همان سایت را تحویل می‌گیرد. Server nameها با کاما جدا می‌شوند و کلاینت‌ها از اولی استفاده می‌کنند.</span>
+                    <div class="ib-field">
+                        <label for="ibF_reality_private_key">کلید خصوصی</label>
+                        <div class="ib-with-btn">
+                            <input type="text" class="form-input" id="ibF_reality_private_key" autocomplete="off" spellcheck="false">
+                            <button type="button" class="btn btn-primary" onclick="ibNewKeys()"><i class="fa-solid fa-key"></i> کلید جدید</button>
+                        </div>
+                    </div>
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label for="ibF_reality_public_key">کلید عمومی</label>
+                            <input type="text" class="form-input" id="ibF_reality_public_key" readonly placeholder="از روی کلید خصوصی ساخته می‌شود">
+                        </div>
+                        <div class="ib-field">
+                            <label for="ibF_reality_short_ids">Short idها</label>
+                            <input type="text" class="form-input" id="ibF_reality_short_ids" autocomplete="off" spellcheck="false" placeholder="خالی بماند، یکی ساخته می‌شود">
+                        </div>
+                    </div>
+                </div>
+                <div class="ib-field" id="ibW_fingerprint">
+                    <label for="ibF_fingerprint">Fingerprint در لینک‌ها</label>
+                    <select class="form-input" id="ibF_fingerprint">
+                        <option value="">به انتخاب برنامه</option><option value="chrome">chrome</option><option value="firefox">firefox</option><option value="safari">safari</option><option value="random">random</option><option value="randomized">randomized</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="ib-sec">
+                <div class="ib-sec-title"><i class="fa-solid fa-users"></i> کلاینت‌ها و مسیریابی</div>
+                <div class="ib-field">
+                    <label for="ibF_address">آدرسی که کلاینت‌ها به آن وصل می‌شوند</label>
+                    <input type="text" class="form-input" id="ibF_address" autocomplete="off" spellcheck="false" placeholder="">
+                    <span class="ib-hint">خالی بماند، آدرس همین سرور استفاده می‌شود. دامنهٔ پشت CDN فقط با WebSocket، HTTPUpgrade، gRPC یا XHTTP کار می‌کند.</span>
+                </div>
+                <div class="ib-field">
+                    <label>ترافیک کجا برود</label>
+                    <div class="ib-seg" data-k="outbound" id="ibSegOutbound">
+                        <button type="button" data-v="default">طبق قوانین پنل</button>
+                        <button type="button" data-v="direct">مستقیم بیرون</button>
+                        <button type="button" data-v="warp">WARP</button>
+                        
+                        
+                    </div>
+                    <span class="ib-hint">«طبق قوانین پنل» یعنی قوانین مسدودسازی و WARP پنل اعمال می‌شود؛ درست مثل کانفیگ‌های خود پنل. WARP روی این سرور خاموش است.</span>
+                </div>
+                <div class="ib-switches">
+                    <div class="toggle-wrapper">
+                        <span class="toggle-label">این اینباند سرویس بدهد</span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_enable"><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="toggle-wrapper">
+                        <span class="toggle-label">در اشتراک‌ها بیاید<small>خاموش باشد، در هیچ اشتراکی نمی‌آید. ولی اینباند همچنان به هر کسی که لینکش را دارد سرویس می‌دهد.</small></span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_sub"><span class="toggle-slider"></span></label>
+                    </div>
+                    
+                    <div class="toggle-wrapper" id="ibW_sniffing">
+                        <span class="toggle-label">Sniffing<small>به مسیریابی اجازه می‌دهد ببیند هر اتصال برای کدام سایت است. قوانین مسدودسازی و WARP به آن نیاز دارند.</small></span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_sniffing"><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="toggle-wrapper" id="ibW_sniff_route_only">
+                        <span class="toggle-label">فقط برای مسیریابی<small>سایت شناسایی‌شده فقط برای مسیریابی استفاده می‌شود و اتصال آدرس خودش را نگه می‌دارد.</small></span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_sniff_route_only"><span class="toggle-slider"></span></label>
+                    </div>
+                    <div class="toggle-wrapper" id="ibW_sniff_metadata_only">
+                        <span class="toggle-label">فقط متادیتا<small>فقط دامنه و پروتکل شناسایی می‌شود و محتوای اتصال خوانده نمی‌شود.</small></span>
+                        <label class="toggle-switch"><input type="checkbox" id="ibF_sniff_metadata_only"><span class="toggle-slider"></span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ib-field" id="ibW_fallbacks">
+                <label for="ibF_fallbacks">Fallbacks (JSON)</label>
+                <textarea class="form-input" id="ibF_fallbacks" spellcheck="false" placeholder='[{"name": "www.example.com", "dest": "custom-2", "xver": 0}]'></textarea>
+                <span class="ib-hint">Only VLESS or Trojan on TCP with TLS or REALITY. "dest" is another inbound tag (custom-2) or host:port; keys: name, path, alpn, dest, xver.</span>
+            </div>
+            <details class="ib-details" id="ibExtraBox">
+                <summary>JSON خام</summary>
+                <div class="ib-field">
+                    <textarea class="form-input" id="ibF_extra" spellcheck="false" placeholder='{"streamSettings": {"sockopt": {"tcpFastOpen": true}}}'></textarea>
+                    
+                    <span class="ib-hint" id="ibW_extra_x">با اینباندی که به xray داده می‌شود ادغام می‌شود؛ برای هر چیزی که بالا فیلدی ندارد. tag، پورت، آدرس گوش‌دادن، پروتکل و کلاینت‌ها دست فیلدها و پنل می‌ماند.</span>
+                    <span class="ib-hint ib-hidden" id="ibW_extra_sb">با اینباندی که به sing-box داده می‌شود ادغام می‌شود؛ برای هر چیزی که بالا فیلدی ندارد. tag، نوع، پورت، آدرس گوش‌دادن، کاربران و گواهی دست فیلدها و پنل می‌ماند.</span>
+                </div>
+            </details>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ibHide('ibEditModal')">لغو</button>
+            <button type="button" class="btn btn-primary" id="ibTestBtn" onclick="ibTest()"><i class="fa-solid fa-vial"></i> تست</button>
+            <button type="button" class="btn btn-green" id="ibSaveBtn" onclick="ibSave()"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button>
+        </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="ibLogModal">
+    <div class="modal-box" style="max-width: 760px;">
+        <div class="modal-header">
+            <div class="modal-title"><i class="fa-solid fa-file-lines" style="color: var(--primary-blue, #3b82f6);"></i> گزارش آخرین اعمال</div>
+            <button type="button" class="modal-close" onclick="ibHide('ibLogModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="overflow-x: hidden;">
+            <pre class="ib-log" id="ibLogText"></pre>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="ibHide('ibLogModal')">بستن</button>
+        </div>
+    </div>
+</div>

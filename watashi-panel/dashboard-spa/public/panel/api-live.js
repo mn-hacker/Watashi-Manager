@@ -114,6 +114,108 @@
 		}
 	})();
 
+
+	(function () {
+		var ADV = {
+			list: wsApi('advkeys/list'),
+			create: wsApi('advkeys/create'),
+			revoke: wsApi('advkeys/revoke'),
+			toggle: wsApi('advkeys/toggle'),
+			csrf: "",
+			done: "\u0627\u0646\u062c\u0627\u0645 \u0634\u062f"
+		};
+		var listEl = document.getElementById('abAdvList');
+		var onceEl = document.getElementById('abAdvOnce');
+		var tokenEl = document.getElementById('abAdvToken');
+		if (!listEl) { return; }
+
+		function say(msg, bad) {
+			if (window.wsToast) { window.wsToast(msg, bad ? 'error' : 'success'); }
+		}
+		function call(url, body) {
+			var opts = { method: body ? 'POST' : 'GET', credentials: 'same-origin',
+				headers: { 'Accept': 'application/json', 'X-CSRFToken': ADV.csrf } };
+			if (body) {
+				opts.headers['Content-Type'] = 'application/json';
+				opts.body = JSON.stringify(body);
+			}
+			return fetch(url, opts).then(function (res) {
+				return res.json().catch(function () { return {}; }).then(function (data) {
+					if (!res.ok || data.ok === false) {
+						var err = (data.errors && data.errors[0]) || data.message || 'Error';
+						throw new Error(err);
+					}
+					return data;
+				});
+			});
+		}
+		function rowHtml(k) {
+			var scopes = (k.scopes || []).join(', ') || '—';
+			return '<div class="ab-adv-row ' + (k.enable ? '' : 'off') + '">'
+				+ '<div><b>' + esc(k.name) + '</b> <code class="ab-mono">' + esc(k.prefix || '') + '</code><br>'
+				+ '<small>' + esc(scopes) + (k.last_used_at ? ' · ' + esc(k.last_used_at) : '') + '</small></div>'
+				+ '<span class="ab-adv-act">'
+				+ '<button type="button" class="ab-adv-btn" data-adv-toggle="' + k.id + '">' + (k.enable ? 'Pause' : 'Resume') + '</button>'
+				+ '<button type="button" class="ab-adv-btn bad" data-adv-revoke="' + k.id + '">Revoke</button>'
+				+ '</span></div>';
+		}
+		function esc(s) {
+			return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+				return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+			});
+		}
+		function paint(list) {
+			if (!list || !list.length) {
+				listEl.innerHTML = '<div class="ab-adv-empty">هنوز کلید پیشرفته‌ای ساخته نشده.</div>';
+				return;
+			}
+			listEl.innerHTML = list.map(rowHtml).join('');
+		}
+		function load() {
+			call(ADV.list).then(function (data) { paint(data.keys || []); })
+				.catch(function () { paint([]); });
+		}
+		var make = document.getElementById('abAdvMake');
+		if (make) {
+			make.addEventListener('click', function () {
+				var name = (document.getElementById('abAdvName') || {}).value || '';
+				var days = parseInt((document.getElementById('abAdvDays') || {}).value || '0', 10) || 0;
+				var scopes = [];
+				document.querySelectorAll('.ab-adv-scope input:checked').forEach(function (c) { scopes.push(c.value); });
+				call(ADV.create, { name: name.trim(), scopes: scopes, days: days }).then(function (data) {
+					tokenEl.textContent = data.token || '';
+					onceEl.hidden = false;
+					(document.getElementById('abAdvName')).value = '';
+					say(data.message || ADV.done, false);
+					load();
+				}).catch(function (err) { say(err.message, true); });
+			});
+		}
+		var cp = document.getElementById('abAdvCopy');
+		if (cp) {
+			cp.addEventListener('click', function () {
+				var text = tokenEl.textContent || '';
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(text).then(function () { say(ADV.done, false); });
+				}
+			});
+		}
+		listEl.addEventListener('click', function (e) {
+			var t = e.target.closest ? e.target.closest('[data-adv-toggle],[data-adv-revoke]') : null;
+			if (!t) { return; }
+			if (t.hasAttribute('data-adv-revoke')) {
+				call(ADV.revoke, { id: parseInt(t.getAttribute('data-adv-revoke'), 10) })
+					.then(function (data) { say(data.message || ADV.done, false); load(); })
+					.catch(function (err) { say(err.message, true); });
+			} else {
+				call(ADV.toggle, { id: parseInt(t.getAttribute('data-adv-toggle'), 10) })
+					.then(function (data) { say(data.message || ADV.done, false); load(); })
+					.catch(function (err) { say(err.message, true); });
+			}
+		});
+		load();
+	})();
+
 /* spa only: the fragment is one static file for every panel, so the address
    and the key it was drawn with are placeholders. The panel answers the real
    ones; until it does, the page shows them as unfinished. */

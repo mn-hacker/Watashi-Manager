@@ -24,7 +24,7 @@
       {% if ci['protocol'] == 'vless' %}
         {% set ws_x = ws_clients.append({'id': u['uuid'], 'email': ws_email, 'flow': ci['flow'] or ''}) %}
       {% elif ci['protocol'] == 'vmess' %}
-        {% set ws_x = ws_clients.append({'id': u['uuid'], 'email': ws_email}) %}
+        {% set ws_x = ws_clients.append({'id': u['uuid'], 'email': ws_email, 'security': ci.get('vmess_security') or 'auto'}) %}
       {% elif ci['protocol'] == 'trojan' %}
         {% set ws_x = ws_clients.append({'password': u['uuid'], 'email': ws_email}) %}
       {% else %}
