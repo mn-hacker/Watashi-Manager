@@ -122,7 +122,19 @@
 			revoke: wsApi('advkeys/revoke'),
 			toggle: wsApi('advkeys/toggle'),
 			csrf: "",
-			done: "\u0413\u043e\u0442\u043e\u0432\u043e"
+			done: "\u0413\u043e\u0442\u043e\u0432\u043e",
+			pauseWord: "\u041f\u0430\u0443\u0437\u0430",
+			resumeWord: "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c",
+			revokeWord: "\u041e\u0442\u043e\u0437\u0432\u0430\u0442\u044c",
+			expiredWord: "\u0418\u0441\u0442\u0451\u043a",
+			pausedWord: "\u041f\u0440\u0438\u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e",
+			neverWord: "\u0411\u0435\u0437 \u0441\u0440\u043e\u043a\u0430",
+			expiresWord: "\u0418\u0441\u0442\u0435\u043a\u0430\u0435\u0442:",
+			lastUsedWord: "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0435 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435:",
+			maxDays: 3650,
+			scopes: {
+				"read": "\u0427\u0442\u0435\u043d\u0438\u0435","write": "\u0417\u0430\u043f\u0438\u0441\u044c","panel": "\u041f\u0430\u043d\u0435\u043b\u044c","users": "\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u0438","admins": "\u0410\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440\u044b","configs": "\u041a\u043e\u043d\u0444\u0438\u0433\u0438","logs": "\u0416\u0443\u0440\u043d\u0430\u043b\u044b","messages": "\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f","monitoring": "\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433","inbounds": "\u0418\u043d\u0431\u0430\u0443\u043d\u0434\u044b","outbounds": "\u0410\u0443\u0442\u0431\u0430\u0443\u043d\u0434\u044b","routing": "\u041c\u0430\u0440\u0448\u0440\u0443\u0442\u0438\u0437\u0430\u0446\u0438\u044f","tunnels": "\u0422\u0443\u043d\u043d\u0435\u043b\u0438","advkeys": "API-\u043a\u043b\u044e\u0447\u0438",
+			}
 		};
 		var listEl = document.getElementById('abAdvList');
 		var onceEl = document.getElementById('abAdvOnce');
@@ -149,15 +161,41 @@
 				});
 			});
 		}
+		function fmtDate(v) {
+			if (!v) { return ''; }
+			var s = String(v);
+			if (!/[zZ]$|[+-]\d\d:?\d\d$/.test(s)) { s += 'Z'; }
+			var d = new Date(s);
+			if (isNaN(d.getTime())) { return String(v); }
+			try {
+				return d.toLocaleString(document.documentElement.lang || undefined, {
+					year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+				});
+			} catch (e) {
+				return d.toISOString().slice(0, 16).replace('T', ' ');
+			}
+		}
 		function rowHtml(k) {
-			var scopes = (k.scopes || []).join(', ') || '—';
-			return '<div class="ab-adv-row ' + (k.enable ? '' : 'off') + '">'
-				+ '<div><b>' + esc(k.name) + '</b> <code class="ab-mono">' + esc(k.prefix || '') + '</code><br>'
-				+ '<small>' + esc(scopes) + (k.last_used_at ? ' · ' + esc(k.last_used_at) : '') + '</small></div>'
-				+ '<span class="ab-adv-act">'
-				+ '<button type="button" class="ab-adv-btn" data-adv-toggle="' + k.id + '">' + (k.enable ? 'Pause' : 'Resume') + '</button>'
-				+ '<button type="button" class="ab-adv-btn bad" data-adv-revoke="' + k.id + '">Revoke</button>'
-				+ '</span></div>';
+			var scopes = (k.scopes || []).map(function (s) { return ADV.scopes[s] || s; }).join(', ') || '—';
+			var badges = '';
+			if (k.expired) {
+				badges += '<span class="ab-adv-badge expired">' + esc(ADV.expiredWord) + '</span>';
+			} else if (!k.enable) {
+				badges += '<span class="ab-adv-badge paused">' + esc(ADV.pausedWord) + '</span>';
+			}
+			var exp = k.expires_at ? (ADV.expiresWord + ' ' + fmtDate(k.expires_at)) : ADV.neverWord;
+			var used = k.last_used_at ? (' · ' + ADV.lastUsedWord + ' ' + fmtDate(k.last_used_at)) : '';
+			var act = '';
+			if (!k.expired) {
+				act += '<button type="button" class="ab-adv-btn" data-adv-toggle="' + k.id + '">'
+					+ esc(k.enable ? ADV.pauseWord : ADV.resumeWord) + '</button>';
+			}
+			act += '<button type="button" class="ab-adv-btn bad" data-adv-revoke="' + k.id + '">'
+				+ esc(ADV.revokeWord) + '</button>';
+			return '<div class="ab-adv-row ' + ((k.enable && !k.expired) ? '' : 'off') + '">'
+				+ '<div><b>' + esc(k.name) + '</b> <code class="ab-mono">' + esc(k.prefix || '') + '</code>' + badges + '<br>'
+				+ '<small>' + esc(scopes) + ' · ' + esc(exp) + esc(used) + '</small></div>'
+				+ '<span class="ab-adv-act">' + act + '</span></div>';
 		}
 		function esc(s) {
 			return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -173,19 +211,34 @@
 		}
 		function load() {
 			call(ADV.list).then(function (data) { paint(data.keys || []); })
-				.catch(function () { paint([]); });
+				.catch(function (err) {
+					listEl.innerHTML = '<div class="ab-adv-empty">' + esc(err.message || 'Error') + '</div>';
+				});
 		}
+		var daysEl = document.getElementById('abAdvDays');
+		var whenEl = document.getElementById('abAdvWhen');
+		function paintWhen() {
+			if (!whenEl || !daysEl) { return; }
+			var d = parseInt(daysEl.value || '0', 10);
+			if (!isFinite(d) || d <= 0) { whenEl.textContent = ADV.neverWord; return; }
+			var end = new Date(Date.now() + Math.min(d, ADV.maxDays) * 86400000);
+			whenEl.textContent = ADV.expiresWord + ' ' + fmtDate(end.toISOString());
+		}
+		if (daysEl) { daysEl.addEventListener('input', paintWhen); paintWhen(); }
 		var make = document.getElementById('abAdvMake');
 		if (make) {
 			make.addEventListener('click', function () {
 				var name = (document.getElementById('abAdvName') || {}).value || '';
-				var days = parseInt((document.getElementById('abAdvDays') || {}).value || '0', 10) || 0;
+				var rawDays = (daysEl || {}).value;
+				var days = parseInt(rawDays || '0', 10);
+				if (!isFinite(days)) { days = 0; }
 				var scopes = [];
 				document.querySelectorAll('.ab-adv-scope input:checked').forEach(function (c) { scopes.push(c.value); });
 				call(ADV.create, { name: name.trim(), scopes: scopes, days: days }).then(function (data) {
 					tokenEl.textContent = data.token || '';
 					onceEl.hidden = false;
 					(document.getElementById('abAdvName')).value = '';
+					if (daysEl) { daysEl.value = '0'; paintWhen(); }
 					say(data.message || ADV.done, false);
 					load();
 				}).catch(function (err) { say(err.message, true); });

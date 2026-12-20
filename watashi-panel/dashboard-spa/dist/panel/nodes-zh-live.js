@@ -48,6 +48,7 @@
             askOff: "\u7ecf\u8fc7\u5b83\u7684\u6d41\u91cf\u90fd\u5c06\u4ee5\u672c\u670d\u52a1\u5668\u7684\u771f\u5b9e\u5730\u5740\u76f4\u63a5\u53d1\u51fa\u3002",
             askAllTitle: "\u8ba9\u6240\u6709\u6d41\u91cf\u90fd\u7ecf\u8fc7\u6b64\u8282\u70b9\uff1f",
             askAll: "\u6240\u6709\u7528\u6237\u7684\u6240\u6709\u8fde\u63a5\u90fd\u7ecf\u7531\u672c\u8282\u70b9\u3002\u8fd9\u662f\u6700\u6162\u3001\u4e5f\u6700\u5bb9\u6613\u88ab\u5bdf\u89c9\u7684\u9009\u9879\u3002",
+            deleteWord: "\u5220\u9664",
             yes: "\u662f",
             no: "\u53d6\u6d88",
             nothing: "\u6682\u65e0\u5185\u5bb9\u3002",
@@ -991,17 +992,26 @@
     window.ndWgCfgDelete = function (id) {
         var name = wgBy('ndWgOrig').value || '';
         if (!name) { return; }
-        if (!window.confirm("\u5220\u9664\u6b64\u8282\u70b9\u7684\u8fd9\u4e2a\u914d\u7f6e\uff1f")) { return; }
-        window.fetch(URLS.wgConfigDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
-            after(data, data.log);
-            ndWgCfgLoad();
-            wgLoad();
-        });
+        var ask = "\u5220\u9664\u6b64\u8282\u70b9\u7684\u8fd9\u4e2a\u914d\u7f6e\uff1f";
+        var run = function () {
+            window.fetch(URLS.wgConfigDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
+                after(data, data.log);
+                ndWgCfgLoad();
+                wgLoad();
+            });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: ask, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
+        if (!window.confirm(ask)) { return; }
+        run();
     };
 
     var wgSay = function (text, good) {
@@ -1127,19 +1137,27 @@
     };
 
     window.ndWgDelete = function (name) {
+        var run = function () {
+            ndWgBar(TXT.delBusy, true, name);
+            window.fetch(URLS.wgDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
+                // watashi v12.3.82dev: the card goes away as soon as the node is
+                // removed; no reload needed. The apply notice comes from after().
+                after(data);
+                wgLoad();
+            }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: TXT.delAsk, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
         if (!window.confirm(TXT.delAsk)) { return; }
-        ndWgBar(TXT.delBusy, true, name);
-        window.fetch(URLS.wgDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
-            // watashi v12.3.82dev: the card goes away as soon as the node is
-            // removed; no reload needed. The apply notice comes from after().
-            after(data);
-            wgLoad();
-        }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        run();
     };
 
     // ---- what goes through this node (the same sheet the WARP card opens)

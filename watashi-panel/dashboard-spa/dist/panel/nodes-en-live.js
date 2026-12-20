@@ -48,6 +48,7 @@
             askOff: "Everything that goes through it will leave this server directly, with the real address of this server.",
             askAllTitle: "Send everything through this node?",
             askAll: "Every connection of every user leaves through this node. It is the slowest of the choices and the easiest to notice.",
+            deleteWord: "Delete",
             yes: "Yes",
             no: "Cancel",
             nothing: "Nothing to show yet.",
@@ -991,17 +992,26 @@
     window.ndWgCfgDelete = function (id) {
         var name = wgBy('ndWgOrig').value || '';
         if (!name) { return; }
-        if (!window.confirm("Remove this config of the node?")) { return; }
-        window.fetch(URLS.wgConfigDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
-            after(data, data.log);
-            ndWgCfgLoad();
-            wgLoad();
-        });
+        var ask = "Remove this config of the node?";
+        var run = function () {
+            window.fetch(URLS.wgConfigDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
+                after(data, data.log);
+                ndWgCfgLoad();
+                wgLoad();
+            });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: ask, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
+        if (!window.confirm(ask)) { return; }
+        run();
     };
 
     var wgSay = function (text, good) {
@@ -1127,19 +1137,27 @@
     };
 
     window.ndWgDelete = function (name) {
+        var run = function () {
+            ndWgBar(TXT.delBusy, true, name);
+            window.fetch(URLS.wgDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
+                // watashi v12.3.82dev: the card goes away as soon as the node is
+                // removed; no reload needed. The apply notice comes from after().
+                after(data);
+                wgLoad();
+            }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: TXT.delAsk, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
         if (!window.confirm(TXT.delAsk)) { return; }
-        ndWgBar(TXT.delBusy, true, name);
-        window.fetch(URLS.wgDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
-            // watashi v12.3.82dev: the card goes away as soon as the node is
-            // removed; no reload needed. The apply notice comes from after().
-            after(data);
-            wgLoad();
-        }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        run();
     };
 
     // ---- what goes through this node (the same sheet the WARP card opens)

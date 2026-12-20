@@ -375,13 +375,45 @@
 			p.classList.toggle('bt-hidden', p.id !== 'btPane-' + mode);
 		});
 	});
+	var btPanelDb = null;
+	function applyDbAuto() {
+		var manual = $('btDbManual').checked;
+		var auto = !manual && !!(btPanelDb && btPanelDb.has_pass);
+		$('btDbHost').disabled = auto;
+		$('btDbUser').disabled = auto;
+		$('btDbPass').disabled = auto;
+		if (auto) {
+			$('btDbHost').value = btPanelDb.host || 'localhost';
+			$('btDbUser').value = btPanelDb.user || '';
+			$('btDbPass').value = '••••••••';
+			$('btDbHint').textContent = "\u0627\u0632 \u062a\u0646\u0638\u06cc\u0645\u0627\u062a \u067e\u0646\u0644";
+		} else if (!manual) {
+			$('btDbHost').value = 'localhost';
+			$('btDbUser').value = 'root';
+			$('btDbPass').value = '';
+			$('btDbHint').textContent = '';
+		} else if ($('btDbPass').value === '••••••••') {
+			$('btDbPass').value = '';
+		}
+	}
+	$('btDbManual').addEventListener('change', applyDbAuto);
+	applyDbAuto();
 	$('btInstallLocal').addEventListener('click', function () {
 		var p = installCommon('bt');
+		var manual = $('btDbManual').checked;
+		var auto = !manual && !!(btPanelDb && btPanelDb.has_pass);
 		p.mode = 'local';
 		p.install_dir = $('btInstallDir').value.trim();
 		p.web_port = $('btWebPort').value.trim();
-		p.db_host = $('btDbHost').value.trim(); p.db_name = $('btDbName').value.trim();
-		p.db_user = $('btDbUser').value.trim(); p.db_pass = $('btDbPass').value;
+		p.db_name = $('btDbName').value.trim();
+		if (auto) {
+			p.db_auto = '1';
+		} else {
+			p.db_auto = '0';
+			p.db_host = $('btDbHost').value.trim();
+			p.db_user = $('btDbUser').value.trim();
+			p.db_pass = $('btDbPass').value;
+		}
 		runInstall('local', p, this, $('btLocalNote'));
 	});
 	$('btInstallSsh').addEventListener('click', function () {
@@ -1606,7 +1638,9 @@
 	});
 	get(wsApi('bot/install-status')).then(function (r) {
 		if (r && r.local) { drawLocal(r.local, r.state); }
-	});
+		if (r && r.panel_db) { btPanelDb = r.panel_db; }
+		applyDbAuto();
+	}).catch(function () { applyDbAuto(); });
 	get(wsApi('bot/state')).then(function (r) {
 		fillState(r && r.state ? r.state : r);
 	}).catch(function () {});

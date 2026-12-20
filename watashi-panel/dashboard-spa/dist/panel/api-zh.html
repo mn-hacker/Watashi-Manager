@@ -99,7 +99,20 @@
 .ab-adv-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block-end:14px}
 .ab-adv-in{background:var(--surface-2,#161a24);color:var(--text,#e6e9f0);border:1px solid var(--border,#2a3040);border-radius:10px;padding:8px 10px;font-size:.82rem;min-width:150px}
 .ab-adv-days{width:76px;min-width:76px}
-.ab-adv-scope{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-muted,#8b92a5);white-space:nowrap}
+.ab-adv-days-wrap{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-muted,#8b92a5);white-space:nowrap}
+.ab-adv-scope{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-muted,#8b92a5);white-space:nowrap;padding:4px 10px 4px 8px;border:1px solid var(--border,#2a3040);border-radius:999px;background:var(--surface-2,#161a24);cursor:pointer;user-select:none;transition:border-color .15s,color .15s,background .15s}
+html[dir="rtl"] .ab-adv-scope{padding:4px 8px 4px 10px}
+.ab-adv-scope:hover{border-color:var(--primary-purple,rgb(var(--ws-a-600)))}
+.ab-adv-scope:has(input:checked){color:var(--text,#e6e9f0);border-color:var(--primary-purple,rgb(var(--ws-a-600)));background:rgb(var(--ws-a-600) / .12)}
+.ab-adv-scope input[type="checkbox"],.ab-mine input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:16px;height:16px;min-width:16px;margin:0;border:1.5px solid var(--border,#3a4256);border-radius:4px;background-color:var(--surface,#0f131c);background-repeat:no-repeat;background-position:center;background-size:11px;cursor:pointer;display:inline-block;vertical-align:middle;transition:background-color .15s,border-color .15s}
+.ab-adv-scope input[type="checkbox"]:hover,.ab-mine input[type="checkbox"]:hover{border-color:var(--primary-purple,rgb(var(--ws-a-600)))}
+.ab-adv-scope input[type="checkbox"]:checked,.ab-mine input[type="checkbox"]:checked{background-color:var(--primary-purple,rgb(var(--ws-a-600)));border-color:var(--primary-purple,rgb(var(--ws-a-600)));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ab-adv-scope input[type="checkbox"]:focus-visible,.ab-mine input[type="checkbox"]:focus-visible{outline:2px solid var(--primary-purple,rgb(var(--ws-a-600)));outline-offset:2px}
+.ab-adv-hint{font-size:.76rem;line-height:1.8;color:var(--text-muted,#8b92a5);margin:-6px 0 12px}
+.ab-adv-when{display:inline-block;margin-inline-start:8px;color:var(--text,#e6e9f0)}
+.ab-adv-badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.7rem;margin-inline-start:6px;border:1px solid var(--border,#2a3040);color:var(--text-muted,#8b92a5)}
+.ab-adv-badge.expired{color:#f87171;border-color:rgba(248,113,113,.4)}
+.ab-adv-badge.paused{color:#fbbf24;border-color:rgba(251,191,36,.4)}
 .ab-adv-once{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);border-radius:10px;padding:10px;margin-block-end:12px}
 .ab-adv-list{display:flex;flex-direction:column;gap:8px}
 .ab-adv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border,#2a3040);border-radius:10px;padding:9px 11px}
@@ -156,19 +169,49 @@
 	<div class="ab-card" id="abAdvCard">
 		<div class="ab-card-h">
 			<h3><i class="fa-solid fa-key"></i>高级 API 密钥</h3>
-			<small>高级页面用的限定范围密钥。每个密钥仅在创建时显示一次。</small>
+			<small>用于脚本和外部客户端的密钥。每个密钥仅在创建时显示一次。</small>
 		</div>
 		<div class="ab-card-b">
 			<div class="ab-adv-form">
 				<input type="text" id="abAdvName" class="ab-adv-in" maxlength="64" placeholder="密钥名称" />
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="read" checked /> 读取</label>
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="write" /> 写入</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="panel" /> 面板</label>
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="users" /> 用户</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="admins" /> 管理员</label>
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="configs" /> 配置</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="logs" /> 日志</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="messages" /> 消息</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="monitoring" /> 监控</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="inbounds" /> 入站</label>
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="outbounds" /> 出站</label>
+				
 				<label class="ab-adv-scope"><input type="checkbox" value="routing" /> 路由</label>
-				<input type="number" id="abAdvDays" class="ab-adv-in ab-adv-days" min="0" value="0" title="有效天数（0 = 永不过期）" />
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="tunnels" /> 隧道</label>
+				
+				<label class="ab-adv-scope"><input type="checkbox" value="advkeys" /> API 密钥</label>
+				
+				<label class="ab-adv-days-wrap">
+					<input type="number" id="abAdvDays" class="ab-adv-in ab-adv-days" min="0" max="3650" value="0" />
+					<span>到期天数（0 = 永不过期）</span>
+				</label>
 				<button type="button" class="ab-btn ab-go" id="abAdvMake"><i class="fa-solid fa-plus"></i> 创建密钥</button>
+			</div>
+			<div class="ab-adv-hint">
+				读取允许 GET 请求，写入允许其余请求。如果未勾选任何访问类别，密钥可用于其创建者能使用的所有 API；勾选后将限制为该类别。
+				<span id="abAdvWhen" class="ab-adv-when"></span>
 			</div>
 			<div id="abAdvOnce" class="ab-adv-once" hidden>
 				<code class="ab-mono" id="abAdvToken"></code>

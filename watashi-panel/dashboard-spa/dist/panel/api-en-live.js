@@ -122,7 +122,19 @@
 			revoke: wsApi('advkeys/revoke'),
 			toggle: wsApi('advkeys/toggle'),
 			csrf: "",
-			done: "Done"
+			done: "Done",
+			pauseWord: "Pause",
+			resumeWord: "Resume",
+			revokeWord: "Revoke",
+			expiredWord: "Expired",
+			pausedWord: "Paused",
+			neverWord: "No expiry",
+			expiresWord: "Expires:",
+			lastUsedWord: "Last used:",
+			maxDays: 3650,
+			scopes: {
+				"read": "Read","write": "Write","panel": "Panel","users": "Users","admins": "Admins","configs": "Configs","logs": "Logs","messages": "Messages","monitoring": "Monitoring","inbounds": "Inbounds","outbounds": "Outbounds","routing": "Routing","tunnels": "Tunnels","advkeys": "API keys",
+			}
 		};
 		var listEl = document.getElementById('abAdvList');
 		var onceEl = document.getElementById('abAdvOnce');
@@ -149,15 +161,41 @@
 				});
 			});
 		}
+		function fmtDate(v) {
+			if (!v) { return ''; }
+			var s = String(v);
+			if (!/[zZ]$|[+-]\d\d:?\d\d$/.test(s)) { s += 'Z'; }
+			var d = new Date(s);
+			if (isNaN(d.getTime())) { return String(v); }
+			try {
+				return d.toLocaleString(document.documentElement.lang || undefined, {
+					year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+				});
+			} catch (e) {
+				return d.toISOString().slice(0, 16).replace('T', ' ');
+			}
+		}
 		function rowHtml(k) {
-			var scopes = (k.scopes || []).join(', ') || '—';
-			return '<div class="ab-adv-row ' + (k.enable ? '' : 'off') + '">'
-				+ '<div><b>' + esc(k.name) + '</b> <code class="ab-mono">' + esc(k.prefix || '') + '</code><br>'
-				+ '<small>' + esc(scopes) + (k.last_used_at ? ' · ' + esc(k.last_used_at) : '') + '</small></div>'
-				+ '<span class="ab-adv-act">'
-				+ '<button type="button" class="ab-adv-btn" data-adv-toggle="' + k.id + '">' + (k.enable ? 'Pause' : 'Resume') + '</button>'
-				+ '<button type="button" class="ab-adv-btn bad" data-adv-revoke="' + k.id + '">Revoke</button>'
-				+ '</span></div>';
+			var scopes = (k.scopes || []).map(function (s) { return ADV.scopes[s] || s; }).join(', ') || '—';
+			var badges = '';
+			if (k.expired) {
+				badges += '<span class="ab-adv-badge expired">' + esc(ADV.expiredWord) + '</span>';
+			} else if (!k.enable) {
+				badges += '<span class="ab-adv-badge paused">' + esc(ADV.pausedWord) + '</span>';
+			}
+			var exp = k.expires_at ? (ADV.expiresWord + ' ' + fmtDate(k.expires_at)) : ADV.neverWord;
+			var used = k.last_used_at ? (' · ' + ADV.lastUsedWord + ' ' + fmtDate(k.last_used_at)) : '';
+			var act = '';
+			if (!k.expired) {
+				act += '<button type="button" class="ab-adv-btn" data-adv-toggle="' + k.id + '">'
+					+ esc(k.enable ? ADV.pauseWord : ADV.resumeWord) + '</button>';
+			}
+			act += '<button type="button" class="ab-adv-btn bad" data-adv-revoke="' + k.id + '">'
+				+ esc(ADV.revokeWord) + '</button>';
+			return '<div class="ab-adv-row ' + ((k.enable && !k.expired) ? '' : 'off') + '">'
+				+ '<div><b>' + esc(k.name) + '</b> <code class="ab-mono">' + esc(k.prefix || '') + '</code>' + badges + '<br>'
+				+ '<small>' + esc(scopes) + ' · ' + esc(exp) + esc(used) + '</small></div>'
+				+ '<span class="ab-adv-act">' + act + '</span></div>';
 		}
 		function esc(s) {
 			return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -173,19 +211,34 @@
 		}
 		function load() {
 			call(ADV.list).then(function (data) { paint(data.keys || []); })
-				.catch(function () { paint([]); });
+				.catch(function (err) {
+					listEl.innerHTML = '<div class="ab-adv-empty">' + esc(err.message || 'Error') + '</div>';
+				});
 		}
+		var daysEl = document.getElementById('abAdvDays');
+		var whenEl = document.getElementById('abAdvWhen');
+		function paintWhen() {
+			if (!whenEl || !daysEl) { return; }
+			var d = parseInt(daysEl.value || '0', 10);
+			if (!isFinite(d) || d <= 0) { whenEl.textContent = ADV.neverWord; return; }
+			var end = new Date(Date.now() + Math.min(d, ADV.maxDays) * 86400000);
+			whenEl.textContent = ADV.expiresWord + ' ' + fmtDate(end.toISOString());
+		}
+		if (daysEl) { daysEl.addEventListener('input', paintWhen); paintWhen(); }
 		var make = document.getElementById('abAdvMake');
 		if (make) {
 			make.addEventListener('click', function () {
 				var name = (document.getElementById('abAdvName') || {}).value || '';
-				var days = parseInt((document.getElementById('abAdvDays') || {}).value || '0', 10) || 0;
+				var rawDays = (daysEl || {}).value;
+				var days = parseInt(rawDays || '0', 10);
+				if (!isFinite(days)) { days = 0; }
 				var scopes = [];
 				document.querySelectorAll('.ab-adv-scope input:checked').forEach(function (c) { scopes.push(c.value); });
 				call(ADV.create, { name: name.trim(), scopes: scopes, days: days }).then(function (data) {
 					tokenEl.textContent = data.token || '';
 					onceEl.hidden = false;
 					(document.getElementById('abAdvName')).value = '';
+					if (daysEl) { daysEl.value = '0'; paintWhen(); }
 					say(data.message || ADV.done, false);
 					load();
 				}).catch(function (err) { say(err.message, true); });

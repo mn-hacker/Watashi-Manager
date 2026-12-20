@@ -48,6 +48,7 @@
             askOff: "\u0412\u0441\u0451, \u0447\u0442\u043e \u043f\u043e\u0439\u0434\u0451\u0442 \u0447\u0435\u0440\u0435\u0437 \u043d\u0435\u0433\u043e, \u0432\u044b\u0439\u0434\u0435\u0442 \u043d\u0430\u043f\u0440\u044f\u043c\u0443\u044e \u0441 \u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0438\u043c \u0430\u0434\u0440\u0435\u0441\u043e\u043c \u044d\u0442\u043e\u0433\u043e \u0441\u0435\u0440\u0432\u0435\u0440\u0430.",
             askAllTitle: "\u041f\u0443\u0441\u043a\u0430\u0442\u044c \u0432\u0441\u0451 \u0447\u0435\u0440\u0435\u0437 \u044d\u0442\u043e\u0442 \u0443\u0437\u0435\u043b?",
             askAll: "\u0412\u0441\u0435 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u044f \u0432\u0441\u0435\u0445 \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u0435\u0439 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u044d\u0442\u043e\u0442 \u0443\u0437\u0435\u043b. \u042d\u0442\u043e \u0441\u0430\u043c\u044b\u0439 \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439 \u0438 \u0441\u0430\u043c\u044b\u0439 \u0437\u0430\u043c\u0435\u0442\u043d\u044b\u0439 \u0432\u0430\u0440\u0438\u0430\u043d\u0442.",
+            deleteWord: "\u0423\u0434\u0430\u043b\u0438\u0442\u044c",
             yes: "\u0414\u0430",
             no: "\u041e\u0442\u043c\u0435\u043d\u0430",
             nothing: "\u041f\u043e\u043a\u0430 \u043d\u0435\u0447\u0435\u0433\u043e \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u044c.",
@@ -991,17 +992,26 @@
     window.ndWgCfgDelete = function (id) {
         var name = wgBy('ndWgOrig').value || '';
         if (!name) { return; }
-        if (!window.confirm("\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u043a\u043e\u043d\u0444\u0438\u0433 \u0443\u0437\u043b\u0430?")) { return; }
-        window.fetch(URLS.wgConfigDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
-            after(data, data.log);
-            ndWgCfgLoad();
-            wgLoad();
-        });
+        var ask = "\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u043a\u043e\u043d\u0444\u0438\u0433 \u0443\u0437\u043b\u0430?";
+        var run = function () {
+            window.fetch(URLS.wgConfigDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name, id: id })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { wgCfgSay(data.log || TXT.failed); return; }
+                after(data, data.log);
+                ndWgCfgLoad();
+                wgLoad();
+            });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: ask, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
+        if (!window.confirm(ask)) { return; }
+        run();
     };
 
     var wgSay = function (text, good) {
@@ -1127,19 +1137,27 @@
     };
 
     window.ndWgDelete = function (name) {
+        var run = function () {
+            ndWgBar(TXT.delBusy, true, name);
+            window.fetch(URLS.wgDelete, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ csrf_token: CSRF, name: name })
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
+                // watashi v12.3.82dev: the card goes away as soon as the node is
+                // removed; no reload needed. The apply notice comes from after().
+                after(data);
+                wgLoad();
+            }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        };
+        if (typeof window.wsConfirm === 'function') {
+            window.wsConfirm({ title: TXT.deleteWord, message: TXT.delAsk, confirmText: TXT.deleteWord, cancelText: TXT.no, danger: true })
+                .then(function (yes) { if (yes) { run(); } });
+            return;
+        }
         if (!window.confirm(TXT.delAsk)) { return; }
-        ndWgBar(TXT.delBusy, true, name);
-        window.fetch(URLS.wgDelete, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({ csrf_token: CSRF, name: name })
-        }).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.ok) { ndWgBar(data.log || TXT.failed, false, name); return; }
-            // watashi v12.3.82dev: the card goes away as soon as the node is
-            // removed; no reload needed. The apply notice comes from after().
-            after(data);
-            wgLoad();
-        }).catch(function () { ndWgBar(TXT.failed, false, name); });
+        run();
     };
 
     // ---- what goes through this node (the same sheet the WARP card opens)

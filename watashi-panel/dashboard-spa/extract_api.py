@@ -89,6 +89,7 @@ def render_lang(app, lang):
             with flask_babel.force_locale(lang):
                 facts['mode_word'] = ws_api_book.word(
                     ws_api_book.MODE_WORDS.get('super_admin', 'Admin'))
+                from watashipanel.models.adv_api_key import WS_ADV_KEY_MAX_DAYS, WS_ADV_KEY_SCOPES
                 html = build_env().get_template('api_guide.html').render(
                     ap_facts=facts,
                     ap_groups=groups,
@@ -98,6 +99,8 @@ def render_lang(app, lang):
                     ap_mine=sum(1 for one in groups for row in one['rows'] if row['mine']),
                     ap_bot=False,
                     can_advkeys=True,
+                    adv_scopes=WS_ADV_KEY_SCOPES,
+                    adv_max_days=WS_ADV_KEY_MAX_DAYS,
                     ap_docs=PANEL_TOKEN + 'api/docs',
                 )
                 return html

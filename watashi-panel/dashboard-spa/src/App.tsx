@@ -21,8 +21,19 @@ function currentLang(): Lang {
     if (saved && LANGS.includes(saved)) return saved;
   } catch { /* keep for this view only */ }
   // no local choice yet: the panel's own language wins, so a panel set to
-  // English does not open in Persian on a fresh browser
-  return serverLang || 'fa';
+  // English does not open in Persian on a fresh browser. The cookie and the
+  // page language are known before the shell answer arrives, so the very
+  // first loader already speaks the panel's language.
+  if (serverLang) return serverLang;
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)watashi_lang=([a-z]{2})/i);
+    if (m && LANGS.includes(m[1].toLowerCase() as Lang)) return m[1].toLowerCase() as Lang;
+  } catch { /* keep for this view only */ }
+  try {
+    const html = (document.documentElement.getAttribute('lang') || '').slice(0, 2).toLowerCase() as Lang;
+    if (LANGS.includes(html)) return html;
+  } catch { /* keep for this view only */ }
+  return 'fa';
 }
 
 /** Fragment paths are suffixed per language (fa is the unsuffixed default). */
@@ -713,7 +724,9 @@ function installStyles() {
   document.head.appendChild(st);
 }
 
-const LOADER_MARKUP = `
+function loaderMarkup() {
+  const lang = currentLang();
+  return `
   <div class="ws-loader-mark" aria-hidden="true">
     <div class="alive-icon">
       <svg class="gl" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
@@ -731,7 +744,8 @@ const LOADER_MARKUP = `
     </div>
   </div>
   <div class="ws-loader-bar" aria-hidden="true"></div>
-  <span>${LOADER_TEXT[currentLang()]}</span>`;
+  <span dir="${lang === 'fa' ? 'rtl' : 'ltr'}">${LOADER_TEXT[lang]}</span>`;
+}
 
 const FAILED_TEXT: Record<Lang, { title: string; body: string; retry: string }> = {
   fa: { title: 'این صفحه از پنل نیامد', body: 'پنل در این لحظه جواب این صفحه را نداد. داده‌ای جایگزین نمایش داده نمی‌شود، چون عدد ساختگی با عدد واقعی اشتباه می‌شود.', retry: 'تلاش دوباره' },
@@ -1466,7 +1480,7 @@ export default function App() {
       // gets it after a short delay so nothing flashes on quick hops
       loaderTimer = window.setTimeout(() => {
         if (token !== router.token || gone) return;
-        container.innerHTML = '<div id="ws-loader" role="status" aria-live="polite">' + LOADER_MARKUP + '</div>';
+        container.innerHTML = '<div id="ws-loader" role="status" aria-live="polite">' + loaderMarkup() + '</div>';
         loaderShownAt = performance.now();
       }, LOADER_DELAY);
       const hideLoader = async () => {
